@@ -25,6 +25,11 @@ namespace Com.MMsGamingCo.Ricomet
         private float doneTimer = 0f;
         private UnityEngine.UI.Image panel;
         private UnityEngine.UI.Image panelFrame;
+
+        // The ui_fill / ui_frame art has an 18-unit transparent border around the visible box.
+        private const float FrameMargin = 18f;
+        private const float TextPadding = 18f;
+        private const float MinPanelHeight = 110f;
         private TMPro.TextMeshProUGUI headerText, hintText;
 
         #endregion
@@ -95,15 +100,21 @@ namespace Com.MMsGamingCo.Ricomet
             panel.gameObject.SetActive(showHint || showDone);
             if (!showHint && !showDone) return;
 
-            // While picking, sit bottom-left beside the reroll button; otherwise bottom center.
-            RectTransform rect = panel.rectTransform;
-            if (context.pickerOpen)
-                UIFactory.Place(rect, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(40f, 40f), new Vector2(500f, 190f));
-            else
-                UIFactory.Place(rect, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 110f), new Vector2(1150f, 140f));
-
             headerText.gameObject.SetActive(showHint);
             hintText.text = showHint ? sequence.Current.text : doneText;
+
+            // While picking, sit bottom-left beside the reroll button; otherwise bottom center.
+            // The height grows to fit the text, so long hints never spill out of the box.
+            float width = context.pickerOpen ? 520f : 1150f;
+            float textWidth = width - 2f * (FrameMargin + TextPadding);
+            float textHeight = hintText.GetPreferredValues(hintText.text, textWidth, 0f).y;
+            float height = Mathf.Max(MinPanelHeight, textHeight + 2f * (FrameMargin + TextPadding));
+
+            RectTransform rect = panel.rectTransform;
+            if (context.pickerOpen)
+                UIFactory.Place(rect, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(40f, 30f), new Vector2(width, height));
+            else
+                UIFactory.Place(rect, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 100f), new Vector2(width, height));
             hintText.color = showHint ? UITheme.White : UITheme.Yellow;
             hintText.alignment = showHint ? TMPro.TextAlignmentOptions.Left : TMPro.TextAlignmentOptions.Center;
             // "Nice!" floats on its own, without the panel behind it.
@@ -120,18 +131,20 @@ namespace Com.MMsGamingCo.Ricomet
             panel = UIFactory.CreatePanel(safeArea, UITheme.Cyan, UITheme.PanelFill);
             Transform frame = panel.transform.Find("Frame");
             panelFrame = frame != null ? frame.GetComponent<UnityEngine.UI.Image>() : null;
-            headerText = UIFactory.CreateText(panel.transform, "HOW TO PLAY", 22, UITheme.Cyan, TextAnchor.UpperLeft);
+            // Header sits just above the visible frame (the frame art has a transparent margin).
+            headerText = UIFactory.CreateText(panel.transform, "HOW TO PLAY", 24, UITheme.Cyan, TextAnchor.LowerLeft);
             headerText.rectTransform.anchorMin = new Vector2(0f, 1f);
             headerText.rectTransform.anchorMax = new Vector2(1f, 1f);
-            headerText.rectTransform.pivot = new Vector2(0f, 1f);
-            headerText.rectTransform.offsetMin = new Vector2(30f, -44f);
-            headerText.rectTransform.offsetMax = new Vector2(-30f, -14f);
+            headerText.rectTransform.pivot = new Vector2(0f, 0f);
+            headerText.rectTransform.offsetMin = new Vector2(FrameMargin + 6f, -FrameMargin + 6f);
+            headerText.rectTransform.offsetMax = new Vector2(-FrameMargin, -FrameMargin + 38f);
 
+            // Hint text fills the inside of the visible frame.
             hintText = UIFactory.CreateText(panel.transform, "", 34, UITheme.White, TextAnchor.MiddleLeft, true, false);
             hintText.rectTransform.anchorMin = Vector2.zero;
             hintText.rectTransform.anchorMax = Vector2.one;
-            hintText.rectTransform.offsetMin = new Vector2(30f, 10f);
-            hintText.rectTransform.offsetMax = new Vector2(-30f, -40f);
+            hintText.rectTransform.offsetMin = new Vector2(FrameMargin + TextPadding, FrameMargin + TextPadding);
+            hintText.rectTransform.offsetMax = new Vector2(-(FrameMargin + TextPadding), -(FrameMargin + TextPadding));
 
             panel.gameObject.SetActive(false);
         }
