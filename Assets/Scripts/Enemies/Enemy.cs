@@ -32,6 +32,8 @@ namespace Com.MMsGamingCo.Ricomet
         public float maxHealth = 1f;
         public float radius = 0.5f;
         public int points = 100;
+        [Tooltip("Sparks (run currency) dropped on death.")]
+        public int sparkValue = 1;
 
         public float Health { get; private set; }
         public bool IsAlive { get; private set; }
@@ -43,6 +45,9 @@ namespace Com.MMsGamingCo.Ricomet
 
         /// <summary>False while an enemy is harmless (e.g. a Dart recovering). Most are always dangerous.</summary>
         public virtual bool DealsContactDamage { get { return true; } }
+
+        /// <summary>Part of a boss (Prism core, Serpent segment). Dash hits on these refund energy.</summary>
+        public virtual bool IsBossPart { get { return false; } }
 
         /// <summary>True while knocked back. Stunned enemies can't move or hurt the comet.</summary>
         public bool IsStunned { get { return stunTimer > 0f; } }

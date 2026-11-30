@@ -84,7 +84,7 @@ namespace Com.MMsGamingCo.Ricomet
             WaveDirector director = WaveDirector.Instance;
             CometController comet = CometController.Instance;
             if (run == null || run.IsOver) return false;
-            if (director != null && director.CurrentPhase == WaveDirector.Phase.Picking) return false;
+            if (director != null && (director.CurrentPhase == WaveDirector.Phase.Picking || director.CurrentPhase == WaveDirector.Phase.Shop)) return false;
             if (comet != null && comet.IsBotControlled) return false;
             return true;
         }

@@ -12,11 +12,19 @@ namespace Com.MMsGamingCo.Ricomet
         private const string D = EnemyIds.Drifter;
         private const string T = EnemyIds.Dart;
         private const string S = EnemyIds.Splitter;
+        private const string U = EnemyIds.Turret;
+        private const string M = EnemyIds.Mine;
+
+        /// <summary>The standard run: every sector in order.</summary>
+        public static List<SectorDefinition> StandardRun()
+        {
+            return new List<SectorDefinition> { Sector1(), Sector2() };
+        }
 
         /// <summary>Sector 1: teaches the dash, then Darts, then Splitters, then the Prism.</summary>
         public static SectorDefinition Sector1()
         {
-            return new SectorDefinition("sector_1", "Sector 1: Outskirts", BossIds.Prism,
+            return new SectorDefinition("sector_1", "Outskirts", BossIds.Prism, "#5A40E6",
                 // Wave 1: just Drifters, in loose groups. Learn to chain.
                 new WaveDefinition(20f,
                     new SpawnGroup(D, 6, 0f, 0.4f),
@@ -46,6 +54,48 @@ namespace Com.MMsGamingCo.Ricomet
                     new SpawnGroup(D, 16, 12f, 0.15f),
                     new SpawnGroup(T, 5, 16f, 0.8f),
                     new SpawnGroup(S, 3, 20f, 0.8f)));
+        }
+
+        /// <summary>
+        /// Sector 2: Turrets punish standing still, Spike Mines reward hitting them near
+        /// crowds. Ends with the Serpent.
+        /// </summary>
+        public static SectorDefinition Sector2()
+        {
+            return new SectorDefinition("sector_2", "Reactor", BossIds.Serpent, "#2ED573",
+                // Wave 1: Turrets introduced with Drifter cover.
+                new WaveDefinition(24f,
+                    new SpawnGroup(D, 10, 0f, 0.3f),
+                    new SpawnGroup(U, 2, 3f, 2f),
+                    new SpawnGroup(D, 12, 9f, 0.25f),
+                    new SpawnGroup(T, 3, 13f, 1.5f)),
+
+                // Wave 2: Spike Mines among crowds.
+                new WaveDefinition(28f,
+                    new SpawnGroup(M, 4, 0f, 0.8f),
+                    new SpawnGroup(D, 14, 2f, 0.2f),
+                    new SpawnGroup(U, 2, 8f, 2f),
+                    new SpawnGroup(M, 3, 12f, 1f),
+                    new SpawnGroup(D, 12, 14f, 0.2f)),
+
+                // Wave 3: Splitters and Turrets together.
+                new WaveDefinition(32f,
+                    new SpawnGroup(S, 4, 0f, 1f),
+                    new SpawnGroup(U, 3, 3f, 1.5f),
+                    new SpawnGroup(D, 14, 6f, 0.2f),
+                    new SpawnGroup(T, 4, 11f, 1f),
+                    new SpawnGroup(M, 4, 15f, 0.8f),
+                    new SpawnGroup(S, 3, 19f, 1f)),
+
+                // Wave 4: everything.
+                new WaveDefinition(36f,
+                    new SpawnGroup(D, 18, 0f, 0.15f),
+                    new SpawnGroup(U, 3, 2f, 1.2f),
+                    new SpawnGroup(M, 5, 5f, 0.8f),
+                    new SpawnGroup(T, 5, 9f, 0.9f),
+                    new SpawnGroup(S, 4, 13f, 1f),
+                    new SpawnGroup(D, 18, 17f, 0.15f),
+                    new SpawnGroup(U, 2, 21f, 1f)));
         }
 
         /// <summary>

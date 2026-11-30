@@ -18,6 +18,10 @@ namespace Com.MMsGamingCo.Ricomet
         public static RunManager Instance { get { return _instance; } }
 
         public int Seed { get; private set; }
+        /// <summary>Sparks to spend in the shop. Reset each run.</summary>
+        public int Sparks { get; private set; }
+        public int SparksEarned { get; private set; }
+        public int SectorsCleared { get; private set; }
         public int Score { get; private set; }
         public int Kills { get; private set; }
         public float RunTime { get; private set; }
@@ -32,6 +36,12 @@ namespace Com.MMsGamingCo.Ricomet
 
         /// <summary>Raised with the trick name when the player pulls one off, for HUD popups.</summary>
         public static event Action<string> trickPerformed;
+
+        /// <summary>Raised with the new total whenever Sparks change.</summary>
+        public static event Action<int> sparksChanged;
+
+        /// <summary>Raised with the combo count after every kill.</summary>
+        public static event Action<int> comboChanged;
 
         private PrototypeTuning tuning;
         private bool runCounted = false;
@@ -63,7 +73,7 @@ namespace Com.MMsGamingCo.Ricomet
             CometHealth.cometDied += OnCometDied;
             WaveDirector.waveCleared += OnWaveCleared;
             WaveDirector.shieldRepaired += OnShieldRepaired;
-            PrismBoss.bossDefeated += OnBossDefeated;
+            BossEvents.bossDefeated += OnBossDefeated;
         }
 
         private void OnDisable()
@@ -73,7 +83,7 @@ namespace Com.MMsGamingCo.Ricomet
             CometHealth.cometDied -= OnCometDied;
             WaveDirector.waveCleared -= OnWaveCleared;
             WaveDirector.shieldRepaired -= OnShieldRepaired;
-            PrismBoss.bossDefeated -= OnBossDefeated;
+            BossEvents.bossDefeated -= OnBossDefeated;
         }
 
         private void Update()
@@ -97,6 +107,27 @@ namespace Com.MMsGamingCo.Ricomet
             Combo.milestoneReached += OnComboMilestone;
             Inventory = new UpgradeInventory();
             Save = SaveSystem.Load<PrototypeSave>(PrototypeSave.Slot);
+        }
+
+        /// <summary>Adds Sparks, applying the Greed multiplier.</summary>
+        public void AddSparks(int amount)
+        {
+            if (amount <= 0) return;
+
+            float multiplier = CometController.Instance != null ? CometController.Instance.Stats.sparkMultiplier : 1f;
+            int gained = Mathf.Max(1, Mathf.RoundToInt(amount * multiplier));
+            Sparks += gained;
+            SparksEarned += gained;
+            sparksChanged?.Invoke(Sparks);
+        }
+
+        /// <summary>Spends Sparks. Returns false (and spends nothing) if there aren't enough.</summary>
+        public bool SpendSparks(int amount)
+        {
+            if (amount < 0 || Sparks < amount) return false;
+            Sparks -= amount;
+            sparksChanged?.Invoke(Sparks);
+            return true;
         }
 
         public void AddScore(int points)
@@ -168,6 +199,7 @@ namespace Com.MMsGamingCo.Ricomet
             Kills++;
             Combo.RegisterKill(Time.time);
             Score += Mathf.RoundToInt(enemy.points * Combo.Multiplier);
+            comboChanged?.Invoke(Combo.Count);
         }
 
         private void OnDashEnded(Vector2 position, int kills)
@@ -200,7 +232,10 @@ namespace Com.MMsGamingCo.Ricomet
         private void OnBossDefeated()
         {
             Save.bossesDefeated++;
-            trickPerformed?.Invoke("PRISM DESTROYED");
+            SectorsCleared++;
+            Save.bestSector = Mathf.Max(Save.bestSector, SectorsCleared);
+            string boss = WaveDirector.Instance != null ? BossIds.DisplayName(WaveDirector.Instance.Sector.bossId) : "BOSS";
+            trickPerformed?.Invoke(boss + " DESTROYED");
         }
 
         private void OnCometDied()

@@ -82,6 +82,19 @@ SHAPES = {
     # HUD shield.
     "shield": svg('<path d="M128 44 L196 70 L190 140 Q180 196 128 216 Q76 196 66 140 L60 70 Z"/>', stroke=14),
     "shield_full": svg('<path d="M128 44 L196 70 L190 140 Q180 196 128 216 Q76 196 66 140 L60 70 Z" fill="#ffffff" fill-opacity="0.45"/>', stroke=14),
+    # Spark pickup (run currency): small faceted gem.
+    "spark_pickup": svg(poly([(C, C - R), (C + R * 0.7, C), (C, C + R), (C - R * 0.7, C)]) + '<line x1="58" y1="128" x2="198" y2="128" stroke-width="6"/>', stroke=12),
+    # Turret: ring with a barrel pointing +X.
+    "turret": svg(circle(R * 0.62) + '<line x1="150" y1="128" x2="216" y2="128" stroke-width="18"/>' + filled(circle(R * 0.2)), stroke=11),
+    # Spike Mine: eight-point star.
+    "mine": svg(poly([(C + (R if i % 2 == 0 else R * 0.45) * math.cos(math.radians(i * 22.5)),
+                       C - (R if i % 2 == 0 else R * 0.45) * math.sin(math.radians(i * 22.5))) for i in range(16)]) + filled(circle(R * 0.18)), stroke=9),
+    # Serpent body segment and head (head points +X).
+    "serpent_segment": svg(poly(regular(4, R, 0)) + poly(regular(4, R * 0.45, 0), extra='stroke-width="7"'), stroke=11),
+    "serpent_head": svg(poly([(C + R, C), (C + R * 0.1, C - R * 0.85), (C - R * 0.8, C - R * 0.55), (C - R * 0.8, C + R * 0.55), (C + R * 0.1, C + R * 0.85)])
+                        + filled(circle(R * 0.13, C + R * 0.15, C - R * 0.32) + circle(R * 0.13, C + R * 0.15, C + R * 0.32)), stroke=12),
+    # Barrier: hexagon shell around the comet.
+    "barrier": svg(poly(regular(6, R + 12, 30)), stroke=7),
     # Pause icon.
     "icon_pause": svg('<line x1="100" y1="70" x2="100" y2="186"/><line x1="156" y1="70" x2="156" y2="186"/>', stroke=22),
 }
@@ -120,6 +133,20 @@ ICONS = {
     # Bulwark: shield with a plus.
     "icon_def_shield": svg('<path d="M128 40 L198 68 L192 140 Q182 198 128 218 Q74 198 64 140 L58 68 Z"/>'
                            '<line x1="128" y1="96" x2="128" y2="168"/><line x1="92" y1="132" x2="164" y2="132"/>', stroke=12),
+    # Greed: stacked gems.
+    "icon_eco_greed": svg(poly([(128, 40), (178, 100), (128, 160), (78, 100)]) + poly([(84, 150), (128, 204), (172, 150)], closed=False), stroke=12),
+    # Magnet: horseshoe.
+    "icon_eco_magnet": svg('<path d="M76 60 L76 140 A52 52 0 0 0 180 140 L180 60"/><line x1="58" y1="70" x2="96" y2="70"/><line x1="160" y1="70" x2="198" y2="70"/>', stroke=16),
+    # Heavy: weight.
+    "icon_impact_heavy": svg(poly([(88, 96), (168, 96), (196, 200), (60, 200)]) + circle(22, 128, 66), stroke=12),
+    # Overload: bolt in a ring.
+    "icon_chain_overload": svg(circle(90) + poly([(140, 60), (100, 134), (130, 134), (112, 196), (160, 116), (128, 116)]), stroke=10),
+    # Barrier: hexagon shell.
+    "icon_def_barrier": svg(poly(regular(6, 88, 30)) + poly(regular(6, 50, 30), extra='stroke-opacity="0.6"'), stroke=12),
+    # Mine Layer: star with a trail.
+    "icon_trail_mine": svg(poly([(150 + (56 if i % 2 == 0 else 24) * math.cos(math.radians(i * 45)),
+                                  110 - (56 if i % 2 == 0 else 24) * math.sin(math.radians(i * 45))) for i in range(8)])
+                           + '<path d="M40 210 Q70 170 104 168" stroke-dasharray="14 12"/>', stroke=10),
     # Phase: ghosted, dashed circle.
     "icon_def_phase": svg(circle(80, extra='stroke-dasharray="30 20"') + circle(36, extra='stroke-opacity="0.6"'), stroke=12),
 }

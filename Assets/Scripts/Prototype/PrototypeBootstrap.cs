@@ -51,6 +51,7 @@ namespace Com.MMsGamingCo.Ricomet
             CreateChild<Arena>("Arena").Build(settings.arenaSize);
             CreateChild<EffectSpawner>("Effects");
             CreateChild<ParticleBursts>("Particles");
+            CreateChild<SparkSpawner>("Sparks");
             CreateChild<RunManager>("Run Manager").Setup(settings, runSeed);
             CreateChild<CometController>("Comet").Setup(settings);
 
@@ -62,13 +63,14 @@ namespace Com.MMsGamingCo.Ricomet
             CreateChild<EnemyProjectiles>("Enemy Projectiles");
             CreateChild<GameHUD>("HUD");
             CreateChild<UpgradePickerUI>("Upgrade Picker");
+            CreateChild<ShopUI>("Shop");
             CreateChild<PauseMenu>("Pause Menu");
             CreateChild<GameAudioDirector>("Audio Director");
             CreateChild<TutorialManager>("Tutorial");
             BotDirector botDirector = CreateChild<BotDirector>("Playtest Bot");
 
             // Separate random streams, so taking different upgrades never changes the spawns.
-            CreateChild<WaveDirector>("Wave Director").Setup(settings, SectorCatalog.Sector1(),
+            CreateChild<WaveDirector>("Wave Director").Setup(settings, SectorCatalog.StandardRun(),
                 new SeededRandom(runSeed), new SeededRandom(runSeed + 1));
 
             if (bot)

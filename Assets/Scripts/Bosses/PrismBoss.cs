@@ -11,7 +11,7 @@ namespace Com.MMsGamingCo.Ricomet
     /// through a gap (or bank off the ring) to hit the core. The core sweeps laser
     /// beams, fires orb rings and calls in minions. Three phases at 66% and 33% health.
     /// </summary>
-    public class PrismBoss : Enemy, IDashObstacle
+    public class PrismBoss : Enemy, IDashObstacle, IBoss
     {
 
         #region Fields/Variables
@@ -39,20 +39,14 @@ namespace Com.MMsGamingCo.Ricomet
 
         public static readonly float[] PhaseThresholds = { 0.66f, 0.33f };
 
-        /// <summary>Raised when the Prism appears.</summary>
-        public static event Action<PrismBoss> bossAppeared;
-
-        /// <summary>Raised with the new phase number (1-based) when the phase changes.</summary>
-        public static event Action<int> phaseChanged;
-
-        public static event Action bossDefeated;
-
         public static PrismBoss Current { get; private set; }
 
         public int Phase { get; private set; }
         public float HealthFraction { get { return Mathf.Clamp01(Health / maxHealth); } }
         public bool IsInvulnerable { get { return introTimer > 0f || phaseChangeTimer > 0f; } }
         public string DisplayName { get { return "PRISM"; } }
+        public float[] PhaseTicks { get { return PhaseThresholds; } }
+        public override bool IsBossPart { get { return true; } }
 
         /// <summary>True while beams are warning or firing.</summary>
         public bool BeamsDangerous { get { return beamState != BeamState.Resting && phaseChangeTimer <= 0f && introTimer <= 0f; } }
@@ -104,6 +98,7 @@ namespace Com.MMsGamingCo.Ricomet
             base.OnDisable();
             DashObstacles.Unregister(this);
             if (Current == this) Current = null;
+            BossEvents.Forget(this);
         }
 
         #endregion
@@ -122,7 +117,7 @@ namespace Com.MMsGamingCo.Ricomet
             volleyTimer = 2f;
             minionTimer = 3f;
             ApplyPhase();
-            bossAppeared?.Invoke(this);
+            BossEvents.RaiseAppeared(this);
         }
 
         public bool TryDeflect(Vector2 start, Vector2 end, float cometRadius, out Vector2 hitPoint, out Vector2 normal, out bool isDashHit)
@@ -175,6 +170,7 @@ namespace Com.MMsGamingCo.Ricomet
             maxHealth = bossHealth;
             radius = coreRadius;
             points = defeatPoints;
+            sparkValue = 25;
 
             // Two counter-rotating triangles read as a crystal.
             outline = NeonShape.Create(transform, "prism_outer", coreRadius * 1.15f, ShapeFactory.Triangle(coreRadius * 1.15f), NeonColors.Enemy, 6, 0.14f);
@@ -248,7 +244,7 @@ namespace Com.MMsGamingCo.Ricomet
             if (TimeController.Instance != null)
                 TimeController.Instance.HitStop(0.5f);
 
-            bossDefeated?.Invoke();
+            BossEvents.RaiseDefeated(this);
         }
 
         #endregion
@@ -288,7 +284,7 @@ namespace Com.MMsGamingCo.Ricomet
             EffectSpawner.Shockwave(Position, shieldRadius * 1.5f);
             ScreenShake.Add(0.6f);
             EnemyProjectiles.ClearAll();
-            phaseChanged?.Invoke(Phase + 1);
+            BossEvents.RaisePhaseChanged(Phase + 1);
         }
 
         private void ApplyPhase()

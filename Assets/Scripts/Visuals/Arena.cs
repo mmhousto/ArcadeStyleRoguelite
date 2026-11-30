@@ -41,6 +41,7 @@ namespace Com.MMsGamingCo.Ricomet
         }
 
         private readonly List<GridLine> gridLines = new List<GridLine>();
+        private LineRenderer border;
         private readonly List<RippleWave> ripples = new List<RippleWave>();
         private bool gridDisplaced = false;
 
@@ -59,7 +60,7 @@ namespace Com.MMsGamingCo.Ricomet
         {
             Bounds = new Rect(-size * 0.5f, size);
 
-            ShapeFactory.CreatePolygon(transform, "Border", ShapeFactory.Rectangle(size), NeonColors.ArenaLine, 0.12f, 1);
+            border = ShapeFactory.CreatePolygon(transform, "Border", ShapeFactory.Rectangle(size), NeonColors.ArenaLine, 0.12f, 1);
 
             // Faint grid lines, the background for the neon look.
             for (float x = Bounds.xMin + gridSpacing; x < Bounds.xMax - 0.01f; x += gridSpacing)
@@ -82,6 +83,20 @@ namespace Com.MMsGamingCo.Ricomet
             position.x = Mathf.Clamp(position.x, Bounds.xMin + radius, Bounds.xMax - radius);
             position.y = Mathf.Clamp(position.y, Bounds.yMin + radius, Bounds.yMax - radius);
             return position;
+        }
+
+        /// <summary>
+        /// Recolors the border and grid for a sector (hex like "#2ED573"). Gameplay colors
+        /// (cyan, magenta, orange, yellow) are never used here.
+        /// </summary>
+        public static void SetTheme(string hex)
+        {
+            if (_instance == null || !ColorUtility.TryParseHtmlString(hex, out Color theme)) return;
+
+            ShapeFactory.SetColor(_instance.border, theme * 1.2f);
+            Color grid = new Color(theme.r * 0.6f, theme.g * 0.6f, theme.b * 0.6f, 0.2f);
+            foreach (GridLine line in _instance.gridLines)
+                ShapeFactory.SetColor(line.line, grid);
         }
 
         /// <summary>Sends a ripple through the grid from a point. strength is in world units.</summary>

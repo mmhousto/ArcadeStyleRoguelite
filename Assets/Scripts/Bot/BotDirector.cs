@@ -29,6 +29,9 @@ namespace Com.MMsGamingCo.Ricomet
 
         // Run record
         public bool ReachedBoss { get; private set; }
+        public string BossName { get; private set; } = "";
+        public int BossesDefeated { get; private set; }
+        public int ShopPurchases { get; private set; }
         public float TimeToBoss { get; private set; }
         public int BossPhaseReached { get; private set; }
         public int ShieldsAtBoss { get; private set; }
@@ -57,8 +60,10 @@ namespace Com.MMsGamingCo.Ricomet
         private void OnEnable()
         {
             WaveDirector.upgradeOfferReady += OnOffer;
+            WaveDirector.shopOpened += OnShopOpened;
+            BossEvents.bossDefeated += OnBossDefeated;
             WaveDirector.bossIncoming += OnBossIncoming;
-            PrismBoss.phaseChanged += OnPhaseChanged;
+            BossEvents.phaseChanged += OnPhaseChanged;
             CometHealth.cometDamaged += OnDamaged;
             CometController.obstacleDeflected += OnDeflected;
         }
@@ -66,8 +71,10 @@ namespace Com.MMsGamingCo.Ricomet
         private void OnDisable()
         {
             WaveDirector.upgradeOfferReady -= OnOffer;
+            WaveDirector.shopOpened -= OnShopOpened;
+            BossEvents.bossDefeated -= OnBossDefeated;
             WaveDirector.bossIncoming -= OnBossIncoming;
-            PrismBoss.phaseChanged -= OnPhaseChanged;
+            BossEvents.phaseChanged -= OnPhaseChanged;
             CometHealth.cometDamaged -= OnDamaged;
             CometController.obstacleDeflected -= OnDeflected;
         }
@@ -99,6 +106,8 @@ namespace Com.MMsGamingCo.Ricomet
             // Take over an offer that's already waiting.
             if (active && WaveDirector.Instance != null && WaveDirector.Instance.CurrentPhase == WaveDirector.Phase.Picking)
                 OnOffer(WaveDirector.Instance.CurrentOffer);
+            if (active && WaveDirector.Instance != null && WaveDirector.Instance.CurrentPhase == WaveDirector.Phase.Shop)
+                OnShopOpened(WaveDirector.Instance.Shop);
         }
 
         public void Toggle()
@@ -130,6 +139,40 @@ namespace Com.MMsGamingCo.Ricomet
             director.ChooseUpgrade(choice);
         }
 
+        private void OnShopOpened(ShopInventory shop)
+        {
+            if (IsActive) StartCoroutine(ShopSoon());
+        }
+
+        /// <summary>Buys whatever BotShopper picks, one item at a time, then leaves.</summary>
+        private IEnumerator ShopSoon()
+        {
+            yield return new WaitForSecondsRealtime(pickDelay);
+
+            for (int guard = 0; guard < 12; guard++)
+            {
+                WaveDirector director = WaveDirector.Instance;
+                RunManager run = RunManager.Instance;
+                CometController comet = CometController.Instance;
+                if (!IsActive || director == null || director.Shop == null || run == null || comet == null) yield break;
+
+                bool shieldsFull = comet.Health.Shields >= comet.Health.MaxShields;
+                ShopOffer offer = BotShopper.ChooseNext(director.Shop.Offers, run.Sparks, shieldsFull);
+                if (offer == null || !director.BuyShopOffer(offer)) break;
+
+                ShopPurchases++;
+                Picks.Add("shop: " + (offer.kind == ShopOfferKind.Repair ? "Repair" : offer.upgrade.displayName + " (" + offer.upgrade.rarity + ")"));
+                yield return new WaitForSecondsRealtime(pickDelay * 0.5f);
+            }
+
+            if (IsActive && WaveDirector.Instance != null) WaveDirector.Instance.LeaveShop();
+        }
+
+        private void OnBossDefeated()
+        {
+            BossesDefeated++;
+        }
+
         private IEnumerator RestartSoon()
         {
             yield return new WaitForSecondsRealtime(3f);
@@ -139,6 +182,7 @@ namespace Com.MMsGamingCo.Ricomet
         private void OnBossIncoming()
         {
             ReachedBoss = true;
+            BossName = WaveDirector.Instance != null ? BossIds.DisplayName(WaveDirector.Instance.Sector.bossId) : "BOSS";
             TimeToBoss = RunManager.Instance != null ? RunManager.Instance.RunTime : 0f;
             BossPhaseReached = 1;
             ShieldsAtBoss = CometController.Instance != null ? CometController.Instance.Health.Shields : 0;
@@ -152,7 +196,7 @@ namespace Com.MMsGamingCo.Ricomet
         private void OnDamaged(int shieldsLeft)
         {
             HitsTaken++;
-            string where = PrismBoss.Current != null ? "boss phase " + (PrismBoss.Current.Phase + 1) :
+            string where = BossEvents.Current != null ? BossEvents.Current.DisplayName.ToLower() + " phase " + (BossEvents.Current.Phase + 1) :
                 WaveDirector.Instance != null ? "wave " + WaveDirector.Instance.WaveNumber : "?";
             CometController comet = CometController.Instance;
             string cause = comet != null ? comet.LastHitCause : "?";

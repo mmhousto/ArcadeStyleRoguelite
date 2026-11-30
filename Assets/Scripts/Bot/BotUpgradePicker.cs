@@ -12,8 +12,10 @@ namespace Com.MMsGamingCo.Ricomet
         /// <summary>Preference among same-rarity cards, best first.</summary>
         public static readonly string[] Preference =
         {
-            "split_shatter", "chain_lightning", "trail_fire", "bounce_enemy", "def_shield", "def_phase",
-            "energy_capacity", "energy_refund", "impact_shockwave", "bounce_wall", "energy_rush", "energy_focus",
+            "split_shatter", "chain_overload", "chain_lightning", "trail_fire", "impact_heavy", "bounce_enemy",
+            "def_shield", "def_barrier", "def_phase",
+            "energy_capacity", "energy_refund", "impact_shockwave", "trail_mine", "eco_magnet", "eco_greed",
+            "bounce_wall", "energy_rush", "energy_focus",
         };
 
         public static UpgradeDefinition Choose(IReadOnlyList<UpgradeDefinition> offer)

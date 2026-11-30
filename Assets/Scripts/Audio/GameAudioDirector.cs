@@ -26,9 +26,11 @@ namespace Com.MMsGamingCo.Ricomet
             WaveDirector.sectorCleared += OnSectorCleared;
             WaveDirector.shieldRepaired += OnShieldRepaired;
             PrismBoss.beamsFired += OnBeamsFired;
-            PrismBoss.phaseChanged += OnPhaseChanged;
-            PrismBoss.bossDefeated += OnBossDefeated;
+            BossEvents.phaseChanged += OnPhaseChanged;
+            BossEvents.bossDefeated += OnBossDefeated;
             RunManager.trickPerformed += OnTrick;
+            RunManager.sparksChanged += OnSparksChanged;
+            Explosions.exploded += OnExploded;
         }
 
         private void OnDisable()
@@ -47,9 +49,11 @@ namespace Com.MMsGamingCo.Ricomet
             WaveDirector.sectorCleared -= OnSectorCleared;
             WaveDirector.shieldRepaired -= OnShieldRepaired;
             PrismBoss.beamsFired -= OnBeamsFired;
-            PrismBoss.phaseChanged -= OnPhaseChanged;
-            PrismBoss.bossDefeated -= OnBossDefeated;
+            BossEvents.phaseChanged -= OnPhaseChanged;
+            BossEvents.bossDefeated -= OnBossDefeated;
             RunManager.trickPerformed -= OnTrick;
+            RunManager.sparksChanged -= OnSparksChanged;
+            Explosions.exploded -= OnExploded;
         }
 
         private void Start()
@@ -100,7 +104,7 @@ namespace Com.MMsGamingCo.Ricomet
 
         private void OnEnemyDamaged(Enemy enemy, DamageSource source)
         {
-            if (enemy is PrismBoss && enemy.IsAlive)
+            if (enemy.IsBossPart && enemy.IsAlive)
             {
                 GameAudio.Play(GameAudio.BossHit, 0.9f, 0.05f);
                 Haptics.Impact(HapticStrength.Medium);
@@ -154,6 +158,28 @@ namespace Com.MMsGamingCo.Ricomet
         private void OnShieldRepaired()
         {
             GameAudio.Play(GameAudio.ShieldRepair, 0.7f, 0f);
+        }
+
+        private int lastSparks = 0;
+        private float lastSparkTime = -10f;
+        private int sparkStreak = 0;
+
+        private void OnSparksChanged(int sparks)
+        {
+            bool gained = sparks > lastSparks;
+            lastSparks = sparks;
+            if (!gained) return;
+
+            // Quick pickups climb in pitch, like coins in a row.
+            sparkStreak = Time.unscaledTime - lastSparkTime < 0.4f ? sparkStreak + 1 : 0;
+            lastSparkTime = Time.unscaledTime;
+            GameAudio.PlayPitched(GameAudio.SparkCollect, 0.45f, Mathf.Min(1.8f, 1f + sparkStreak * 0.05f));
+        }
+
+        private void OnExploded(Vector2 position)
+        {
+            GameAudio.Play(GameAudio.Explosion, 0.8f, 0.1f);
+            Haptics.Impact(HapticStrength.Medium);
         }
 
         private void OnTrick(string trick)

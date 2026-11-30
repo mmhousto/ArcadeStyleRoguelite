@@ -82,6 +82,31 @@ namespace Com.MMsGamingCo.Ricomet
             new UpgradeDefinition("def_phase", "Phase", "Stay invulnerable for a moment after each dash.",
                 UpgradeRarity.Rare, 2, new[] { "defense" },
                 (stats, stacks) => stats.phaseSeconds = 0.3f + 0.3f * stacks),
+
+            // Added in 0.6. New upgrades always go at the end.
+            new UpgradeDefinition("eco_greed", "Greed", "+25% Sparks.",
+                UpgradeRarity.Common, 3, new[] { "economy" },
+                (stats, stacks) => stats.sparkMultiplier += 0.25f * stacks),
+
+            new UpgradeDefinition("eco_magnet", "Magnet", "Sparks fly to you from much farther away.",
+                UpgradeRarity.Common, 2, new[] { "economy" },
+                (stats, stacks) => stats.pickupRadius += 2f * stacks),
+
+            new UpgradeDefinition("impact_heavy", "Heavy", "+1 dash damage. Breaks tough enemies and bosses faster.",
+                UpgradeRarity.Rare, 2, new[] { "impact" },
+                (stats, stacks) => stats.dashDamage += stacks),
+
+            new UpgradeDefinition("chain_overload", "Overload", "Every 10 combo, release a lightning nova.",
+                UpgradeRarity.Epic, 1, new[] { "chain" },
+                (stats, stacks) => stats.overloadEvery = 10),
+
+            new UpgradeDefinition("def_barrier", "Barrier", "Block one hit each wave. +1 per stack.",
+                UpgradeRarity.Rare, 2, new[] { "defense" },
+                (stats, stacks) => stats.barrierCharges += stacks),
+
+            new UpgradeDefinition("trail_mine", "Mine Layer", "Drop a mine where each dash starts.",
+                UpgradeRarity.Common, 2, new[] { "trail" },
+                (stats, stacks) => stats.minesPerDash += stacks),
         };
 
         private static Dictionary<string, UpgradeDefinition> byId;

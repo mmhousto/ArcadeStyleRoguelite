@@ -89,12 +89,12 @@ public class TutorialTests
     {
         var all = new List<string>();
         foreach (TutorialStep step in TutorialSteps.All()) all.Add(step.id);
-        CollectionAssert.IsSubsetOf(new[] { "tut_boss", "tut_shield", "tut_beams", "tut_phase" }, all);
+        CollectionAssert.IsSubsetOf(new[] { "tut_boss", "tut_shield", "tut_beams", "tut_phase", "tut_serpent", "tut_serpent_head" }, all);
 
         var done = new List<string>(all);
         done.Remove("tut_boss");
         var sequence = new TutorialSequence(TutorialSteps.All(), done);
-        var context = new TutorialContext { bossActive = true };
+        var context = new TutorialContext { bossActive = true, prismActive = true };
         sequence.Update(context, 0.1f);
         Assert.AreEqual("tut_boss", sequence.Current.id);
 
@@ -133,5 +133,28 @@ public class TutorialTests
         save.completedSteps = null;
         save.Normalize();
         Assert.IsNotNull(save.completedSteps);
+    }
+
+    [Test]
+    public void SerpentHintsDontShowForThePrism()
+    {
+        var sequence = new TutorialSequence(TutorialSteps.All(), null);
+        var context = new TutorialContext { bossActive = true, prismActive = true };
+        sequence.Update(context, 0.1f);
+        Assert.AreNotEqual("tut_serpent", sequence.Current.id);
+    }
+
+    [Test]
+    public void ShopHintShowsInTheShop()
+    {
+        var all = new List<string>();
+        foreach (TutorialStep step in TutorialSteps.All()) all.Add(step.id);
+        all.Remove("tut_shop");
+
+        var sequence = new TutorialSequence(TutorialSteps.All(), all);
+        var context = new TutorialContext { shopOpen = true, pickerOpen = true };
+        sequence.Update(context, 0.1f);
+        Assert.AreEqual("tut_shop", sequence.Current.id);
+        Assert.IsTrue(sequence.IsVisible(context));
     }
 }

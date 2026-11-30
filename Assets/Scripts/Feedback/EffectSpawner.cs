@@ -70,6 +70,15 @@ namespace Com.MMsGamingCo.Ricomet
                 _instance.GetBolt().Play(from, to, color);
         }
 
+        /// <summary>Mine blast: a fast ring out to the radius with lots of sparks.</summary>
+        public static void Explosion(Vector2 position, float radius, Color color)
+        {
+            if (_instance != null)
+                _instance.GetBurst().Play(position, color, 0.4f, radius, 0.3f, true);
+            ParticleBursts.Burst(position, color, 26, 1.4f);
+            Arena.Ripple(position, 0.3f);
+        }
+
         /// <summary>Big burst when the comet takes damage.</summary>
         public static void Damage(Vector2 position)
         {

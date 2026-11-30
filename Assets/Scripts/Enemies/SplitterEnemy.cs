@@ -17,6 +17,7 @@ namespace Com.MMsGamingCo.Ricomet
             radius = tuning.splitterRadius;
             maxHealth = 2f;
             points = 200;
+            sparkValue = 3;
             outline = NeonShape.Create(transform, "splitter", radius, ShapeFactory.RegularPolygon(radius, 6, 30f), NeonColors.Enemy, 6);
         }
 

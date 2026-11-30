@@ -38,6 +38,13 @@ namespace Com.MMsGamingCo.Ricomet
         public const string MultiKill = "multikill";
         public const string Combo = "combo";
 
+        public const string SparkCollect = "spark";
+        public const string Explosion = "explosion";
+        public const string TurretFire = "turret_fire";
+        public const string ShopBuy = "shop_buy";
+        public const string ShopOpen = "shop_open";
+        public const string SerpentRoar = "serpent_roar";
+
         public const string MenuMusic = "music_menu";
         public const string GameMusic = "music_game";
         public const string BossMusic = "music_boss";

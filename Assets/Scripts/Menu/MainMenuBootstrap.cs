@@ -83,7 +83,7 @@ namespace Com.MMsGamingCo.Ricomet
 
             PrototypeSave save = SaveSystem.Load<PrototypeSave>(PrototypeSave.Slot);
             string best = save.bestScore > 0
-                ? "BEST " + save.bestScore.ToString("N0") + "    BEST COMBO " + save.bestCombo + (save.bossesDefeated > 0 ? "    PRISM DEFEATED x" + save.bossesDefeated : "")
+                ? "BEST " + save.bestScore.ToString("N0") + "    BEST COMBO " + save.bestCombo + (save.bestSector > 0 ? "    BEST SECTOR " + save.bestSector : "")
                 : "DRAG BACK, LET GO, RICOCHET";
             TextMeshProUGUI bestText = UIFactory.CreateText(menuRoot, best, 32, UITheme.Yellow, TextAnchor.MiddleCenter, false);
             UIFactory.Place(bestText.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 120f), new Vector2(1600f, 50f));

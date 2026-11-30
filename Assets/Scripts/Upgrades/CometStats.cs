@@ -32,6 +32,18 @@ namespace Com.MMsGamingCo.Ricomet
         public int chainTargets;
         public float chainRange;
         public int shatterFragments;
+        /// <summary>Lightning nova every this many combo kills. 0 = off.</summary>
+        public int overloadEvery;
+        /// <summary>Friendly mines dropped per dash (Mine Layer).</summary>
+        public int minesPerDash;
+
+        // Economy
+        public float sparkMultiplier;
+        /// <summary>Distance Sparks start flying to the comet.</summary>
+        public float pickupRadius;
+
+        /// <summary>Hits absorbed per wave without losing a shield (Barrier).</summary>
+        public int barrierCharges;
 
         /// <summary>Base stats from tuning, before upgrades.</summary>
         public static CometStats FromTuning(PrototypeTuning tuning)
@@ -54,6 +66,11 @@ namespace Com.MMsGamingCo.Ricomet
                 chainTargets = 0,
                 chainRange = 4.5f,
                 shatterFragments = 0,
+                overloadEvery = 0,
+                minesPerDash = 0,
+                sparkMultiplier = 1f,
+                pickupRadius = 2.6f,
+                barrierCharges = 0,
             };
         }
 

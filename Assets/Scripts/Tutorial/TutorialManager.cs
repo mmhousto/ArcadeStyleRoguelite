@@ -53,6 +53,8 @@ namespace Com.MMsGamingCo.Ricomet
             Enemy.enemyKilled += OnEnemyKilled;
             Enemy.enemyDamaged += OnEnemyDamaged;
             WaveDirector.upgradeChosen += OnUpgradeChosen;
+            WaveDirector.shopChanged += OnShopChanged;
+            RunManager.sparksChanged += OnSparksChanged;
         }
 
         private void OnDisable()
@@ -63,6 +65,8 @@ namespace Com.MMsGamingCo.Ricomet
             Enemy.enemyKilled -= OnEnemyKilled;
             Enemy.enemyDamaged -= OnEnemyDamaged;
             WaveDirector.upgradeChosen -= OnUpgradeChosen;
+            WaveDirector.shopChanged -= OnShopChanged;
+            RunManager.sparksChanged -= OnSparksChanged;
         }
 
         private void Update()
@@ -94,7 +98,7 @@ namespace Com.MMsGamingCo.Ricomet
             // While picking, sit bottom-left beside the reroll button; otherwise bottom center.
             RectTransform rect = panel.rectTransform;
             if (context.pickerOpen)
-                UIFactory.Place(rect, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(40f, 40f), new Vector2(620f, 170f));
+                UIFactory.Place(rect, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(40f, 40f), new Vector2(500f, 190f));
             else
                 UIFactory.Place(rect, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 110f), new Vector2(1150f, 140f));
 
@@ -166,20 +170,28 @@ namespace Com.MMsGamingCo.Ricomet
                 context.aimSeconds += Time.unscaledDeltaTime;
 
             context.bestCombo = RunManager.Instance.Combo.Best;
-            context.pickerOpen = WaveDirector.Instance != null && WaveDirector.Instance.CurrentPhase == WaveDirector.Phase.Picking;
+            WaveDirector director = WaveDirector.Instance;
+            context.shopOpen = director != null && director.CurrentPhase == WaveDirector.Phase.Shop;
+            // The shop counts as a picker screen: its hints show there, gameplay hints wait.
+            context.pickerOpen = director != null && (director.CurrentPhase == WaveDirector.Phase.Picking || context.shopOpen);
+            context.sparksVisible = SparkSpawner.Instance != null && SparkSpawner.Instance.ActiveCount > 0;
 
             foreach (Enemy enemy in Enemy.Active)
             {
                 if (enemy.enemyId == EnemyIds.Dart) context.dartSeen = true;
                 else if (enemy.enemyId == EnemyIds.Splitter) context.splitterSeen = true;
+                else if (enemy.enemyId == EnemyIds.Turret) context.turretSeen = true;
+                else if (enemy.enemyId == EnemyIds.Mine) context.mineSeen = true;
             }
 
-            PrismBoss boss = PrismBoss.Current;
+            IBoss boss = BossEvents.Current;
             context.bossActive = boss != null && boss.IsAlive;
+            context.prismActive = boss is PrismBoss && boss.IsAlive;
+            context.serpentActive = boss is SerpentBoss && boss.IsAlive;
             if (boss != null && boss.IsAlive)
             {
                 context.bossPhase = boss.Phase + 1;
-                if (boss.BeamsDangerous) context.beamsWarning = true;
+                if (boss is PrismBoss prism && prism.BeamsDangerous) context.beamsWarning = true;
             }
         }
 
@@ -203,17 +215,34 @@ namespace Com.MMsGamingCo.Ricomet
             context.kills++;
             if (enemy.enemyId == EnemyIds.Dart) context.dartKills++;
             else if (enemy.enemyId == EnemyIds.Splitter) context.splitterKills++;
+            else if (enemy.enemyId == EnemyIds.Turret) context.turretKills++;
+            else if (enemy.enemyId == EnemyIds.Mine) context.mineKills++;
         }
 
         private void OnEnemyDamaged(Enemy enemy, DamageSource source)
         {
             if (enemy is PrismBoss && source == DamageSource.Dash)
                 context.bossDashHits++;
+            if (enemy is SerpentSegment segment && segment.IsHead && source == DamageSource.Dash)
+                context.serpentHeadHits++;
         }
 
         private void OnUpgradeChosen()
         {
             context.upgradesTaken++;
+        }
+
+        private void OnShopChanged()
+        {
+            context.shopPurchases++;
+        }
+
+        private int lastSparks = 0;
+
+        private void OnSparksChanged(int sparks)
+        {
+            if (sparks > lastSparks) context.sparksCollected += sparks - lastSparks;
+            lastSparks = sparks;
         }
 
         #endregion

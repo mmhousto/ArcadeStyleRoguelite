@@ -19,6 +19,12 @@ namespace Com.MMsGamingCo.Ricomet
         public static event Action<int> cometDamaged;
         public static event Action cometDied;
 
+        /// <summary>Raised when the Barrier upgrade absorbs a hit.</summary>
+        public static event Action barrierBlocked;
+
+        /// <summary>Hits the Barrier upgrade will still absorb this wave.</summary>
+        public int BarrierCharges { get; private set; }
+
         private float invulnerableTimer = 0f;
         private float invulnerableTime = 1f;
 
@@ -40,6 +46,15 @@ namespace Com.MMsGamingCo.Ricomet
         {
             if (IsDead || IsInvulnerable) return false;
 
+            // Barrier takes the hit instead of a shield.
+            if (BarrierCharges > 0)
+            {
+                BarrierCharges--;
+                invulnerableTimer = invulnerableTime;
+                barrierBlocked?.Invoke();
+                return true;
+            }
+
             Shields--;
             invulnerableTimer = invulnerableTime;
             cometDamaged?.Invoke(Shields);
@@ -57,6 +72,12 @@ namespace Com.MMsGamingCo.Ricomet
             MaxShields = Mathf.Max(1, maxShields);
             if (!IsDead)
                 Shields = Mathf.Min(MaxShields, Shields + gained);
+        }
+
+        /// <summary>Refills the Barrier (called at the start of each wave).</summary>
+        public void RefillBarrier(int charges)
+        {
+            BarrierCharges = Mathf.Max(0, charges);
         }
 
         public void RestoreShield()

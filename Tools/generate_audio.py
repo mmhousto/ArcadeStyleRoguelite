@@ -150,6 +150,27 @@ def sfx():
     return len(s)
 
 
+def sfx_extra():
+    """Sounds added in 0.6. Generated after the music so adding sounds never changes
+    the existing loops (they share the random noise stream)."""
+    s = {}
+    d = 0.09
+    s["spark"] = tone(sweep(1800, 2600, d), d, "triangle") * env(int(d * SR), curve=2) * 0.8
+    d = 0.6
+    s["explosion"] = mix(lowpass(noise(d), 0.35) * env(int(d * SR), curve=2.2), tone(sweep(160, 40, d), d, "sine") * env(int(d * SR), curve=2))
+    d = 0.16
+    s["turret_fire"] = tone(sweep(600, 220, d), d, "square") * env(int(d * SR), curve=2) * 0.7
+    s["shop_buy"] = seq(*[tone(note(n), 0.07, "square") * env(int(0.07 * SR), curve=1.5) for n in (76, 83, 88)])
+    s["shop_open"] = seq(*[tone(note(n), 0.1, "triangle") * env(int(0.1 * SR), curve=1.2) for n in (64, 67, 71, 76)])
+    d = 1.4
+    t = t_axis(d)
+    s["serpent_roar"] = lowpass(tone(90 + 30 * np.sin(2 * np.pi * 7 * t), d, "saw") + noise(d) * 0.3, 0.4) * np.minimum(1, (d - t) * 2) * np.minimum(1, t * 8)
+
+    for name, x in s.items():
+        write(os.path.join(OUT, "Sfx", name + ".wav"), x)
+    return len(s)
+
+
 # ---------------------------------------------------------------- music loops
 
 def drum_kick(sr):
@@ -222,4 +243,5 @@ def music():
 if __name__ == "__main__":
     count = sfx()
     loops = music()
+    count += sfx_extra()
     print(f"Wrote {count} sound effects and {loops} music loops to {OUT}")

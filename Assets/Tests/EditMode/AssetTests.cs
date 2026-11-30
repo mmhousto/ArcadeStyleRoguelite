@@ -16,7 +16,8 @@ public class AssetTests
     [Test]
     public void GameplayArtExists()
     {
-        string[] art = { "comet", "drifter", "dart", "splitter", "splitter_cracked", "prism_outer", "prism_inner", "orb", "pip", "shard", "spark", "ui_frame", "ui_fill", "shield", "shield_full", "icon_pause" };
+        string[] art = { "comet", "drifter", "dart", "splitter", "splitter_cracked", "prism_outer", "prism_inner", "orb", "pip", "shard", "spark", "ui_frame", "ui_fill", "shield", "shield_full", "icon_pause",
+            "spark_pickup", "turret", "mine", "serpent_segment", "serpent_head", "barrier" };
         foreach (string name in art)
             Assert.IsNotNull(Resources.Load<Texture2D>(SpriteLibrary.ArtPath + name), "Missing art: " + name);
     }

@@ -30,6 +30,7 @@ namespace Com.MMsGamingCo.Ricomet
         protected override void BuildVisuals()
         {
             enemyId = "enemy_dart";
+            sparkValue = 2;
             radius = tuning.dartRadius;
             outline = NeonShape.Create(transform, "dart", radius * 1.5f, ShapeFactory.Arrow(radius * 1.5f, radius * 0.75f), NeonColors.Enemy, 6);
 

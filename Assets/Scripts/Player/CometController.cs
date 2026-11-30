@@ -85,6 +85,7 @@ namespace Com.MMsGamingCo.Ricomet
 
         // Visuals
         private NeonShape body;
+        private NeonShape barrier;
         private LineRenderer aimLine;
         private LineRenderer focusRing;
         private readonly List<NeonShape> chargePips = new List<NeonShape>();
@@ -115,6 +116,8 @@ namespace Com.MMsGamingCo.Ricomet
             Enemy.enemyKilled += OnEnemyKilled;
             Enemy.enemyDamaged += OnEnemyDamaged;
             CometHealth.cometDamaged += OnDamaged;
+            CometHealth.barrierBlocked += OnBarrierBlocked;
+            WaveDirector.waveStarted += OnWaveStarted;
         }
 
         private void OnDisable()
@@ -122,6 +125,8 @@ namespace Com.MMsGamingCo.Ricomet
             Enemy.enemyKilled -= OnEnemyKilled;
             Enemy.enemyDamaged -= OnEnemyDamaged;
             CometHealth.cometDamaged -= OnDamaged;
+            CometHealth.barrierBlocked -= OnBarrierBlocked;
+            WaveDirector.waveStarted -= OnWaveStarted;
         }
 
         private void Update()
@@ -210,6 +215,8 @@ namespace Com.MMsGamingCo.Ricomet
             Energy.RegenPerSecond = 1f / Mathf.Max(0.1f, Stats.secondsPerCharge);
             Focus.SetMax(Stats.focusSeconds);
             Health.SetMaxShields(Stats.maxShields);
+            // Taking Barrier mid-run gives its charge straight away.
+            if (Health.BarrierCharges < Stats.barrierCharges) Health.RefillBarrier(Stats.barrierCharges);
             RebuildPips();
         }
 
@@ -392,7 +399,7 @@ namespace Com.MMsGamingCo.Ricomet
         /// </summary>
         private void OnEnemyDamaged(Enemy enemy, DamageSource source)
         {
-            if (!(enemy is PrismBoss) || source != DamageSource.Dash || !enemy.IsAlive) return;
+            if (!enemy.IsBossPart || source != DamageSource.Dash || !enemy.IsAlive) return;
 
             Energy.Refund(tuning.bossHitRefund);
             Focus.Add(tuning.focusPerKill * 2f);
@@ -440,6 +447,18 @@ namespace Com.MMsGamingCo.Ricomet
             }
         }
 
+        private void OnWaveStarted(int wave)
+        {
+            Health.RefillBarrier(Stats.barrierCharges);
+        }
+
+        private void OnBarrierBlocked()
+        {
+            EffectSpawner.Shockwave(Position, 2.5f);
+            PushEnemies(tuning.hitPushRadius, tuning.hitPushSpeed, tuning.hitStunTime);
+            ScreenShake.Add(0.3f);
+        }
+
         private void OnDamaged(int shieldsLeft)
         {
             EffectSpawner.Damage(Position);
@@ -471,6 +490,8 @@ namespace Com.MMsGamingCo.Ricomet
         private void BuildVisuals()
         {
             body = NeonShape.Create(transform, "comet", tuning.cometRadius, ShapeFactory.Circle(tuning.cometRadius, 20), NeonColors.Player, 10, 0.1f);
+            barrier = NeonShape.Create(transform, "barrier", tuning.cometRadius * 1.25f, ShapeFactory.RegularPolygon(tuning.cometRadius * 1.5f, 6, 30f), NeonColors.WithAlpha(NeonColors.Player, 0.6f), 9, 0.05f);
+            barrier.SetVisible(false);
 
             aimLine = ShapeFactory.CreateLine(transform, "Aim", NeonColors.Player, 0.06f, 9);
             aimLine.useWorldSpace = true;
@@ -522,6 +543,8 @@ namespace Com.MMsGamingCo.Ricomet
             // Reduce Flashing: dim instead of blink.
             bool blinkOff = Health.IsInvulnerable && !GameSettings.ReduceFlashing && Mathf.Repeat(Time.unscaledTime * 12f, 1f) <= 0.5f;
             body.SetVisible(!blinkOff && !Health.IsDead);
+            barrier.SetVisible(Health.BarrierCharges > 0 && !Health.IsDead);
+            if (Health.BarrierCharges > 0) barrier.transform.Rotate(0f, 0f, 40f * Time.deltaTime);
             body.SetColor(Health.IsInvulnerable && GameSettings.ReduceFlashing ? NeonColors.WithAlpha(NeonColors.Player, 0.5f) : NeonColors.Player);
         }
 

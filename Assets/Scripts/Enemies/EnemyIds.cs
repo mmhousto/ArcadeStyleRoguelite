@@ -10,6 +10,10 @@ namespace Com.MMsGamingCo.Ricomet
         public const string DrifterMini = "enemy_drifter_mini";
         public const string Dart = "enemy_dart";
         public const string Splitter = "enemy_splitter";
+        public const string Turret = "enemy_turret";
+        public const string Mine = "enemy_mine";
+        public const string SerpentSegment = "enemy_serpent_segment";
+        public const string SerpentHead = "enemy_serpent_head";
     }
 
 }

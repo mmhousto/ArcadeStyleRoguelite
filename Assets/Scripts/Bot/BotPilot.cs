@@ -178,12 +178,12 @@ namespace Com.MMsGamingCo.Ricomet
             }
 
             float refunds = pathKills.Count * stats.killRefund;
-            if (plan.bossHit || (pathHitsBossCore && PrismBoss.Current != null && !PrismBoss.Current.IsInvulnerable))
+            if (plan.bossHit || (pathHitsBossCore && BossEvents.Current != null && !BossEvents.Current.IsInvulnerable))
                 refunds += PrototypeTuning.Instance.bossHitRefund;
             plan.energyAfter = Mathf.Min(stats.maxCharges, comet.Energy.Current - 1f + refunds);
 
             // Core ricochets stop just outside the core, so PathHits can miss them.
-            if (pathHitsBossCore && PrismBoss.Current != null && !PrismBoss.Current.IsInvulnerable)
+            if (pathHitsBossCore && BossEvents.Current != null && !BossEvents.Current.IsInvulnerable)
                 plan.bossHit = true;
 
             Vector2 landing = path[path.Count - 1];
@@ -267,6 +267,10 @@ namespace Com.MMsGamingCo.Ricomet
                     danger += BossDanger(boss, point, radius);
                     continue;
                 }
+
+                // A Spike Mine can blow from a stray Arc or fragment while we're stopped next to it.
+                if (forecast && enemy is MineEnemy && (enemy.Position - point).sqrMagnitude < MineEnemy.BlastRadius * MineEnemy.BlastRadius)
+                    danger += 0.6f;
 
                 if (enemy is DartEnemy dart)
                 {

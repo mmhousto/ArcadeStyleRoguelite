@@ -24,11 +24,12 @@ namespace Com.MMsGamingCo.Ricomet
         private RectTransform safe;
         private readonly List<Image> shieldIcons = new List<Image>();
         private RectTransform shieldRow;
-        private TextMeshProUGUI scoreText, comboText, waveText, enemiesText, timeText, debugText;
+        private TextMeshProUGUI scoreText, comboText, waveText, enemiesText, timeText, debugText, sparksText;
         private Image comboBar;
         private RectTransform bossBar;
         private Image bossFill;
         private TextMeshProUGUI bossLabel;
+        private readonly List<Image> bossTicks = new List<Image>();
         private RectTransform upgradeRow;
         private readonly Dictionary<string, TextMeshProUGUI> upgradeStacks = new Dictionary<string, TextMeshProUGUI>();
         private TextMeshProUGUI bannerText, bannerSubText;
@@ -59,7 +60,7 @@ namespace Com.MMsGamingCo.Ricomet
             RunManager.trickPerformed += ShowPopup;
             WaveDirector.waveStarted += OnWaveStarted;
             WaveDirector.bossIncoming += OnBossIncoming;
-            PrismBoss.phaseChanged += OnBossPhaseChanged;
+            BossEvents.phaseChanged += OnBossPhaseChanged;
             WaveDirector.upgradeChosen += RefreshUpgrades;
         }
 
@@ -68,7 +69,7 @@ namespace Com.MMsGamingCo.Ricomet
             RunManager.trickPerformed -= ShowPopup;
             WaveDirector.waveStarted -= OnWaveStarted;
             WaveDirector.bossIncoming -= OnBossIncoming;
-            PrismBoss.phaseChanged -= OnBossPhaseChanged;
+            BossEvents.phaseChanged -= OnBossPhaseChanged;
             WaveDirector.upgradeChosen -= RefreshUpgrades;
         }
 
@@ -106,6 +107,12 @@ namespace Com.MMsGamingCo.Ricomet
             UIFactory.AddHorizontalLayout(shieldRow, 10f, TextAnchor.MiddleLeft);
 
             // Score and combo, top center.
+            // Sparks, under the shields (still inside the top band).
+            Image sparkIcon = UIFactory.CreateImage(safe, SpriteLibrary.UI("spark_pickup"), UITheme.Yellow);
+            UIFactory.Place(sparkIcon.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(36f, -108f), new Vector2(40f, 40f));
+            sparksText = UIFactory.CreateText(safe, "0", 32, UITheme.Yellow, TextAnchor.MiddleLeft);
+            UIFactory.Place(sparksText.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(84f, -108f), new Vector2(300f, 40f));
+
             // Everything here stays inside HudLayout.TopBand (150) so it never covers the arena.
             scoreText = UIFactory.CreateText(safe, "0", 64, UITheme.White, TextAnchor.MiddleCenter);
             UIFactory.Place(scoreText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(600f, 76f));
@@ -141,10 +148,11 @@ namespace Com.MMsGamingCo.Ricomet
             bossFill.rectTransform.anchorMax = new Vector2(1f, 1f);
             bossFill.rectTransform.offsetMin = new Vector2(8f, 8f);
             bossFill.rectTransform.offsetMax = new Vector2(-8f, -8f);
-            foreach (float threshold in PrismBoss.PhaseThresholds)
+            for (int i = 0; i < 4; i++)
             {
                 Image tick = UIFactory.CreateImage(bossBar, null, new Color(0f, 0f, 0f, 0.85f));
-                UIFactory.Place(tick.rectTransform, new Vector2(threshold, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(6f, 30f));
+                UIFactory.Place(tick.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(6f, 30f));
+                bossTicks.Add(tick);
             }
             bossLabel = UIFactory.CreateText(bossBar, "PRISM", 26, UITheme.White, TextAnchor.LowerRight);
             UIFactory.Place(bossLabel.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 0f), new Vector2(0f, 6f), new Vector2(760f, 40f));
@@ -226,6 +234,7 @@ namespace Com.MMsGamingCo.Ricomet
         private void UpdateScore(RunManager run)
         {
             scoreText.text = run.Score.ToString("N0");
+            sparksText.text = run.Sparks.ToString();
 
             bool combo = run.Combo.Count >= 2;
             comboText.text = combo ? "x" + run.Combo.Multiplier.ToString("0.0") + "   " + run.Combo.Count + " COMBO" : "";
@@ -245,7 +254,8 @@ namespace Com.MMsGamingCo.Ricomet
             }
             else if (director != null)
             {
-                waveText.text = director.IsEndless ? "WAVE " + director.WaveNumber + "  ENDLESS" : "WAVE " + director.WaveNumber + " / " + director.WaveCount;
+                string sector = "S" + director.SectorNumber + "  ";
+                waveText.text = director.IsEndless ? sector + "WAVE " + director.WaveNumber + "  ENDLESS" : sector + "WAVE " + director.WaveNumber + " / " + director.WaveCount;
                 waveText.color = UITheme.White;
                 enemiesText.text = director.EnemiesRemaining + " LEFT";
             }
@@ -255,10 +265,24 @@ namespace Com.MMsGamingCo.Ricomet
 
         private void UpdateBossBar()
         {
-            PrismBoss boss = PrismBoss.Current;
+            IBoss boss = BossEvents.Current;
             bool show = boss != null && boss.IsAlive;
             bossBar.gameObject.SetActive(show);
             if (!show) return;
+
+            // Ticks where this boss changes phase.
+            float[] ticks = boss.PhaseTicks ?? new float[0];
+            for (int i = 0; i < bossTicks.Count; i++)
+            {
+                bool used = i < ticks.Length;
+                bossTicks[i].gameObject.SetActive(used);
+                if (used)
+                {
+                    RectTransform tick = bossTicks[i].rectTransform;
+                    tick.anchorMin = new Vector2(ticks[i], 0.5f);
+                    tick.anchorMax = new Vector2(ticks[i], 0.5f);
+                }
+            }
 
             // Width tracks health (a filled Image would need a sprite).
             bossFill.rectTransform.anchorMax = new Vector2(Mathf.Max(0.001f, boss.HealthFraction), 1f);
@@ -339,12 +363,13 @@ namespace Com.MMsGamingCo.Ricomet
         private void ShowEndScreen(RunManager run)
         {
             endScreen.gameObject.SetActive(true);
-            endTitle.text = run.IsVictory ? "SECTOR CLEAR" : "GAME OVER";
+            endTitle.text = run.IsVictory ? "RUN CLEAR" : "GAME OVER";
             endTitle.color = run.IsVictory ? UITheme.Cyan : UITheme.Magenta;
 
             int wave = WaveDirector.Instance != null ? WaveDirector.Instance.WaveNumber : 0;
+            int sector = WaveDirector.Instance != null ? WaveDirector.Instance.SectorNumber : 1;
             endStats.text = "SCORE " + run.Score.ToString("N0") + (run.IsNewBest ? "   NEW BEST!" : "") +
-                "\nWAVE " + wave + "    BEST COMBO " + run.Combo.Best + "    KILLS " + run.Kills + "    TIME " + FormatTime(run.RunTime);
+                "\nSECTOR " + sector + "  WAVE " + wave + "    BEST COMBO " + run.Combo.Best + "    KILLS " + run.Kills + "    SPARKS " + run.SparksEarned + "    TIME " + FormatTime(run.RunTime);
 
             var names = new List<string>();
             foreach (string id in run.Inventory.OwnedIds)
@@ -408,12 +433,19 @@ namespace Com.MMsGamingCo.Ricomet
             WaveDirector director = WaveDirector.Instance;
             bool endless = director != null && director.IsEndless;
             bool finalWave = director != null && !endless && waveNumber == director.WaveCount;
+            // The first wave of a sector announces the sector instead.
+            if (waveNumber == 1 && !endless && director != null)
+            {
+                ShowBanner("SECTOR " + director.SectorNumber, director.Sector.displayName.ToUpper(), UITheme.Cyan);
+                return;
+            }
             ShowBanner("WAVE " + waveNumber, endless ? "ENDLESS" : finalWave ? "FINAL WAVE" : director != null ? director.Sector.displayName.ToUpper() : "", UITheme.Cyan);
         }
 
         private void OnBossIncoming()
         {
-            ShowBanner("WARNING", "PRISM APPROACHING", UITheme.Orange);
+            string boss = WaveDirector.Instance != null ? BossIds.DisplayName(WaveDirector.Instance.Sector.bossId) : "BOSS";
+            ShowBanner("WARNING", boss + " APPROACHING", UITheme.Orange);
         }
 
         private void OnBossPhaseChanged(int phase)

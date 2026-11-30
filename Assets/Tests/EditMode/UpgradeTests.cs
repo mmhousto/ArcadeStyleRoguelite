@@ -137,4 +137,33 @@ public class UpgradeTests
         Assert.Greater(one, 0f);
         Assert.Greater(two, one);
     }
+
+    [Test]
+    public void NewUpgradesChangeTheirStats()
+    {
+        PrototypeTuning tuning = DefaultTuning();
+        CometStats baseline = CometStats.Build(tuning, new UpgradeInventory());
+
+        var inventory = new UpgradeInventory();
+        foreach (string id in new[] { "eco_greed", "eco_magnet", "impact_heavy", "chain_overload", "def_barrier", "trail_mine" })
+            Assert.IsTrue(inventory.Add(id), id);
+
+        CometStats stats = CometStats.Build(tuning, inventory);
+        Assert.Greater(stats.sparkMultiplier, baseline.sparkMultiplier);
+        Assert.Greater(stats.pickupRadius, baseline.pickupRadius);
+        Assert.AreEqual(baseline.dashDamage + 1f, stats.dashDamage);
+        Assert.AreEqual(10, stats.overloadEvery);
+        Assert.AreEqual(1, stats.barrierCharges);
+        Assert.AreEqual(1, stats.minesPerDash);
+    }
+
+    [Test]
+    public void OriginalUpgradeIdsKeepTheirOrder()
+    {
+        // Shipped IDs never move; new upgrades are added after these.
+        string[] original = { "bounce_wall", "bounce_enemy", "impact_shockwave", "trail_fire", "chain_lightning", "split_shatter",
+            "energy_capacity", "energy_refund", "energy_focus", "energy_rush", "def_shield", "def_phase" };
+        for (int i = 0; i < original.Length; i++)
+            Assert.AreEqual(original[i], UpgradeCatalog.All[i].id);
+    }
 }

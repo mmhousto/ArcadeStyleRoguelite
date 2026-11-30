@@ -65,20 +65,45 @@ namespace Com.MMsGamingCo.Ricomet
 
                 // Boss.
                 new TutorialStep("tut_boss", "Boss! Dash through a gap in the shield ring and into the core. You'll ricochet off it.", Context,
-                    (c, isDone) => c.bossActive,
+                    (c, isDone) => c.prismActive,
                     c => c.bossDashHits >= 1) { minShowSeconds = 2.5f },
 
                 new TutorialStep("tut_shield", "The ring bounces dashes coming in, but you can always dash out. Bank shots off it!", Context,
-                    (c, isDone) => c.bossActive && isDone("tut_boss"),
+                    (c, isDone) => c.prismActive && isDone("tut_boss"),
                     c => c.shieldDeflects >= 1) { minShowSeconds = 2.5f, autoCompleteSeconds = 8f },
 
                 new TutorialStep("tut_beams", "Orange lines warn of beams. Beams and orbs only hurt you while stopped, so keep dashing.", Context,
-                    (c, isDone) => c.bossActive && c.beamsWarning,
+                    (c, isDone) => c.prismActive && c.beamsWarning,
                     null) { autoCompleteSeconds = 5f },
 
                 new TutorialStep("tut_phase", "Each phase adds gaps, beams and orbs. The ticks on the health bar mark the next phase.", Context,
-                    (c, isDone) => c.bossActive && c.bossPhase >= 2,
+                    (c, isDone) => c.prismActive && c.bossPhase >= 2,
                     null) { autoCompleteSeconds = 4.5f },
+
+                // Added in 0.6. New steps always go at the end.
+                new TutorialStep("tut_sparks", "Enemies drop yellow Sparks. Dash through them to collect them for the shop.", Context,
+                    (c, isDone) => isDone("tut_kill") && c.sparksVisible,
+                    c => c.sparksCollected >= 5) { minShowSeconds = 2.5f },
+
+                new TutorialStep("tut_shop", "Spend Sparks on upgrades or a shield repair, then continue to the next sector.", Picker,
+                    (c, isDone) => c.shopOpen,
+                    c => c.shopPurchases >= 1) { duringPicker = true, minShowSeconds = 1f, autoCompleteSeconds = 8f },
+
+                new TutorialStep("tut_turret", "Turrets flash orange, then fire. Keep moving, or dash in and take them out.", Context,
+                    (c, isDone) => c.turretSeen,
+                    c => c.turretKills >= 1) { minShowSeconds = 3f },
+
+                new TutorialStep("tut_mine", "Spike Mines explode when hit, wrecking nearby enemies. Don't stop next to one!", Context,
+                    (c, isDone) => c.mineSeen,
+                    c => c.mineKills >= 1) { minShowSeconds = 3f },
+
+                new TutorialStep("tut_serpent", "The Serpent's head is armored. Break off its body segments first!", Context,
+                    (c, isDone) => c.serpentActive,
+                    c => c.bossPhase >= 2) { minShowSeconds = 3f, autoCompleteSeconds = 8f },
+
+                new TutorialStep("tut_serpent_head", "Head exposed! Ricochet off it to finish the Serpent.", Context,
+                    (c, isDone) => c.serpentActive && c.bossPhase >= 3,
+                    c => c.serpentHeadHits >= 1) { minShowSeconds = 2f },
             };
         }
     }

@@ -20,6 +20,17 @@ namespace Com.MMsGamingCo.Ricomet
         public bool splitterSeen;
         public int splitterKills;
         public bool bossActive;
+        public bool prismActive;
+        public bool serpentActive;
+        public int serpentHeadHits;
+        public int sparksCollected;
+        public bool sparksVisible;
+        public bool shopOpen;
+        public int shopPurchases;
+        public bool turretSeen;
+        public int turretKills;
+        public bool mineSeen;
+        public int mineKills;
         public int bossDashHits;
         public int shieldDeflects;
         public bool beamsWarning;

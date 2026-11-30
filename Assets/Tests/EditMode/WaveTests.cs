@@ -7,7 +7,7 @@ public class WaveTests
 {
     private static readonly HashSet<string> KnownEnemies = new HashSet<string>
     {
-        EnemyIds.Drifter, EnemyIds.DrifterMini, EnemyIds.Dart, EnemyIds.Splitter
+        EnemyIds.Drifter, EnemyIds.DrifterMini, EnemyIds.Dart, EnemyIds.Splitter, EnemyIds.Turret, EnemyIds.Mine
     };
 
     [Test]
@@ -20,9 +20,39 @@ public class WaveTests
     }
 
     [Test]
+    public void StandardRunHasBothSectorsInOrder()
+    {
+        var run = SectorCatalog.StandardRun();
+        Assert.AreEqual(2, run.Count);
+        Assert.AreEqual("sector_1", run[0].id);
+        Assert.AreEqual(BossIds.Prism, run[0].bossId);
+        Assert.AreEqual("sector_2", run[1].id);
+        Assert.AreEqual(BossIds.Serpent, run[1].bossId);
+    }
+
+    [Test]
+    public void SectorIdsAreUnique()
+    {
+        var seen = new HashSet<string>();
+        foreach (SectorDefinition sector in SectorCatalog.StandardRun())
+            Assert.IsTrue(seen.Add(sector.id), "Duplicate sector id: " + sector.id);
+    }
+
+    [Test]
+    public void SectorTwoIsBiggerThanSectorOne()
+    {
+        int first = 0, second = 0;
+        foreach (WaveDefinition wave in SectorCatalog.Sector1().waves) first += wave.TotalEnemies();
+        foreach (WaveDefinition wave in SectorCatalog.Sector2().waves) second += wave.TotalEnemies();
+        Assert.Greater(second, first);
+    }
+
+    [Test]
     public void SectorWavesOnlyUseKnownEnemies()
     {
-        foreach (WaveDefinition wave in SectorCatalog.Sector1().waves)
+        var allWaves = new List<WaveDefinition>(SectorCatalog.Sector1().waves);
+        allWaves.AddRange(SectorCatalog.Sector2().waves);
+        foreach (WaveDefinition wave in allWaves)
         {
             Assert.Greater(wave.TotalEnemies(), 0);
             foreach (SpawnGroup group in wave.groups)

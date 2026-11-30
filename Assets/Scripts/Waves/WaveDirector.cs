@@ -19,7 +19,7 @@ namespace Com.MMsGamingCo.Ricomet
 
         public static WaveDirector Instance { get { return _instance; } }
 
-        public enum Phase { Intro, Fighting, Cleared, Picking, BossIntro, Boss, SectorClear, Stopped }
+        public enum Phase { Intro, Fighting, Cleared, Picking, BossIntro, Boss, Shop, SectorClear, Stopped }
 
         private class PendingSpawn
         {
@@ -30,6 +30,15 @@ namespace Com.MMsGamingCo.Ricomet
 
         public Phase CurrentPhase { get; private set; } = Phase.Stopped;
         public SectorDefinition Sector { get; private set; }
+
+        /// <summary>0-based index of the current sector in the run.</summary>
+        public int SectorIndex { get; private set; }
+        public int SectorNumber { get { return SectorIndex + 1; } }
+        public int SectorCount { get { return sectors.Count; } }
+        public bool IsFinalSector { get { return SectorIndex >= sectors.Count - 1; } }
+
+        /// <summary>The open shop, or null outside the shop.</summary>
+        public ShopInventory Shop { get; private set; }
         public bool IsEndless { get; private set; }
 
         /// <summary>1-based wave number, counting on through endless waves.</summary>
@@ -68,6 +77,16 @@ namespace Com.MMsGamingCo.Ricomet
         /// <summary>Raised when the boss warning starts.</summary>
         public static event Action bossIncoming;
 
+        /// <summary>Raised with the sector number (1-based) when a sector starts.</summary>
+        public static event Action<int> sectorStarted;
+
+        public static event Action<ShopInventory> shopOpened;
+
+        /// <summary>Raised after a purchase or reroll, so the shop UI can refresh.</summary>
+        public static event Action shopChanged;
+
+        public static event Action shopClosed;
+
         public bool IsBossFight { get { return CurrentPhase == Phase.BossIntro || CurrentPhase == Phase.Boss; } }
         public bool BossDefeated { get; private set; }
 
@@ -82,6 +101,7 @@ namespace Com.MMsGamingCo.Ricomet
         private int spawnedThisWave;
         private int[] spawnedPerGroup;
         private bool bossNext = false;
+        private List<SectorDefinition> sectors = new List<SectorDefinition>();
         private const float BossWarningTime = 2.2f;
         private readonly List<PendingSpawn> pending = new List<PendingSpawn>();
 
@@ -103,13 +123,13 @@ namespace Com.MMsGamingCo.Ricomet
         private void OnEnable()
         {
             CometHealth.cometDied += Stop;
-            PrismBoss.bossDefeated += OnBossDefeated;
+            BossEvents.bossDefeated += OnBossDefeated;
         }
 
         private void OnDisable()
         {
             CometHealth.cometDied -= Stop;
-            PrismBoss.bossDefeated -= OnBossDefeated;
+            BossEvents.bossDefeated -= OnBossDefeated;
         }
 
         private void Update()
@@ -153,14 +173,62 @@ namespace Com.MMsGamingCo.Ricomet
 
         #region Public Methods
 
-        public void Setup(PrototypeTuning newTuning, SectorDefinition sector, SeededRandom spawnSeed, SeededRandom upgradeSeed)
+        /// <summary>Starts a run through the given sectors, in order.</summary>
+        public void Setup(PrototypeTuning newTuning, List<SectorDefinition> run, SeededRandom spawnSeed, SeededRandom upgradeSeed)
         {
             tuning = newTuning;
-            Sector = sector;
+            sectors = new List<SectorDefinition>(run);
             spawnRandom = spawnSeed;
             upgradeRandom = upgradeSeed;
-            RerollsLeft = tuning.rerollsPerSector;
-            StartWave(0);
+            StartSector(0);
+        }
+
+        /// <summary>Buys something in the shop. Returns false if it can't be bought.</summary>
+        public bool BuyShopOffer(ShopOffer offer)
+        {
+            RunManager run = RunManager.Instance;
+            CometController comet = CometController.Instance;
+            if (CurrentPhase != Phase.Shop || Shop == null || run == null || comet == null) return false;
+            if (!Shop.Offers.Contains(offer)) return false;
+
+            bool shieldsFull = comet.Health.Shields >= comet.Health.MaxShields;
+            if (!ShopInventory.CanBuy(offer, run.Sparks, shieldsFull) || !run.SpendSparks(offer.price)) return false;
+
+            if (offer.kind == ShopOfferKind.Upgrade)
+            {
+                offer.sold = true;
+                run.AddUpgrade(offer.upgrade.id);
+            }
+            else
+            {
+                comet.Health.RestoreShield();
+            }
+
+            shopChanged?.Invoke();
+            return true;
+        }
+
+        /// <summary>Restocks the shop's upgrades for the reroll price.</summary>
+        public bool RerollShop()
+        {
+            RunManager run = RunManager.Instance;
+            if (CurrentPhase != Phase.Shop || Shop == null || run == null) return false;
+            if (!run.SpendSparks(Shop.RerollPrice)) return false;
+
+            Shop.Reroll(upgradeRandom, run.Inventory);
+            shopChanged?.Invoke();
+            return true;
+        }
+
+        /// <summary>Leaves the shop and starts the next sector.</summary>
+        public void LeaveShop()
+        {
+            if (CurrentPhase != Phase.Shop) return;
+
+            Shop = null;
+            SetPickingPaused(false);
+            shopClosed?.Invoke();
+            StartSector(SectorIndex + 1);
         }
 
         /// <summary>Takes an upgrade from the current offer and starts the next wave.</summary>
@@ -204,7 +272,7 @@ namespace Com.MMsGamingCo.Ricomet
         /// <summary>Spawns an enemy after a warning ring. Used by waves and by bosses calling in minions.</summary>
         public void SpawnWithWarning(string enemyId)
         {
-            if (CurrentPhase == Phase.Stopped || CurrentPhase == Phase.SectorClear) return;
+            if (CurrentPhase == Phase.Stopped || CurrentPhase == Phase.SectorClear || CurrentPhase == Phase.Shop) return;
             QueueSpawn(enemyId);
         }
 
@@ -212,6 +280,27 @@ namespace Com.MMsGamingCo.Ricomet
 
 
         #region Private Methods
+
+        private void StartSector(int index)
+        {
+            SectorIndex = Mathf.Clamp(index, 0, sectors.Count - 1);
+            Sector = sectors[SectorIndex];
+            RerollsLeft = tuning.rerollsPerSector;
+            BossDefeated = false;
+            IsEndless = false;
+            Arena.SetTheme(Sector.theme);
+            sectorStarted?.Invoke(SectorNumber);
+            StartWave(0);
+        }
+
+        private void OpenShop()
+        {
+            CurrentPhase = Phase.Shop;
+            Shop = new ShopInventory();
+            Shop.Stock(upgradeRandom, RunManager.Instance != null ? RunManager.Instance.Inventory : null);
+            SetPickingPaused(true);
+            shopOpened?.Invoke(Shop);
+        }
 
         private void StartBossIntro()
         {
@@ -229,6 +318,16 @@ namespace Com.MMsGamingCo.Ricomet
             Vector2 comet = CometController.Instance != null ? CometController.Instance.Position : Vector2.zero;
             float x = comet.x > 0f ? -Arena.Bounds.width * 0.22f : Arena.Bounds.width * 0.22f;
 
+            if (Sector.bossId == BossIds.Serpent)
+            {
+                // The Serpent slithers in from the far edge.
+                GameObject serpentObject = new GameObject("Serpent Boss");
+                serpentObject.transform.SetParent(transform, false);
+                float edge = Arena.Bounds.width * 0.5f - 2f;
+                serpentObject.AddComponent<SerpentBoss>().Begin(new Vector2(comet.x > 0f ? -edge : edge, 0f));
+                return;
+            }
+
             GameObject bossObject = new GameObject("Prism Boss");
             bossObject.transform.SetParent(transform, false);
             bossObject.transform.position = new Vector2(x, 0f);
@@ -240,11 +339,14 @@ namespace Com.MMsGamingCo.Ricomet
             BossDefeated = true;
             pending.Clear();
 
+            // Sparks left on the field are collected automatically.
+            if (SparkSpawner.Instance != null) SparkSpawner.Instance.CollectAll();
+
             // The boss takes its minions with it.
             var leftovers = new List<Enemy>(Enemy.Active);
             foreach (Enemy enemy in leftovers)
             {
-                if (enemy is PrismBoss) continue;
+                if (enemy.IsBossPart) continue;
                 EffectSpawner.Kill(enemy.Position, NeonColors.Enemy);
             }
             if (EnemyFactory.Instance != null)
@@ -325,6 +427,13 @@ namespace Com.MMsGamingCo.Ricomet
                 // Pick an upgrade, then the boss.
                 bossNext = true;
                 OfferUpgrades();
+                return;
+            }
+
+            if (lastSectorWave && !IsFinalSector)
+            {
+                // Between sectors: the shop, then the next sector.
+                OpenShop();
                 return;
             }
 

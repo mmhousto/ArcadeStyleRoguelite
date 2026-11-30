@@ -5,7 +5,8 @@ namespace Com.MMsGamingCo.Ricomet
 {
 
     /// <summary>
-    /// Upgrade effects that react to dashes and kills: Shockwave, Arc and Shatter.
+    /// Upgrade effects that react to dashes and kills: Shockwave, Arc, Shatter, Overload
+    /// and Mine Layer.
     /// Plasma Trail lives in PlasmaTrail; Seeker lives in CometController.
     /// </summary>
     public class CometAbilities : MonoBehaviour
@@ -14,6 +15,8 @@ namespace Com.MMsGamingCo.Ricomet
         private readonly List<Enemy> shockwaveBuffer = new List<Enemy>();
         private readonly List<Enemy> arcBuffer = new List<Enemy>();
         private readonly List<Fragment> fragments = new List<Fragment>();
+        private readonly List<FriendlyMine> mines = new List<FriendlyMine>();
+        private const float OverloadRadius = 6f;
 
         private CometStats Stats
         {
@@ -23,13 +26,17 @@ namespace Com.MMsGamingCo.Ricomet
         private void OnEnable()
         {
             CometController.dashEnded += OnDashEnded;
+            CometController.dashStarted += OnDashStarted;
             Enemy.enemyKilled += OnEnemyKilled;
+            RunManager.comboChanged += OnComboChanged;
         }
 
         private void OnDisable()
         {
             CometController.dashEnded -= OnDashEnded;
+            CometController.dashStarted -= OnDashStarted;
             Enemy.enemyKilled -= OnEnemyKilled;
+            RunManager.comboChanged -= OnComboChanged;
         }
 
         private void OnDashEnded(Vector2 position, int kills)
@@ -47,6 +54,57 @@ namespace Com.MMsGamingCo.Ricomet
                 if (enemy.IsAlive && Geometry2D.CirclesOverlap(position, stats.shockwaveRadius, enemy.Position, enemy.Radius))
                     enemy.Damage(1f, DamageSource.Shockwave);
             }
+        }
+
+        private void OnDashStarted()
+        {
+            CometStats stats = Stats;
+            if (stats == null || stats.minesPerDash <= 0) return;
+
+            Vector2 origin = CometController.Instance.Position;
+            for (int i = 0; i < stats.minesPerDash; i++)
+            {
+                Vector2 offset = i == 0 ? Vector2.zero : Random.insideUnitCircle.normalized * 0.8f;
+                GetMine().Place(origin + offset);
+            }
+        }
+
+        /// <summary>Overload upgrade: every N combo kills, zap everything nearby.</summary>
+        private void OnComboChanged(int combo)
+        {
+            CometStats stats = Stats;
+            if (stats == null || stats.overloadEvery <= 0 || combo <= 0 || combo % stats.overloadEvery != 0) return;
+
+            Vector2 origin = CometController.Instance.Position;
+            EffectSpawner.Shockwave(origin, OverloadRadius);
+            ScreenShake.Add(0.35f);
+
+            // Local list: the nova's kills raise the combo and can set off another nova mid-loop.
+            var targets = new List<Enemy>();
+            foreach (Enemy enemy in Enemy.Active)
+            {
+                if (enemy.IsAlive && (enemy.Position - origin).sqrMagnitude <= OverloadRadius * OverloadRadius)
+                    targets.Add(enemy);
+            }
+            foreach (Enemy enemy in targets)
+            {
+                EffectSpawner.Lightning(origin, enemy.Position, NeonColors.Player);
+                // Chain damage, so the nova can't set off more chains.
+                enemy.Damage(1f, DamageSource.Chain);
+            }
+        }
+
+        private FriendlyMine GetMine()
+        {
+            foreach (FriendlyMine mine in mines)
+                if (!mine.IsActive) return mine;
+
+            GameObject mineObject = new GameObject("Friendly Mine");
+            mineObject.transform.SetParent(transform, false);
+            FriendlyMine created = mineObject.AddComponent<FriendlyMine>();
+            mineObject.SetActive(false);
+            mines.Add(created);
+            return created;
         }
 
         private void OnEnemyKilled(Enemy enemy)

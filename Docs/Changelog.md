@@ -2,6 +2,35 @@
 
 Versions are 0.x during development; 1.0 is launch. Each version has its own `v<version>` branch.
 
+## 0.6 (in progress): The full run
+
+Part 1 (done):
+- **Runs are now multi-sector**: Sector 1 (Outskirts, Prism) then Sector 2 (Reactor, Serpent),
+  each with its own arena color. Wave 1 of each sector shows a SECTOR banner.
+- **Sparks**: enemies drop yellow Sparks (Drifter 1, Dart 2, Splitter/Turret 3, bosses 25).
+  Dash through them; they get pulled in when you're close. Leftovers are collected when a boss
+  dies. Counter in the HUD's top band.
+- **Shop between sectors**: 3 upgrades priced by rarity (15 / 25 / 40 / 60), a shield repair
+  (12), a reroll (5, +5 each time) and Continue. Game paused while shopping.
+- **New enemies**: Turret (stationary, flashes then fires orbs; 2 hits) and Spike Mine (drifts,
+  explodes when destroyed, damaging nearby enemies and a stopped comet).
+- **Serpent** (Sector 2 boss): a 16-segment chain winding behind an armored head. Body segments
+  break in one hit; the armored head is a bumper (glows white). With the body gone the head is
+  exposed (4 dash hits, still ricochets you off). Speeds up, fires orb spreads, then rings and
+  minions in the last phase.
+- **6 new upgrades**: Greed (+25% Sparks), Magnet (longer pickup range), Heavy (+1 dash damage),
+  Overload (lightning nova every 10 combo), Barrier (blocks one hit per wave), Mine Layer
+  (drops a mine at each dash start).
+- Boss code shared through `IBoss` / `BossEvents`, so the HUD, audio, tutorial and bot work with
+  any boss.
+- Tutorial hints for Sparks, the shop, Turrets, Spike Mines and the Serpent.
+- Bot buys in the shop (repair if hurt, then the rarest affordable upgrade) and avoids stopping
+  next to Spike Mines. `BotPlaytest` now plays the whole run (`BotClearsTheRun`).
+- Save schema 4 tracks best sector.
+- Tests for the shop, bot shopping, Sector 2, new upgrades and save migration.
+
+Part 2 (next): Sector 3 and the Core boss, upgrade evolutions.
+
 ## 0.5: Look, sound and flow
 
 - **Neon art**: 28 SVG shapes (comet, enemies, Prism, orb, shard, pip, shields, 12 upgrade

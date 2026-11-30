@@ -1,0 +1,321 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Com.MMsGamingCo.Ricomet
+{
+
+    /// <summary>
+    /// Sector 2 boss. A long chain of segments winding around the arena behind an armored
+    /// head. Dash through body segments to break them off; once the body is gone, the head
+    /// is exposed. It speeds up as it shrinks, spits orbs, and calls in minions at the end.
+    /// </summary>
+    public class SerpentBoss : MonoBehaviour, IBoss
+    {
+
+        #region Fields/Variables
+
+        [Header("Serpent")]
+        public int bodySegments = 16;
+        public float headHealth = 8f;
+        [Tooltip("Distance between segments along the path.")]
+        public float spacing = 0.95f;
+        public float introTime = 2f;
+        public float hitCooldown = 0.2f;
+
+        [Header("Movement per phase")]
+        public float[] speeds = { 4.5f, 6f, 7.5f };
+        public float[] turnRates = { 110f, 140f, 170f };
+
+        [Header("Attacks")]
+        public float spreadInterval = 3.2f;
+        public float ringInterval = 3.5f;
+        public float minionInterval = 8f;
+        public float orbSpeed = 5.5f;
+
+        // The body is 16 of 24 health, so the last phase starts the moment the head is exposed (1/3).
+        public static readonly float[] Thresholds = { 0.66f, 0.34f };
+
+        public string DisplayName { get { return "SERPENT"; } }
+        public bool IsAlive { get { return head != null && head.IsAlive; } }
+        public bool IsInvulnerable { get { return introTimer > 0f; } }
+        public float[] PhaseTicks { get { return Thresholds; } }
+        public Vector2 Position { get { return head != null ? head.Position : (Vector2)transform.position; } }
+        public int Phase { get; private set; }
+        public int BodyCount { get { return body.Count; } }
+
+        public float HealthFraction
+        {
+            get
+            {
+                float total = bodySegments + headHealth;
+                float left = body.Count + (head != null ? Mathf.Max(0f, head.Health) : 0f);
+                return Mathf.Clamp01(left / total);
+            }
+        }
+
+        private SerpentSegment head;
+        private readonly List<SerpentSegment> body = new List<SerpentSegment>();
+        // Head positions, newest first; segments sit at fixed distances along it.
+        private readonly List<Vector2> trail = new List<Vector2>();
+        private const float TrailStep = 0.1f;
+
+        private Vector2 heading = Vector2.left;
+        private Vector2 target;
+        private float retargetTimer;
+        private float wiggleTime;
+        private float introTimer;
+        private float hitCooldownTimer;
+        private float spreadTimer, ringTimer, minionTimer;
+
+        #endregion
+
+
+        #region MonoBehaviour Methods
+
+        private void OnEnable()
+        {
+            Enemy.enemyKilled += OnSegmentKilled;
+        }
+
+        private void OnDisable()
+        {
+            Enemy.enemyKilled -= OnSegmentKilled;
+            BossEvents.Forget(this);
+        }
+
+        private void Update()
+        {
+            if (!IsAlive) return;
+
+            float dt = Time.deltaTime;
+            if (hitCooldownTimer > 0f) hitCooldownTimer -= dt;
+            if (introTimer > 0f) introTimer -= dt;
+
+            CheckPhase();
+            MoveHead(dt);
+            PlaceSegments();
+
+            if (introTimer <= 0f)
+                UpdateAttacks(dt);
+        }
+
+        #endregion
+
+
+        #region Public Methods
+
+        /// <summary>Builds the chain entering from start, heading inward, and starts the fight.</summary>
+        public void Begin(Vector2 start)
+        {
+            heading = (-start).sqrMagnitude > 0.01f ? (-start).normalized : Vector2.left;
+            head = SerpentSegment.Create(this, true, headHealth);
+            head.transform.position = start;
+
+            // Lay the trail out straight behind the head so the body starts in a line.
+            int points = Mathf.CeilToInt((bodySegments + 2) * spacing / TrailStep) + 2;
+            for (int i = 0; i < points; i++)
+                trail.Add(Arena.Clamp(start - heading * i * TrailStep, 0.5f));
+
+            for (int i = 0; i < bodySegments; i++)
+                body.Add(SerpentSegment.Create(this, false, 1f));
+
+            PlaceSegments();
+            introTimer = introTime;
+            spreadTimer = spreadInterval;
+            ringTimer = ringInterval;
+            minionTimer = minionInterval;
+            PickTarget();
+
+            BossEvents.RaiseAppeared(this);
+            GameAudio.Play(GameAudio.SerpentRoar, 0.9f, 0f);
+        }
+
+        /// <summary>Damage the exposed head takes from a hit, with boss rules and a hit cooldown.</summary>
+        public float HeadDamage(float amount, DamageSource source)
+        {
+            if (hitCooldownTimer > 0f) return 0f;
+            hitCooldownTimer = hitCooldown;
+            return amount * BossRules.DamageMultiplier(source);
+        }
+
+        #endregion
+
+
+        #region Private Methods
+
+        private void CheckPhase()
+        {
+            int target = BossRules.PhaseFor(HealthFraction - 0.0001f, Thresholds);
+            if (target <= Phase) return;
+
+            Phase = target;
+            head.RefreshColor();
+            EffectSpawner.Shockwave(head.Position, 3f);
+            ScreenShake.Add(0.5f);
+            BossEvents.RaisePhaseChanged(Phase + 1);
+            GameAudio.Play(GameAudio.SerpentRoar, 0.8f, 0f);
+        }
+
+        private void MoveHead(float dt)
+        {
+            int phase = Mathf.Clamp(Phase, 0, speeds.Length - 1);
+            float speed = speeds[phase] * (introTimer > 0f ? 0.6f : 1f);
+
+            retargetTimer -= dt;
+            if (retargetTimer <= 0f || (target - head.Position).sqrMagnitude < 2f)
+                PickTarget();
+
+            // Turn toward the target, with a slither.
+            wiggleTime += dt;
+            Vector2 desired = (target - head.Position).normalized;
+            float wiggle = Mathf.Sin(wiggleTime * 3f) * 35f;
+            desired = Rotate(desired, wiggle);
+            heading = RotateTowards(heading, desired, turnRates[phase] * dt).normalized;
+
+            // Steer away from walls.
+            Rect bounds = Arena.Bounds;
+            Vector2 next = head.Position + heading * speed * dt;
+            if (next.x < bounds.xMin + 1.2f || next.x > bounds.xMax - 1.2f) heading.x = -heading.x;
+            if (next.y < bounds.yMin + 1.2f || next.y > bounds.yMax - 1.2f) heading.y = -heading.y;
+
+            head.transform.position = Arena.Clamp(head.Position + heading * speed * dt, head.Radius);
+            head.FaceDirection(heading);
+
+            // Record the path for the body to follow.
+            if (trail.Count == 0 || (trail[0] - head.Position).sqrMagnitude >= TrailStep * TrailStep)
+            {
+                trail.Insert(0, head.Position);
+                int keep = Mathf.CeilToInt((body.Count + 2) * spacing / TrailStep) + 4;
+                if (trail.Count > keep) trail.RemoveRange(keep, trail.Count - keep);
+            }
+        }
+
+        /// <summary>Puts each body segment at its distance along the trail.</summary>
+        private void PlaceSegments()
+        {
+            float travelled = 0f;
+            int segment = 0;
+            float nextAt = spacing;
+
+            for (int i = 1; i < trail.Count && segment < body.Count; i++)
+            {
+                float step = (trail[i] - trail[i - 1]).magnitude;
+                while (segment < body.Count && travelled + step >= nextAt)
+                {
+                    float t = step > 0.0001f ? (nextAt - travelled) / step : 0f;
+                    Vector2 position = Vector2.Lerp(trail[i - 1], trail[i], t);
+                    body[segment].transform.position = position;
+                    body[segment].FaceDirection(trail[i - 1] - trail[i]);
+                    segment++;
+                    nextAt += spacing;
+                }
+                travelled += step;
+            }
+
+            // Not enough trail yet: stack the rest at the end.
+            for (; segment < body.Count; segment++)
+                body[segment].transform.position = trail[trail.Count - 1];
+        }
+
+        private void PickTarget()
+        {
+            retargetTimer = Random.Range(2.5f, 4f);
+            CometController comet = CometController.Instance;
+
+            // Later phases hunt the comet more often.
+            float huntChance = Phase == 0 ? 0.25f : Phase == 1 ? 0.5f : 0.7f;
+            if (comet != null && Random.value < huntChance)
+                target = comet.Position;
+            else
+                target = Arena.RandomPoint(new SeededRandom(Random.Range(1, 99999)), 2.5f);
+        }
+
+        private void UpdateAttacks(float dt)
+        {
+            CometController comet = CometController.Instance;
+            Vector2 toComet = comet != null ? comet.Position - head.Position : heading;
+            Vector2 aim = toComet.sqrMagnitude > 0.01f ? toComet.normalized : heading;
+
+            if (Phase >= 1)
+            {
+                spreadTimer -= dt;
+                if (spreadTimer <= 0f)
+                {
+                    spreadTimer = spreadInterval;
+                    for (int i = -1; i <= 1; i++)
+                        EnemyProjectiles.Fire(head.Position, Rotate(aim, i * 18f) * orbSpeed);
+                    GameAudio.Play(GameAudio.OrbFire, 0.6f);
+                }
+            }
+
+            if (Phase >= 2)
+            {
+                ringTimer -= dt;
+                if (ringTimer <= 0f)
+                {
+                    ringTimer = ringInterval;
+                    EnemyProjectiles.FireRing(head.Position, 8, orbSpeed * 0.8f, Random.Range(0f, 45f));
+                }
+
+                minionTimer -= dt;
+                if (minionTimer <= 0f && WaveDirector.Instance != null && Enemy.Active.Count < 10)
+                {
+                    minionTimer = minionInterval;
+                    WaveDirector.Instance.SpawnWithWarning(EnemyIds.Drifter);
+                    WaveDirector.Instance.SpawnWithWarning(EnemyIds.Mine);
+                }
+            }
+        }
+
+        private void OnSegmentKilled(Enemy enemy)
+        {
+            if (!(enemy is SerpentSegment segment) || segment.Serpent != this) return;
+
+            if (segment.IsHead)
+            {
+                Defeated();
+                return;
+            }
+
+            body.Remove(segment);
+            if (body.Count == 0)
+            {
+                // Head exposed: flash it and let the HUD know.
+                head.RefreshColor();
+                EffectSpawner.Shockwave(head.Position, 2.5f);
+            }
+        }
+
+        private void Defeated()
+        {
+            EnemyProjectiles.ClearAll();
+
+            // Explosions down the length of the trail for the finale.
+            for (int i = 0; i < trail.Count; i += Mathf.Max(1, trail.Count / 8))
+                EffectSpawner.Kill(trail[i], i % 2 == 0 ? NeonColors.Enemy : NeonColors.White);
+            EffectSpawner.Shockwave(head.Position, 6f);
+            ScreenShake.Add(1f);
+            if (TimeController.Instance != null) TimeController.Instance.HitStop(0.5f);
+
+            BossEvents.RaiseDefeated(this);
+            Destroy(this.gameObject, 0.1f);
+        }
+
+        private static Vector2 Rotate(Vector2 v, float degrees)
+        {
+            float r = degrees * Mathf.Deg2Rad;
+            float c = Mathf.Cos(r), s = Mathf.Sin(r);
+            return new Vector2(v.x * c - v.y * s, v.x * s + v.y * c);
+        }
+
+        private static Vector2 RotateTowards(Vector2 from, Vector2 to, float maxDegrees)
+        {
+            float angle = Vector2.SignedAngle(from, to);
+            return Rotate(from, Mathf.Clamp(angle, -maxDegrees, maxDegrees));
+        }
+
+        #endregion
+
+    }
+
+}

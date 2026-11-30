@@ -7,6 +7,18 @@ namespace Com.MMsGamingCo.Ricomet
     public static class BossIds
     {
         public const string Prism = "boss_prism";
+        public const string Serpent = "boss_serpent";
+
+        /// <summary>Name shown in banners and the health bar.</summary>
+        public static string DisplayName(string bossId)
+        {
+            switch (bossId)
+            {
+                case Prism: return "PRISM";
+                case Serpent: return "SERPENT";
+                default: return "BOSS";
+            }
+        }
     }
 
 }

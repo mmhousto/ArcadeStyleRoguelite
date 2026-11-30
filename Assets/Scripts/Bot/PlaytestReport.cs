@@ -17,6 +17,10 @@ namespace Com.MMsGamingCo.Ricomet
         public int bossPhaseReached;
         public float timeToBoss;
         public int shieldsAtBoss;
+        public string bossName = "";
+        public int sectorReached;
+        public int sectorsCleared;
+        public int sparksEarned;
         public float runTime;
         public int wave;
         public int score;
@@ -39,10 +43,15 @@ namespace Com.MMsGamingCo.Ricomet
                 report.score = run.Score;
                 report.kills = run.Kills;
                 report.bestCombo = run.Combo.Best;
+                report.sectorsCleared = run.SectorsCleared;
+                report.sparksEarned = run.SparksEarned;
             }
 
             if (WaveDirector.Instance != null)
+            {
                 report.wave = WaveDirector.Instance.WaveNumber;
+                report.sectorReached = WaveDirector.Instance.SectorNumber;
+            }
 
             BotDirector bot = BotDirector.Instance;
             if (bot != null)
@@ -51,6 +60,7 @@ namespace Com.MMsGamingCo.Ricomet
                 report.bossPhaseReached = bot.BossPhaseReached;
                 report.timeToBoss = bot.TimeToBoss;
                 report.shieldsAtBoss = bot.ShieldsAtBoss;
+                report.bossName = bot.BossName;
                 report.hitsTaken = bot.HitsTaken;
                 report.shieldDeflects = bot.ShieldDeflects;
                 report.picks = bot.Picks.ToArray();
@@ -64,9 +74,10 @@ namespace Com.MMsGamingCo.Ricomet
         {
             get
             {
-                if (victory) return "CLEARED SECTOR 1";
-                if (reachedBoss) return "DIED AT BOSS (phase " + bossPhaseReached + ")";
-                return "DIED ON WAVE " + wave;
+                if (victory) return "CLEARED THE RUN";
+                bool diedAtBoss = reachedBoss && sectorsCleared < sectorReached;
+                if (diedAtBoss) return "DIED AT " + bossName + " (phase " + bossPhaseReached + ", sector " + sectorReached + ")";
+                return "DIED IN SECTOR " + sectorReached + ", WAVE " + wave;
             }
         }
 
@@ -81,6 +92,8 @@ namespace Com.MMsGamingCo.Ricomet
             text.AppendLine("|---|---|");
             text.AppendLine("| Run time | " + FormatTime(runTime) + " |");
             text.AppendLine("| Reached boss | " + (reachedBoss ? "yes, at " + FormatTime(timeToBoss) + " with " + shieldsAtBoss + " shields" : "no") + " |");
+            text.AppendLine("| Sectors cleared | " + sectorsCleared + " |");
+            text.AppendLine("| Sparks earned | " + sparksEarned + " |");
             text.AppendLine("| Score | " + score.ToString("N0") + " |");
             text.AppendLine("| Kills | " + kills + " |");
             text.AppendLine("| Best combo | " + bestCombo + " |");

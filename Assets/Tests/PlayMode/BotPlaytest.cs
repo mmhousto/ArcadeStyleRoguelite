@@ -7,12 +7,12 @@ using UnityEngine.TestTools;
 using Com.MMsGamingCo.Core;
 using Com.MMsGamingCo.Ricomet;
 
-// Lets the bot play Sector 1 on several seeds and writes a report for each run to Logs/Playtests.
+// Lets the bot play the whole run on several seeds and writes a report for each to Logs/Playtests.
 // A failure means the bot died: check the report to see where and why.
 public class BotPlaytest
 {
     private const float GameSpeed = 3f;
-    private const float TimeoutGameSeconds = 900f;
+    private const float TimeoutGameSeconds = 1800f;
 
     private string saveFolder;
 
@@ -36,8 +36,8 @@ public class BotPlaytest
             Directory.Delete(saveFolder, true);
     }
 
-    [UnityTest, Timeout(900000)]
-    public IEnumerator BotClearsSector1([Values(101, 202, 303)] int seed)
+    [UnityTest, Timeout(1800000)]
+    public IEnumerator BotClearsTheRun([Values(101, 202, 303)] int seed)
     {
         PrototypeBootstrap.seedOverride = seed;
         PrototypeBootstrap.botOverride = true;
@@ -58,7 +58,7 @@ public class BotPlaytest
         string path = report.Write();
         Debug.Log(report.ToMarkdown() + "\nReport: " + path);
 
-        Assert.IsTrue(report.reachedBoss, "Bot never reached the boss. " + report.Outcome + ". Report: " + path);
-        Assert.IsTrue(report.victory, "Bot didn't clear Sector 1: " + report.Outcome + ". Report: " + path);
+        Assert.GreaterOrEqual(report.sectorsCleared, 1, "Bot didn't clear Sector 1: " + report.Outcome + ". Report: " + path);
+        Assert.IsTrue(report.victory, "Bot didn't clear the run: " + report.Outcome + ". Report: " + path);
     }
 }

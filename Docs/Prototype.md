@@ -1,4 +1,4 @@
-# Ricomet Prototype (v0.5)
+# Ricomet Prototype (v0.6, in progress)
 
 Gray-box prototype. v0.1 asked **is dashing fun?** v0.2 added the roguelite run loop
 (waves and upgrades), v0.3 the Sector 1 boss, v0.4 a tutorial and a playtest bot, and v0.5
@@ -70,13 +70,30 @@ Taking a hit pushes enemies further away. Tune both under **Knockback** in `Prot
 - Clearing a wave repairs 1 shield.
 - Charges recharge every 2 seconds while stopped, twice as fast while you have less than one.
 
+## Sparks and the shop
+
+- Enemies drop yellow **Sparks**. Dash through them, or get close and they fly to you
+  (Magnet makes that range bigger). Sparks left on the field are collected when a boss dies.
+- After each boss (except the last), the **shop** opens: 3 upgrades (Common 15, Rare 25,
+  Epic 40, Legendary 60), Repair a shield (12), Reroll the upgrades (5, +5 each), Continue.
+
+## Sector 2: Reactor
+
+- **Turret** (ring with a barrel): barely moves, flashes orange, then fires an orb at you.
+  Takes 2 hits.
+- **Spike Mine** (star): drifts and explodes when destroyed, hitting enemies within 2.4 units.
+  It hurts you too if you're stopped next to it when it blows; dashing through is safe.
+- **Serpent** (boss): break its 16 body segments first. The armored head (white) is a bumper.
+  Once the body is gone the head turns magenta and takes damage when you ricochet off it.
+  Phase 2 adds orb spreads; phase 3 (head exposed) adds orb rings and minions.
+
 ## Enemies
 
 - **Drifter** (triangle): drifts toward you.
 - **Dart** (arrow): stops, shows an orange line, then charges. Faded and harmless while recovering.
 - **Splitter** (hexagon): slow, takes 2 hits, bursts into 2 small fast Drifters.
 
-## Upgrades (12)
+## Upgrades (18)
 
 | Upgrade | Rarity | Effect | Max |
 |---|---|---|---|
@@ -92,6 +109,12 @@ Taking a hit pushes enemies further away. Tune both under **Knockback** in `Prot
 | Overdrive | Common | Dash 20% faster and 15% farther | 3 |
 | Bulwark | Rare | +1 max shield (and repair it) | 2 |
 | Phase | Rare | Invulnerable briefly after each dash | 2 |
+| Greed | Common | +25% Sparks | 3 |
+| Magnet | Common | Sparks fly to you from farther away | 2 |
+| Heavy | Rare | +1 dash damage (tough enemies, bosses) | 2 |
+| Overload | Epic | Lightning nova every 10 combo | 1 |
+| Barrier | Rare | Blocks one hit per wave, +1 per stack | 2 |
+| Mine Layer | Common | Drops a mine where each dash starts | 2 |
 
 Arc and Shatter only trigger from dash and Shockwave kills, so chains can't loop forever.
 Upgrade offers and spawns use separate seeded random streams: the same seed always gives the
