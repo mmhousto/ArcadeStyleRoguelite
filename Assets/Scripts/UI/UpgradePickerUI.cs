@@ -57,7 +57,8 @@ namespace Com.MMsGamingCo.Ricomet
             openTimer += Time.unscaledDeltaTime;
             bool ready = openTimer >= InputDelay;
             foreach (Card card in cards) card.button.interactable = ready && card.button.gameObject.activeSelf;
-            rerollButton.interactable = ready && WaveDirector.Instance != null && WaveDirector.Instance.RerollsLeft > 0;
+            rerollButton.interactable = ready && WaveDirector.Instance != null && WaveDirector.Instance.CanReroll();
+            UpdateRerollText();
             if (!ready) return;
 
             int number = GameInput.NumberPressed();
@@ -85,8 +86,15 @@ namespace Com.MMsGamingCo.Ricomet
                 if (used) Fill(cards[i], offer[i], inventory);
             }
 
-            rerollText.text = "REROLL (" + (director != null ? director.RerollsLeft : 0) + ")";
+            UpdateRerollText();
             UIFactory.Select(cards[0].button);
+        }
+
+        private void UpdateRerollText()
+        {
+            WaveDirector director = WaveDirector.Instance;
+            if (director == null) return;
+            rerollText.text = director.RerollsLeft > 0 ? "REROLL (FREE)" : "REROLL  " + director.PickerRerollPrice + " SPARKS";
         }
 
         private void Close()
@@ -160,8 +168,8 @@ namespace Com.MMsGamingCo.Ricomet
                 cards[i] = card;
             }
 
-            rerollButton = UIFactory.CreateButton(root, "REROLL", UITheme.Yellow, Reroll, 36);
-            UIFactory.Place((RectTransform)rerollButton.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 60f), new Vector2(380f, 100f));
+            rerollButton = UIFactory.CreateButton(root, "REROLL", UITheme.Yellow, Reroll, 30);
+            UIFactory.Place((RectTransform)rerollButton.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 60f), new Vector2(460f, 100f));
             rerollText = rerollButton.GetComponentInChildren<TextMeshProUGUI>();
 
             root.gameObject.SetActive(false);

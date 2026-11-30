@@ -96,4 +96,20 @@ public class ShopTests
         Assert.AreEqual("energy_capacity", BotShopper.ChooseNext(offers, 20, true).upgrade.id);
         Assert.IsNull(BotShopper.ChooseNext(offers, 5, true));
     }
+
+    [Test]
+    public void AGoodSectorCantBuyTheWholeShop()
+    {
+        // A strong Sector 1 earns about 200 Sparks. Even the cheapest possible shop
+        // (three Commons plus a repair) must cost more, so every visit is a choice.
+        int cheapestFullShop = ShopInventory.UpgradeOffers * ShopInventory.PriceFor(UpgradeRarity.Common) + ShopInventory.RepairPrice;
+        Assert.Greater(cheapestFullShop, 200);
+    }
+
+    [Test]
+    public void AGoodSectorBuysAboutTwoThings()
+    {
+        int rarePlusCommon = ShopInventory.PriceFor(UpgradeRarity.Rare) + ShopInventory.PriceFor(UpgradeRarity.Common);
+        Assert.LessOrEqual(rarePlusCommon, 200);
+    }
 }

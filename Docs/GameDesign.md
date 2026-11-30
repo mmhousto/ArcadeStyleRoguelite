@@ -272,7 +272,7 @@ so every IAP needs a Steam equivalent.
 
 | Currency | Earned | Bought | Spent on |
 |---|---|---|---|
-| **Sparks** | During a run | No | In-run shop. Resets each run. |
+| **Sparks** | During a run (enemy drops) | No | In-run shop between sectors, extra upgrade rerolls. Leftovers convert to Shards at the end of a run (planned for 0.7). Resets each run. |
 | **Shards** | End of each run | Yes (packs) | Comets, upgrade tree, some cosmetics. |
 | **Prisms** | Rare (achievements, pass, daily streaks) | Yes (packs) | Premium cosmetics, premium comets, pass. |
 

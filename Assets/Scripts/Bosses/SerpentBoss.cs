@@ -27,13 +27,26 @@ namespace Com.MMsGamingCo.Ricomet
         public float[] turnRates = { 110f, 140f, 170f };
 
         [Header("Attacks")]
-        public float spreadInterval = 3.2f;
+        [Tooltip("Seconds between 3-orb spreads in phases 1, 2 and 3.")]
+        public float[] spreadIntervals = { 4.5f, 3.2f, 3.2f };
         public float ringInterval = 3.5f;
-        public float minionInterval = 8f;
+        [Tooltip("Seconds between minion waves in phases 1, 2 and 3.")]
+        public float[] minionIntervals = { 6f, 6f, 5f };
+        [Tooltip("Most minions (not counting the Serpent) alive at once.")]
+        public int maxMinions = 14;
+        public int maxTurrets = 2;
         public float orbSpeed = 5.5f;
 
         // The body is 16 of 24 health, so the last phase starts the moment the head is exposed (1/3).
         public static readonly float[] Thresholds = { 0.66f, 0.34f };
+
+        /// <summary>Minions called in each wave, per phase. The mix gets nastier as the Serpent shrinks.</summary>
+        private static readonly string[][] MinionWaves =
+        {
+            new[] { EnemyIds.Drifter, EnemyIds.Drifter, EnemyIds.Drifter, EnemyIds.Dart },
+            new[] { EnemyIds.Drifter, EnemyIds.Drifter, EnemyIds.Mine, EnemyIds.Turret, EnemyIds.Dart },
+            new[] { EnemyIds.Drifter, EnemyIds.Drifter, EnemyIds.Dart, EnemyIds.Mine, EnemyIds.Splitter },
+        };
 
         public string DisplayName { get { return "SERPENT"; } }
         public bool IsAlive { get { return head != null && head.IsAlive; } }
@@ -121,9 +134,10 @@ namespace Com.MMsGamingCo.Ricomet
 
             PlaceSegments();
             introTimer = introTime;
-            spreadTimer = spreadInterval;
+            spreadTimer = spreadIntervals[0];
             ringTimer = ringInterval;
-            minionTimer = minionInterval;
+            // First minions arrive soon after the intro.
+            minionTimer = introTime + 1.5f;
             PickTarget();
 
             BossEvents.RaiseAppeared(this);
@@ -235,20 +249,19 @@ namespace Com.MMsGamingCo.Ricomet
             CometController comet = CometController.Instance;
             Vector2 toComet = comet != null ? comet.Position - head.Position : heading;
             Vector2 aim = toComet.sqrMagnitude > 0.01f ? toComet.normalized : heading;
+            int phase = Mathf.Clamp(Phase, 0, 2);
 
-            if (Phase >= 1)
+            // Orb spreads from the start, faster once it's lost half its body.
+            spreadTimer -= dt;
+            if (spreadTimer <= 0f)
             {
-                spreadTimer -= dt;
-                if (spreadTimer <= 0f)
-                {
-                    spreadTimer = spreadInterval;
-                    for (int i = -1; i <= 1; i++)
-                        EnemyProjectiles.Fire(head.Position, Rotate(aim, i * 18f) * orbSpeed);
-                    GameAudio.Play(GameAudio.OrbFire, 0.6f);
-                }
+                spreadTimer = spreadIntervals[Mathf.Min(phase, spreadIntervals.Length - 1)];
+                for (int i = -1; i <= 1; i++)
+                    EnemyProjectiles.Fire(head.Position, Rotate(aim, i * 18f) * orbSpeed);
+                GameAudio.Play(GameAudio.OrbFire, 0.6f);
             }
 
-            if (Phase >= 2)
+            if (phase >= 2)
             {
                 ringTimer -= dt;
                 if (ringTimer <= 0f)
@@ -256,14 +269,38 @@ namespace Com.MMsGamingCo.Ricomet
                     ringTimer = ringInterval;
                     EnemyProjectiles.FireRing(head.Position, 8, orbSpeed * 0.8f, Random.Range(0f, 45f));
                 }
+            }
 
-                minionTimer -= dt;
-                if (minionTimer <= 0f && WaveDirector.Instance != null && Enemy.Active.Count < 10)
+            // Minions in every phase.
+            minionTimer -= dt;
+            if (minionTimer <= 0f && WaveDirector.Instance != null)
+            {
+                minionTimer = minionIntervals[Mathf.Min(phase, minionIntervals.Length - 1)];
+                SpawnMinions(MinionWaves[phase]);
+            }
+        }
+
+        private void SpawnMinions(string[] wave)
+        {
+            int minions = 0, turrets = 0;
+            foreach (Enemy enemy in Enemy.Active)
+            {
+                if (enemy.IsBossPart || !enemy.IsAlive) continue;
+                minions++;
+                if (enemy.enemyId == EnemyIds.Turret) turrets++;
+            }
+
+            foreach (string enemyId in wave)
+            {
+                if (minions >= maxMinions) return;
+                if (enemyId == EnemyIds.Turret)
                 {
-                    minionTimer = minionInterval;
-                    WaveDirector.Instance.SpawnWithWarning(EnemyIds.Drifter);
-                    WaveDirector.Instance.SpawnWithWarning(EnemyIds.Mine);
+                    // Turrets don't move, so too many of them would wall off the arena.
+                    if (turrets >= maxTurrets) continue;
+                    turrets++;
                 }
+                WaveDirector.Instance.SpawnWithWarning(enemyId);
+                minions++;
             }
         }
 

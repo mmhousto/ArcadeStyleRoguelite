@@ -45,6 +45,12 @@ namespace Com.MMsGamingCo.Ricomet
         public int WaveNumber { get { return waveIndex + 1; } }
         public int WaveCount { get { return Sector != null ? Sector.waves.Count : 0; } }
         public int RerollsLeft { get; private set; }
+
+        /// <summary>Sparks for the next picker reroll once the free ones are used up.</summary>
+        public int PickerRerollPrice { get; private set; } = FirstPaidReroll;
+
+        public const int FirstPaidReroll = 30;
+        public const int PaidRerollStep = 15;
         public List<UpgradeDefinition> CurrentOffer { get; private set; } = new List<UpgradeDefinition>();
 
         /// <summary>Enemies still to spawn plus enemies alive.</summary>
@@ -251,11 +257,29 @@ namespace Com.MMsGamingCo.Ricomet
         /// <summary>Rolls a new offer if a reroll is left.</summary>
         public bool Reroll()
         {
-            if (CurrentPhase != Phase.Picking || RerollsLeft <= 0) return false;
+            if (!CanReroll()) return false;
 
-            RerollsLeft--;
+            if (RerollsLeft > 0)
+            {
+                RerollsLeft--;
+            }
+            else
+            {
+                // Out of free rerolls: pay in Sparks, a little more each time this sector.
+                RunManager.Instance.SpendSparks(PickerRerollPrice);
+                PickerRerollPrice += PaidRerollStep;
+            }
+
             OfferUpgrades();
             return true;
+        }
+
+        /// <summary>True if the picker can reroll now: a free reroll is left, or there are Sparks to pay.</summary>
+        public bool CanReroll()
+        {
+            if (CurrentPhase != Phase.Picking) return false;
+            if (RerollsLeft > 0) return true;
+            return RunManager.Instance != null && RunManager.Instance.Sparks >= PickerRerollPrice;
         }
 
         /// <summary>After clearing the sector, keep going with generated waves.</summary>
@@ -286,6 +310,7 @@ namespace Com.MMsGamingCo.Ricomet
             SectorIndex = Mathf.Clamp(index, 0, sectors.Count - 1);
             Sector = sectors[SectorIndex];
             RerollsLeft = tuning.rerollsPerSector;
+            PickerRerollPrice = FirstPaidReroll;
             BossDefeated = false;
             IsEndless = false;
             Arena.SetTheme(Sector.theme);

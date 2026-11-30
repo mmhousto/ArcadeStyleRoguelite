@@ -74,8 +74,11 @@ Taking a hit pushes enemies further away. Tune both under **Knockback** in `Prot
 
 - Enemies drop yellow **Sparks**. Dash through them, or get close and they fly to you
   (Magnet makes that range bigger). Sparks left on the field are collected when a boss dies.
-- After each boss (except the last), the **shop** opens: 3 upgrades (Common 15, Rare 25,
-  Epic 40, Legendary 60), Repair a shield (12), Reroll the upgrades (5, +5 each), Continue.
+- After each boss (except the last), the **shop** opens: 3 upgrades (Common 60, Rare 95,
+  Epic 140, Legendary 190), Repair a shield (50), Reroll the upgrades (30, +20 each), Continue.
+  A strong sector earns about 200 Sparks: enough for two things, not everything.
+- In the **upgrade picker**, once the free reroll is used, more rerolls cost Sparks
+  (30, +15 each, resetting each sector).
 
 ## Sector 2: Reactor
 
@@ -85,7 +88,8 @@ Taking a hit pushes enemies further away. Tune both under **Knockback** in `Prot
   It hurts you too if you're stopped next to it when it blows; dashing through is safe.
 - **Serpent** (boss): break its 16 body segments first. The armored head (white) is a bumper.
   Once the body is gone the head turns magenta and takes damage when you ricochet off it.
-  Phase 2 adds orb spreads; phase 3 (head exposed) adds orb rings and minions.
+  It calls in minions from the start (more and nastier each phase) and fires orb spreads;
+  phase 3 (head exposed) adds orb rings.
 
 ## Enemies
 

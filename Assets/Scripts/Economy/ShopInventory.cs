@@ -5,14 +5,15 @@ namespace Com.MMsGamingCo.Ricomet
 
     /// <summary>
     /// The shop between sectors: three upgrades priced by rarity, a shield repair, and a
-    /// reroll that gets pricier each time. Pure rules; WaveDirector applies purchases.
+    /// reroll that gets pricier each time. Prices are set so a good sector (~200 Sparks)
+    /// buys about two things, never everything. Pure rules; WaveDirector applies purchases.
     /// </summary>
     public class ShopInventory
     {
         public const int UpgradeOffers = 3;
-        public const int RepairPrice = 12;
-        public const int FirstRerollPrice = 5;
-        public const int RerollPriceStep = 5;
+        public const int RepairPrice = 50;
+        public const int FirstRerollPrice = 30;
+        public const int RerollPriceStep = 20;
 
         public List<ShopOffer> Offers { get; private set; } = new List<ShopOffer>();
         public int RerollPrice { get; private set; } = FirstRerollPrice;
@@ -21,10 +22,10 @@ namespace Com.MMsGamingCo.Ricomet
         {
             switch (rarity)
             {
-                case UpgradeRarity.Rare: return 25;
-                case UpgradeRarity.Epic: return 40;
-                case UpgradeRarity.Legendary: return 60;
-                default: return 15;
+                case UpgradeRarity.Rare: return 95;
+                case UpgradeRarity.Epic: return 140;
+                case UpgradeRarity.Legendary: return 190;
+                default: return 60;
             }
         }
 

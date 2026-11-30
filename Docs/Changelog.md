@@ -10,14 +10,18 @@ Part 1 (done):
 - **Sparks**: enemies drop yellow Sparks (Drifter 1, Dart 2, Splitter/Turret 3, bosses 25).
   Dash through them; they get pulled in when you're close. Leftovers are collected when a boss
   dies. Counter in the HUD's top band.
-- **Shop between sectors**: 3 upgrades priced by rarity (15 / 25 / 40 / 60), a shield repair
-  (12), a reroll (5, +5 each time) and Continue. Game paused while shopping.
+- **Shop between sectors**: 3 upgrades priced by rarity (60 / 95 / 140 / 190), a shield repair
+  (50), a reroll (30, +20 each time) and Continue. A strong Sector 1 (~200 Sparks) buys about
+  two things. Game paused while shopping.
+- **Paid picker rerolls**: after the free reroll, the upgrade picker can reroll for Sparks
+  (30, +15 each time, resets each sector).
 - **New enemies**: Turret (stationary, flashes then fires orbs; 2 hits) and Spike Mine (drifts,
   explodes when destroyed, damaging nearby enemies and a stopped comet).
 - **Serpent** (Sector 2 boss): a 16-segment chain winding behind an armored head. Body segments
   break in one hit; the armored head is a bumper (glows white). With the body gone the head is
-  exposed (4 dash hits, still ricochets you off). Speeds up, fires orb spreads, then rings and
-  minions in the last phase.
+  exposed (4 dash hits, still ricochets you off). Calls in minions in every phase (Drifters and
+  a Dart, then Mines and a Turret, then a mixed wave including a Splitter), fires orb spreads
+  from the start, and adds orb rings once the head is exposed.
 - **6 new upgrades**: Greed (+25% Sparks), Magnet (longer pickup range), Heavy (+1 dash damage),
   Overload (lightning nova every 10 combo), Barrier (blocks one hit per wave), Mine Layer
   (drops a mine at each dash start).
