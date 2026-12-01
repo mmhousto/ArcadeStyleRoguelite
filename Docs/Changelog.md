@@ -22,6 +22,9 @@ Part 1 (done):
   exposed (4 dash hits, still ricochets you off). Calls in minions in every phase (Drifters and
   a Dart, then Mines and a Turret, then a mixed wave including a Splitter), fires orb spreads
   from the start, and adds orb rings once the head is exposed.
+  It can't be skipped through: at most 4 segments break per burst (¾ s, any source), phase 1
+  stops at half the body, and each phase change gives 1.2 s where the whole Serpent glows white
+  and can't be hurt. Reaching the head takes at least 4 dashes.
 - **6 new upgrades**: Greed (+25% Sparks), Magnet (longer pickup range), Heavy (+1 dash damage),
   Overload (lightning nova every 10 combo), Barrier (blocks one hit per wave), Mine Layer
   (drops a mine at each dash start).

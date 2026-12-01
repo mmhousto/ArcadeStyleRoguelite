@@ -20,6 +20,8 @@ namespace Com.MMsGamingCo.Ricomet
         [Tooltip("Distance between segments along the path.")]
         public float spacing = 0.95f;
         public float introTime = 2f;
+        [Tooltip("Seconds the Serpent can't be hurt when its phase changes.")]
+        public float phaseChangeTime = 1.2f;
         public float hitCooldown = 0.2f;
 
         [Header("Movement per phase")]
@@ -37,8 +39,8 @@ namespace Com.MMsGamingCo.Ricomet
         public int maxTurrets = 2;
         public float orbSpeed = 5.5f;
 
-        // The body is 16 of 24 health, so the last phase starts the moment the head is exposed (1/3).
-        public static readonly float[] Thresholds = { 0.66f, 0.34f };
+        // Health bar ticks where the phase changes: half the body gone (16/24), then the body gone (8/24).
+        public static readonly float[] Thresholds = { 16f / 24f, 8f / 24f };
 
         /// <summary>Minions called in each wave, per phase. The mix gets nastier as the Serpent shrinks.</summary>
         private static readonly string[][] MinionWaves =
@@ -50,7 +52,7 @@ namespace Com.MMsGamingCo.Ricomet
 
         public string DisplayName { get { return "SERPENT"; } }
         public bool IsAlive { get { return head != null && head.IsAlive; } }
-        public bool IsInvulnerable { get { return introTimer > 0f; } }
+        public bool IsInvulnerable { get { return introTimer > 0f || phaseChangeTimer > 0f; } }
         public float[] PhaseTicks { get { return Thresholds; } }
         public Vector2 Position { get { return head != null ? head.Position : (Vector2)transform.position; } }
         public int Phase { get; private set; }
@@ -77,6 +79,9 @@ namespace Com.MMsGamingCo.Ricomet
         private float retargetTimer;
         private float wiggleTime;
         private float introTimer;
+        private float phaseChangeTimer;
+        private bool wasInvulnerable;
+        private readonly List<float> recentBreaks = new List<float>();
         private float hitCooldownTimer;
         private float spreadTimer, ringTimer, minionTimer;
 
@@ -103,8 +108,10 @@ namespace Com.MMsGamingCo.Ricomet
             float dt = Time.deltaTime;
             if (hitCooldownTimer > 0f) hitCooldownTimer -= dt;
             if (introTimer > 0f) introTimer -= dt;
+            if (phaseChangeTimer > 0f) phaseChangeTimer -= dt;
 
             CheckPhase();
+            RefreshColorsIfNeeded();
             MoveHead(dt);
             PlaceSegments();
 
@@ -144,6 +151,23 @@ namespace Com.MMsGamingCo.Ricomet
             GameAudio.Play(GameAudio.SerpentRoar, 0.9f, 0f);
         }
 
+        /// <summary>
+        /// Damage a body segment takes. Blocked during phase changes, below the current phase's
+        /// floor, and once a burst has already broken SerpentRules.BurstCap segments.
+        /// </summary>
+        public float BodyDamage(float amount)
+        {
+            if (IsInvulnerable) return 0f;
+
+            float now = Time.time;
+            recentBreaks.RemoveAll(t => now - t > SerpentRules.BurstWindow);
+            if (!SerpentRules.CanBreakSegment(body.Count, Phase, bodySegments, recentBreaks.Count)) return 0f;
+
+            // Body segments have 1 health, so any damage breaks one.
+            recentBreaks.Add(now);
+            return amount;
+        }
+
         /// <summary>Damage the exposed head takes from a hit, with boss rules and a hit cooldown.</summary>
         public float HeadDamage(float amount, DamageSource source)
         {
@@ -159,15 +183,29 @@ namespace Com.MMsGamingCo.Ricomet
 
         private void CheckPhase()
         {
-            int target = BossRules.PhaseFor(HealthFraction - 0.0001f, Thresholds);
+            int target = SerpentRules.PhaseFor(body.Count, bodySegments);
             if (target <= Phase) return;
 
             Phase = target;
+            phaseChangeTimer = phaseChangeTime;
+            recentBreaks.Clear();
             head.RefreshColor();
             EffectSpawner.Shockwave(head.Position, 3f);
             ScreenShake.Add(0.5f);
             BossEvents.RaisePhaseChanged(Phase + 1);
             GameAudio.Play(GameAudio.SerpentRoar, 0.8f, 0f);
+        }
+
+        /// <summary>Segments glow white while the Serpent can't be hurt (intro, phase change).</summary>
+        private void RefreshColorsIfNeeded()
+        {
+            bool invulnerable = IsInvulnerable;
+            if (invulnerable == wasInvulnerable) return;
+
+            wasInvulnerable = invulnerable;
+            head.RefreshColor();
+            foreach (SerpentSegment segment in body)
+                segment.RefreshColor();
         }
 
         private void MoveHead(float dt)

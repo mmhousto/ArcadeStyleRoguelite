@@ -59,8 +59,9 @@ namespace Com.MMsGamingCo.Ricomet
 
         protected override Color BaseColor()
         {
-            // The armored head glows white so it reads as "can't hurt this yet".
+            // White reads as "can't hurt this": the armored head, and everything during a phase change.
             if (IsArmored) return NeonColors.White;
+            if (Serpent != null && Serpent.IsInvulnerable) return NeonColors.WithAlpha(NeonColors.White, 0.7f);
             return NeonColors.Enemy;
         }
 
@@ -72,7 +73,7 @@ namespace Com.MMsGamingCo.Ricomet
         protected override float AdjustDamage(float amount, DamageSource source)
         {
             if (Serpent == null || Serpent.IsInvulnerable) return 0f;
-            if (!IsHead) return amount;
+            if (!IsHead) return Serpent.BodyDamage(amount);
             if (IsArmored) return 0f;
             return Serpent.HeadDamage(amount, source);
         }
