@@ -195,7 +195,20 @@ namespace Com.MMsGamingCo.Ricomet
                 else if (enemy.enemyId == EnemyIds.Splitter) context.splitterSeen = true;
                 else if (enemy.enemyId == EnemyIds.Turret) context.turretSeen = true;
                 else if (enemy.enemyId == EnemyIds.Mine) context.mineSeen = true;
+                else if (enemy.enemyId == EnemyIds.Phantom) context.phantomSeen = true;
+                else if (enemy.enemyId == EnemyIds.Mender) context.menderSeen = true;
+                else if (enemy.enemyId == EnemyIds.Hive) context.hiveSeen = true;
             }
+
+            CoreBoss core = CoreBoss.Current;
+            context.coreActive = core != null && core.IsAlive;
+            context.coreExposed = context.coreActive && !core.IsArmored && !core.IsInvulnerable;
+            if (context.coreActive && core.RingRadii.Count > 0) context.coreRingsSeen = true;
+
+            context.evolutionOffered = false;
+            if (director != null && director.CurrentPhase == WaveDirector.Phase.Picking)
+                foreach (UpgradeDefinition offered in director.CurrentOffer)
+                    if (offered.IsEvolution) context.evolutionOffered = true;
 
             IBoss boss = BossEvents.Current;
             context.bossActive = boss != null && boss.IsAlive;
@@ -230,6 +243,9 @@ namespace Com.MMsGamingCo.Ricomet
             else if (enemy.enemyId == EnemyIds.Splitter) context.splitterKills++;
             else if (enemy.enemyId == EnemyIds.Turret) context.turretKills++;
             else if (enemy.enemyId == EnemyIds.Mine) context.mineKills++;
+            else if (enemy.enemyId == EnemyIds.Phantom) context.phantomKills++;
+            else if (enemy.enemyId == EnemyIds.Mender) context.menderKills++;
+            else if (enemy.enemyId == EnemyIds.Hive) context.hiveKills++;
         }
 
         private void OnEnemyDamaged(Enemy enemy, DamageSource source)
@@ -238,11 +254,23 @@ namespace Com.MMsGamingCo.Ricomet
                 context.bossDashHits++;
             if (enemy is SerpentSegment segment && segment.IsHead && source == DamageSource.Dash)
                 context.serpentHeadHits++;
+            if (enemy is CoreBoss && source == DamageSource.Dash)
+                context.coreHits++;
         }
 
         private void OnUpgradeChosen()
         {
             context.upgradesTaken++;
+            // Taking an evolution shows up as owning one.
+            RunManager run = RunManager.Instance;
+            if (run == null) return;
+            int evolutions = 0;
+            foreach (string id in run.Inventory.OwnedIds)
+            {
+                UpgradeDefinition upgrade = UpgradeCatalog.Get(id);
+                if (upgrade != null && upgrade.IsEvolution) evolutions++;
+            }
+            context.evolutionsTaken = evolutions;
         }
 
         private void OnShopChanged()

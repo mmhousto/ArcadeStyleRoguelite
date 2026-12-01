@@ -14,6 +14,10 @@ namespace Com.MMsGamingCo.Ricomet
         public const string Mine = "enemy_mine";
         public const string SerpentSegment = "enemy_serpent_segment";
         public const string SerpentHead = "enemy_serpent_head";
+        public const string Phantom = "enemy_phantom";
+        public const string Mender = "enemy_mender";
+        public const string Hive = "enemy_hive";
+        public const string CoreNode = "enemy_core_node";
     }
 
 }

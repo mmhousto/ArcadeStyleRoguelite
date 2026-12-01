@@ -343,6 +343,15 @@ namespace Com.MMsGamingCo.Ricomet
             Vector2 comet = CometController.Instance != null ? CometController.Instance.Position : Vector2.zero;
             float x = comet.x > 0f ? -Arena.Bounds.width * 0.22f : Arena.Bounds.width * 0.22f;
 
+            if (Sector.bossId == BossIds.Core)
+            {
+                GameObject coreObject = new GameObject("Core Boss");
+                coreObject.transform.SetParent(transform, false);
+                coreObject.transform.position = Vector2.zero;
+                coreObject.AddComponent<CoreBoss>().Begin();
+                return;
+            }
+
             if (Sector.bossId == BossIds.Serpent)
             {
                 // The Serpent slithers in from the far edge.

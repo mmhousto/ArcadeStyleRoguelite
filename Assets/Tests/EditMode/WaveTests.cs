@@ -7,7 +7,8 @@ public class WaveTests
 {
     private static readonly HashSet<string> KnownEnemies = new HashSet<string>
     {
-        EnemyIds.Drifter, EnemyIds.DrifterMini, EnemyIds.Dart, EnemyIds.Splitter, EnemyIds.Turret, EnemyIds.Mine
+        EnemyIds.Drifter, EnemyIds.DrifterMini, EnemyIds.Dart, EnemyIds.Splitter, EnemyIds.Turret, EnemyIds.Mine,
+        EnemyIds.Phantom, EnemyIds.Mender, EnemyIds.Hive
     };
 
     [Test]
@@ -20,10 +21,12 @@ public class WaveTests
     }
 
     [Test]
-    public void StandardRunHasBothSectorsInOrder()
+    public void StandardRunHasAllSectorsInOrder()
     {
         var run = SectorCatalog.StandardRun();
-        Assert.AreEqual(2, run.Count);
+        Assert.AreEqual(3, run.Count);
+        Assert.AreEqual("sector_3", run[2].id);
+        Assert.AreEqual(BossIds.Core, run[2].bossId);
         Assert.AreEqual("sector_1", run[0].id);
         Assert.AreEqual(BossIds.Prism, run[0].bossId);
         Assert.AreEqual("sector_2", run[1].id);
@@ -52,6 +55,7 @@ public class WaveTests
     {
         var allWaves = new List<WaveDefinition>(SectorCatalog.Sector1().waves);
         allWaves.AddRange(SectorCatalog.Sector2().waves);
+        allWaves.AddRange(SectorCatalog.Sector3().waves);
         foreach (WaveDefinition wave in allWaves)
         {
             Assert.Greater(wave.TotalEnemies(), 0);
@@ -92,5 +96,14 @@ public class WaveTests
 
         foreach (SpawnGroup group in later.groups)
             Assert.IsTrue(KnownEnemies.Contains(group.enemyId));
+    }
+
+    [Test]
+    public void SectorThreeIsBiggerThanSectorTwo()
+    {
+        int second = 0, third = 0;
+        foreach (WaveDefinition wave in SectorCatalog.Sector2().waves) second += wave.TotalEnemies();
+        foreach (WaveDefinition wave in SectorCatalog.Sector3().waves) third += wave.TotalEnemies();
+        Assert.Greater(third, second);
     }
 }

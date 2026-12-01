@@ -2,9 +2,9 @@
 
 Versions are 0.x during development; 1.0 is launch. Each version has its own `v<version>` branch.
 
-## 0.6 (in progress): The full run
+## 0.6: The full run
 
-Part 1 (done):
+Part 1:
 - **Runs are now multi-sector**: Sector 1 (Outskirts, Prism) then Sector 2 (Reactor, Serpent),
   each with its own arena color. Wave 1 of each sector shows a SECTOR banner.
 - **Sparks**: enemies drop yellow Sparks (Drifter 1, Dart 2, Splitter/Turret 3, bosses 25).
@@ -36,7 +36,26 @@ Part 1 (done):
 - Save schema 4 tracks best sector.
 - Tests for the shop, bot shopping, Sector 2, new upgrades and save migration.
 
-Part 2 (next): Sector 3 and the Core boss, upgrade evolutions.
+- Serpent minions come faster in phase 1 (every 3.5s, first wave right after the intro).
+
+Part 2:
+- **Sector 3 (Core)**, blue arena: the run is now three sectors.
+- **New enemies**: Phantom (only solid 1.1s out of every 3: can only be hit, and only hurts
+  you, while solid), Mender (keeps its distance and heals damaged enemies nearby every 3s),
+  Hive (tough, releases up to 4 Drifters).
+- **The Core** (final boss): a huge bumper in the middle of the arena, armored while its
+  orbiting nodes live (4 / 5 / 6 nodes per phase, 2 hits each, they fire orbs). Destroy every
+  node to expose it for 7 / 6 / 5 seconds and ricochet off it for damage before the nodes
+  return. Sends out shockwave rings (flashes orange first) that hurt a stopped comet; dashing
+  through is safe. Calls in minions. Each phase change shrinks the arena (to 86%, then 74%)
+  with a 1.6s invulnerable window; no phase skipping. The arena opens back up when it dies.
+- **5 evolutions** (Legendary, offered as soon as both parts are owned, always in the last
+  card slot): Inferno Web (Plasma Trail + Rebound), Storm Core (Arc + Shatter), Meteor
+  (Shockwave + Heavy), Lightspeed (Reserve + Overdrive), Fortress (Bulwark + Barrier).
+  Cards say EVOLUTION and name the two upgrades they combine.
+- Tutorial hints for Phantoms, Menders, Hives, the Core (nodes, exposed, rings) and evolutions.
+- Bot ignores faded Phantoms and avoids the Core and its rings.
+- Tests for evolutions, Core rules and Sector 3.
 
 ## 0.5: Look, sound and flow
 

@@ -31,6 +31,18 @@ namespace Com.MMsGamingCo.Ricomet
         public int turretKills;
         public bool mineSeen;
         public int mineKills;
+        public bool phantomSeen;
+        public int phantomKills;
+        public bool menderSeen;
+        public int menderKills;
+        public bool hiveSeen;
+        public int hiveKills;
+        public bool coreActive;
+        public bool coreExposed;
+        public int coreHits;
+        public bool coreRingsSeen;
+        public bool evolutionOffered;
+        public int evolutionsTaken;
         public int bossDashHits;
         public int shieldDeflects;
         public bool beamsWarning;

@@ -8,6 +8,7 @@ namespace Com.MMsGamingCo.Ricomet
     {
         public const string Prism = "boss_prism";
         public const string Serpent = "boss_serpent";
+        public const string Core = "boss_core";
 
         /// <summary>Name shown in banners and the health bar.</summary>
         public static string DisplayName(string bossId)
@@ -16,6 +17,7 @@ namespace Com.MMsGamingCo.Ricomet
             {
                 case Prism: return "PRISM";
                 case Serpent: return "SERPENT";
+                case Core: return "THE CORE";
                 default: return "BOSS";
             }
         }

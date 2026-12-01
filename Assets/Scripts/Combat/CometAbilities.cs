@@ -27,6 +27,7 @@ namespace Com.MMsGamingCo.Ricomet
         {
             CometController.dashEnded += OnDashEnded;
             CometController.dashStarted += OnDashStarted;
+            CometController.wallBounced += OnWallBounced;
             Enemy.enemyKilled += OnEnemyKilled;
             RunManager.comboChanged += OnComboChanged;
         }
@@ -35,6 +36,7 @@ namespace Com.MMsGamingCo.Ricomet
         {
             CometController.dashEnded -= OnDashEnded;
             CometController.dashStarted -= OnDashStarted;
+            CometController.wallBounced -= OnWallBounced;
             Enemy.enemyKilled -= OnEnemyKilled;
             RunManager.comboChanged -= OnComboChanged;
         }
@@ -52,7 +54,7 @@ namespace Com.MMsGamingCo.Ricomet
             foreach (Enemy enemy in shockwaveBuffer)
             {
                 if (enemy.IsAlive && Geometry2D.CirclesOverlap(position, stats.shockwaveRadius, enemy.Position, enemy.Radius))
-                    enemy.Damage(1f, DamageSource.Shockwave);
+                    enemy.Damage(stats.shockwaveDamage, DamageSource.Shockwave);
             }
         }
 
@@ -67,6 +69,24 @@ namespace Com.MMsGamingCo.Ricomet
                 Vector2 offset = i == 0 ? Vector2.zero : Random.insideUnitCircle.normalized * 0.8f;
                 GetMine().Place(origin + offset);
             }
+        }
+
+        /// <summary>Inferno Web evolution: every wall bounce erupts in a shockwave.</summary>
+        private void OnWallBounced()
+        {
+            CometStats stats = Stats;
+            if (stats == null || stats.bounceShockwaveRadius <= 0f) return;
+
+            Vector2 origin = CometController.Instance.Position;
+            EffectSpawner.Shockwave(origin, stats.bounceShockwaveRadius);
+            var targets = new List<Enemy>();
+            foreach (Enemy enemy in Enemy.Active)
+            {
+                if (enemy.IsAlive && Geometry2D.CirclesOverlap(origin, stats.bounceShockwaveRadius, enemy.Position, enemy.Radius))
+                    targets.Add(enemy);
+            }
+            foreach (Enemy enemy in targets)
+                enemy.Damage(stats.shockwaveDamage, DamageSource.Shockwave);
         }
 
         /// <summary>Overload upgrade: every N combo kills, zap everything nearby.</summary>

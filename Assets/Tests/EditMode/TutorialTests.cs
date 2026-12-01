@@ -89,7 +89,7 @@ public class TutorialTests
     {
         var all = new List<string>();
         foreach (TutorialStep step in TutorialSteps.All()) all.Add(step.id);
-        CollectionAssert.IsSubsetOf(new[] { "tut_boss", "tut_shield", "tut_beams", "tut_phase", "tut_serpent", "tut_serpent_head" }, all);
+        CollectionAssert.IsSubsetOf(new[] { "tut_boss", "tut_shield", "tut_beams", "tut_phase", "tut_serpent", "tut_serpent_head", "tut_core", "tut_core_exposed", "tut_core_rings" }, all);
 
         var done = new List<string>(all);
         done.Remove("tut_boss");

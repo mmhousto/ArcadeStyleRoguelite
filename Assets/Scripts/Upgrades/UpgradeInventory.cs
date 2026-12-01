@@ -45,6 +45,15 @@ namespace Com.MMsGamingCo.Ricomet
             return true;
         }
 
+        /// <summary>True if every listed upgrade has at least one stack.</summary>
+        public bool HasAll(string[] ids)
+        {
+            if (ids == null) return true;
+            foreach (string id in ids)
+                if (GetStacks(id) == 0) return false;
+            return true;
+        }
+
         public int TotalStacks()
         {
             int total = 0;

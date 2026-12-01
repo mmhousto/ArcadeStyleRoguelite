@@ -122,14 +122,14 @@ namespace Com.MMsGamingCo.Ricomet
             card.icon.sprite = SpriteLibrary.UpgradeIcon(upgrade.id);
             card.icon.color = rarityColor;
             card.icon.enabled = card.icon.sprite != null;
-            card.rarity.text = upgrade.rarity.ToString().ToUpper();
+            card.rarity.text = upgrade.IsEvolution ? "EVOLUTION" : upgrade.rarity.ToString().ToUpper();
             card.rarity.color = rarityColor;
             card.title.text = upgrade.displayName.ToUpper();
 
             int owned = inventory != null ? inventory.GetStacks(upgrade.id) : 0;
             card.level.text = owned == 0 ? "NEW" : "LEVEL " + (owned + 1) + " / " + upgrade.maxStacks;
             card.level.color = owned == 0 ? UITheme.Yellow : UITheme.Cyan;
-            card.description.text = upgrade.description;
+            card.description.text = upgrade.FullDescription;
         }
 
         private void Build()

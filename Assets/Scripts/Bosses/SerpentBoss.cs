@@ -33,7 +33,7 @@ namespace Com.MMsGamingCo.Ricomet
         public float[] spreadIntervals = { 4.5f, 3.2f, 3.2f };
         public float ringInterval = 3.5f;
         [Tooltip("Seconds between minion waves in phases 1, 2 and 3.")]
-        public float[] minionIntervals = { 6f, 6f, 5f };
+        public float[] minionIntervals = { 3.5f, 6f, 5f };
         [Tooltip("Most minions (not counting the Serpent) alive at once.")]
         public int maxMinions = 14;
         public int maxTurrets = 2;
@@ -143,8 +143,8 @@ namespace Com.MMsGamingCo.Ricomet
             introTimer = introTime;
             spreadTimer = spreadIntervals[0];
             ringTimer = ringInterval;
-            // First minions arrive soon after the intro.
-            minionTimer = introTime + 1.5f;
+            // First minions arrive right after the intro.
+            minionTimer = introTime + 0.5f;
             PickTarget();
 
             BossEvents.RaiseAppeared(this);

@@ -139,11 +139,11 @@ namespace Com.MMsGamingCo.Ricomet
                 UpgradeDefinition upgrade = offer.upgrade;
                 color = UITheme.RarityColor(upgrade.rarity);
                 card.icon.sprite = SpriteLibrary.UpgradeIcon(upgrade.id);
-                card.kind.text = upgrade.rarity.ToString().ToUpper();
+                card.kind.text = upgrade.IsEvolution ? "EVOLUTION" : upgrade.rarity.ToString().ToUpper();
                 card.title.text = upgrade.displayName.ToUpper();
                 int owned = inventory != null ? inventory.GetStacks(upgrade.id) : 0;
                 card.level.text = owned == 0 ? "NEW" : "LEVEL " + (owned + 1) + " / " + upgrade.maxStacks;
-                card.description.text = upgrade.description;
+                card.description.text = upgrade.FullDescription;
             }
             else
             {

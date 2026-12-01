@@ -79,6 +79,13 @@ namespace Com.MMsGamingCo.Ricomet
             Arena.Ripple(position, 0.3f);
         }
 
+        /// <summary>A Mender's healing pulse: a soft enemy-colored ring out to its radius.</summary>
+        public static void HealPulse(Vector2 position, float radius)
+        {
+            if (_instance != null)
+                _instance.GetBurst().Play(position, NeonColors.WithAlpha(NeonColors.Enemy, 0.5f), 0.5f, radius, 0.5f, false);
+        }
+
         /// <summary>Big burst when the comet takes damage.</summary>
         public static void Damage(Vector2 position)
         {

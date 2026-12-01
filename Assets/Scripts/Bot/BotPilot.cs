@@ -170,6 +170,12 @@ namespace Com.MMsGamingCo.Ricomet
                     continue;
                 }
 
+                // The Core is a bumper: hits come from pathHitsBossCore below.
+                if (enemy is CoreBoss) continue;
+
+                // A faded Phantom can't be hit; don't plan around killing it.
+                if (!enemy.IsHittable) continue;
+
                 // Splitters need two hits; a hit is still progress. Darts are the biggest
                 // threat, so killing one counts extra.
                 bool dies = enemy.Health <= stats.dashDamage;
@@ -268,6 +274,12 @@ namespace Com.MMsGamingCo.Ricomet
                     continue;
                 }
 
+                if (enemy is CoreBoss core)
+                {
+                    danger += CoreDanger(core, point, radius);
+                    continue;
+                }
+
                 // A Spike Mine can blow from a stray Arc or fragment while we're stopped next to it.
                 if (forecast && enemy is MineEnemy && (enemy.Position - point).sqrMagnitude < MineEnemy.BlastRadius * MineEnemy.BlastRadius)
                     danger += 0.6f;
@@ -339,6 +351,28 @@ namespace Com.MMsGamingCo.Ricomet
                 }
             }
 
+            return danger;
+        }
+
+        /// <summary>The Core: don't stop on it, and don't stop where a ring is about to pass.</summary>
+        private static float CoreDanger(CoreBoss core, Vector2 point, float radius)
+        {
+            float danger = 0f;
+            float distance = (point - core.Position).magnitude;
+            if (distance < core.coreRadius + radius + 0.7f) danger += 5f;
+
+            foreach (float ringRadius in core.RingRadii)
+            {
+                for (float t = 0f; t <= LookAhead; t += 0.15f)
+                {
+                    float future = ringRadius + core.RingSpeed * t;
+                    if (Mathf.Abs(distance - future) <= radius + core.ringBand + 0.35f)
+                    {
+                        danger += 4f;
+                        break;
+                    }
+                }
+            }
             return danger;
         }
 

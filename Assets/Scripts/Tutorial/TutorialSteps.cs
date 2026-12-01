@@ -104,6 +104,35 @@ namespace Com.MMsGamingCo.Ricomet
                 new TutorialStep("tut_serpent_head", "Head exposed! Ricochet off it to finish the Serpent.", Context,
                     (c, isDone) => c.serpentActive && c.bossPhase >= 3,
                     c => c.serpentHeadHits >= 1) { minShowSeconds = 2f },
+
+                // Sector 3.
+                new TutorialStep("tut_phantom", "Phantoms can only be hit, and only hurt you, while solid. Time your dash!", Context,
+                    (c, isDone) => c.phantomSeen,
+                    c => c.phantomKills >= 1) { minShowSeconds = 3f },
+
+                new TutorialStep("tut_mender", "Menders heal damaged enemies nearby. Take them out first.", Context,
+                    (c, isDone) => c.menderSeen,
+                    c => c.menderKills >= 1) { minShowSeconds = 3f },
+
+                new TutorialStep("tut_hive", "Hives keep releasing Drifters until you break them (3 hits).", Context,
+                    (c, isDone) => c.hiveSeen,
+                    c => c.hiveKills >= 1) { minShowSeconds = 3f },
+
+                new TutorialStep("tut_core", "The Core is armored while its nodes orbit it. Destroy every node!", Context,
+                    (c, isDone) => c.coreActive,
+                    c => c.coreExposed) { minShowSeconds = 3f },
+
+                new TutorialStep("tut_core_exposed", "Exposed! Ricochet off the Core before the nodes come back.", Context,
+                    (c, isDone) => c.coreActive && c.coreExposed,
+                    c => c.coreHits >= 1) { minShowSeconds = 2f },
+
+                new TutorialStep("tut_core_rings", "Shockwave rings hurt you if you're stopped when they pass. Dash through them.", Context,
+                    (c, isDone) => c.coreActive && c.coreRingsSeen,
+                    null) { autoCompleteSeconds = 5f },
+
+                new TutorialStep("tut_evolution", "Evolution! Two of your upgrades combine into something much stronger.", Picker,
+                    (c, isDone) => c.evolutionOffered,
+                    c => c.evolutionsTaken >= 1) { duringPicker = true, minShowSeconds = 1f, autoCompleteSeconds = 8f },
             };
         }
     }

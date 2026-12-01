@@ -28,6 +28,10 @@ namespace Com.MMsGamingCo.Ricomet
 
         // Effects. 0 means the effect is off.
         public float shockwaveRadius;
+        /// <summary>Damage a landing shockwave deals (Meteor raises it).</summary>
+        public float shockwaveDamage;
+        /// <summary>Radius of a shockwave released on each wall bounce (Inferno Web). 0 = off.</summary>
+        public float bounceShockwaveRadius;
         public float trailSeconds;
         public int chainTargets;
         public float chainRange;
@@ -62,6 +66,8 @@ namespace Com.MMsGamingCo.Ricomet
                 maxShields = tuning.maxShields,
                 phaseSeconds = 0f,
                 shockwaveRadius = 0f,
+                shockwaveDamage = 1f,
+                bounceShockwaveRadius = 0f,
                 trailSeconds = 0f,
                 chainTargets = 0,
                 chainRange = 4.5f,

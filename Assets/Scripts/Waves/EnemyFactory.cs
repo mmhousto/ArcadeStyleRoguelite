@@ -43,6 +43,9 @@ namespace Com.MMsGamingCo.Ricomet
             CreatePool<SplitterEnemy>(EnemyIds.Splitter, 8, null);
             CreatePool<TurretEnemy>(EnemyIds.Turret, 6, null);
             CreatePool<MineEnemy>(EnemyIds.Mine, 10, null);
+            CreatePool<PhantomEnemy>(EnemyIds.Phantom, 10, null);
+            CreatePool<MenderEnemy>(EnemyIds.Mender, 4, null);
+            CreatePool<HiveEnemy>(EnemyIds.Hive, 4, null);
         }
 
         public bool HasEnemy(string enemyId)

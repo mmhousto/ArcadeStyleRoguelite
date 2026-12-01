@@ -171,6 +171,23 @@ def sfx_extra():
     return len(s)
 
 
+def sfx_extra_2():
+    """Sounds added for Sector 3. Generated last so earlier files never change."""
+    s = {}
+    d = 0.9
+    s["core_pulse"] = mix(tone(sweep(80, 260, d), d, "sine") * env(int(d * SR), 0.05, curve=1.2), lowpass(noise(d), 0.6) * env(int(d * SR), curve=2) * 0.4)
+    s["heal"] = seq(*[tone(note(n), 0.06, "sine") * env(int(0.06 * SR), curve=1.5) for n in (79, 83, 86)])
+    d = 0.25
+    s["hive_spawn"] = tone(sweep(200, 500, d), d, "square") * env(int(d * SR), curve=2) * 0.6
+    d = 0.3
+    s["phase_shift"] = tone(sweep(1200, 400, d), d, "sine") * env(int(d * SR), curve=1.5) * 0.5
+    d = 1.5
+    s["arena_shrink"] = mix(tone(sweep(300, 60, d), d, "saw") * env(int(d * SR), 0.1, curve=1), lowpass(noise(d), 0.7) * env(int(d * SR), curve=1.5) * 0.5)
+    for name, x in s.items():
+        write(os.path.join(OUT, "Sfx", name + ".wav"), x)
+    return len(s)
+
+
 # ---------------------------------------------------------------- music loops
 
 def drum_kick(sr):
@@ -244,4 +261,5 @@ if __name__ == "__main__":
     count = sfx()
     loops = music()
     count += sfx_extra()
+    count += sfx_extra_2()
     print(f"Wrote {count} sound effects and {loops} music loops to {OUT}")

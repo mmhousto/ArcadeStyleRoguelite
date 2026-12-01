@@ -46,6 +46,9 @@ namespace Com.MMsGamingCo.Ricomet
         /// <summary>False while an enemy is harmless (e.g. a Dart recovering). Most are always dangerous.</summary>
         public virtual bool DealsContactDamage { get { return true; } }
 
+        /// <summary>False while the enemy can't be hit at all (a faded Phantom).</summary>
+        public virtual bool IsHittable { get { return true; } }
+
         /// <summary>Part of a boss (Prism core, Serpent segment). Dash hits on these refund energy.</summary>
         public virtual bool IsBossPart { get { return false; } }
 
@@ -120,7 +123,7 @@ namespace Com.MMsGamingCo.Ricomet
 
         public void Damage(float damageTaken, DamageSource source)
         {
-            if (!IsAlive) return;
+            if (!IsAlive || !IsHittable) return;
 
             damageTaken = AdjustDamage(damageTaken, source);
             if (damageTaken <= 0f) return;
@@ -132,6 +135,15 @@ namespace Com.MMsGamingCo.Ricomet
 
             if (Health <= 0f)
                 Die();
+        }
+
+        /// <summary>Restores full health (a Mender's pulse).</summary>
+        public void Heal()
+        {
+            if (!IsAlive) return;
+            Health = maxHealth;
+            flashTimer = 0f;
+            outline.SetColor(BaseColor());
         }
 
         /// <summary>Pushes the enemy and stuns it for a moment.</summary>

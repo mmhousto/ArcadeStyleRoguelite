@@ -42,6 +42,10 @@ namespace Com.MMsGamingCo.Ricomet
 
         private readonly List<GridLine> gridLines = new List<GridLine>();
         private LineRenderer border;
+        private Color gridColor = NeonColors.Grid;
+        private bool resizing;
+        private Vector2 resizeFrom, resizeTo;
+        private float resizeDuration, resizeTimer;
         private readonly List<RippleWave> ripples = new List<RippleWave>();
         private bool gridDisplaced = false;
 
@@ -59,14 +63,76 @@ namespace Com.MMsGamingCo.Ricomet
         public void Build(Vector2 size)
         {
             Bounds = new Rect(-size * 0.5f, size);
+            OriginalSize = size;
+            resizeTo = size;
 
             border = ShapeFactory.CreatePolygon(transform, "Border", ShapeFactory.Rectangle(size), NeonColors.ArenaLine, 0.12f, 1);
+            BuildGrid();
+        }
+
+        /// <summary>Size the arena was built at.</summary>
+        public static Vector2 OriginalSize { get; private set; } = new Vector2(30f, 16f);
+
+        /// <summary>
+        /// Shrinks or grows the arena over a few seconds (the Core's phases). A stopped comet
+        /// caught outside is pushed back in; enemies keep themselves inside.
+        /// </summary>
+        public static void ResizeTo(Vector2 size, float seconds)
+        {
+            if (_instance == null) return;
+            _instance.resizeFrom = Bounds.size;
+            _instance.resizeTo = size;
+            _instance.resizeDuration = Mathf.Max(0.01f, seconds);
+            _instance.resizeTimer = 0f;
+            _instance.resizing = true;
+            _instance.SetGridVisible(false);
+        }
+
+        private void UpdateResize()
+        {
+            if (!resizing) return;
+
+            resizeTimer += Time.deltaTime;
+            float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(resizeTimer / resizeDuration));
+            Vector2 size = Vector2.Lerp(resizeFrom, resizeTo, t);
+            Bounds = new Rect(-size * 0.5f, size);
+            ShapeFactory.SetPoints(border, ShapeFactory.Rectangle(size));
+
+            CometController comet = CometController.Instance;
+            if (comet != null && !comet.IsDashing)
+            {
+                Vector2 inside = Clamp(comet.Position, comet.Radius);
+                if (inside != comet.Position) comet.PushTo(inside);
+            }
+
+            if (t >= 1f)
+            {
+                resizing = false;
+                BuildGrid();
+            }
+        }
+
+        private void BuildGrid()
+        {
+            foreach (GridLine line in gridLines)
+                Destroy(line.line.gameObject);
+            gridLines.Clear();
+            ripples.Clear();
 
             // Faint grid lines, the background for the neon look.
             for (float x = Bounds.xMin + gridSpacing; x < Bounds.xMax - 0.01f; x += gridSpacing)
                 AddGridLine(new Vector2(x, Bounds.yMin), new Vector2(x, Bounds.yMax));
             for (float y = Bounds.yMin + gridSpacing; y < Bounds.yMax - 0.01f; y += gridSpacing)
                 AddGridLine(new Vector2(Bounds.xMin, y), new Vector2(Bounds.xMax, y));
+
+            foreach (GridLine line in gridLines)
+                ShapeFactory.SetColor(line.line, gridColor);
+        }
+
+        private void SetGridVisible(bool visible)
+        {
+            foreach (GridLine line in gridLines)
+                line.line.enabled = visible;
         }
 
         /// <summary>A random point inside the arena, kept away from the walls.</summary>
@@ -94,9 +160,9 @@ namespace Com.MMsGamingCo.Ricomet
             if (_instance == null || !ColorUtility.TryParseHtmlString(hex, out Color theme)) return;
 
             ShapeFactory.SetColor(_instance.border, theme * 1.2f);
-            Color grid = new Color(theme.r * 0.6f, theme.g * 0.6f, theme.b * 0.6f, 0.2f);
+            _instance.gridColor = new Color(theme.r * 0.6f, theme.g * 0.6f, theme.b * 0.6f, 0.2f);
             foreach (GridLine line in _instance.gridLines)
-                ShapeFactory.SetColor(line.line, grid);
+                ShapeFactory.SetColor(line.line, _instance.gridColor);
         }
 
         /// <summary>Sends a ripple through the grid from a point. strength is in world units.</summary>
@@ -111,6 +177,8 @@ namespace Com.MMsGamingCo.Ricomet
 
         private void Update()
         {
+            UpdateResize();
+
             if (ripples.Count == 0)
             {
                 if (gridDisplaced) ResetGrid();

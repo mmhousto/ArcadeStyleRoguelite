@@ -20,6 +20,27 @@ namespace Com.MMsGamingCo.Ricomet
         public string[] tags = new string[0];
         public Action<CometStats, int> apply;
 
+        /// <summary>Upgrades that must all be owned first. Non-empty = an evolution.</summary>
+        public string[] requires = new string[0];
+
+        public bool IsEvolution { get { return requires != null && requires.Length > 0; } }
+
+        /// <summary>Card text, plus which upgrades an evolution combines.</summary>
+        public string FullDescription
+        {
+            get
+            {
+                if (!IsEvolution) return description;
+                var names = new System.Collections.Generic.List<string>();
+                foreach (string id in requires)
+                {
+                    UpgradeDefinition part = UpgradeCatalog.Get(id);
+                    names.Add(part != null ? part.displayName : id);
+                }
+                return description + "\n(" + string.Join(" + ", names) + ")";
+            }
+        }
+
         public UpgradeDefinition(string id, string displayName, string description, UpgradeRarity rarity, int maxStacks, string[] tags, Action<CometStats, int> apply)
         {
             this.id = id;

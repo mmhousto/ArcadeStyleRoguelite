@@ -44,6 +44,11 @@ namespace Com.MMsGamingCo.Ricomet
         public const string ShopBuy = "shop_buy";
         public const string ShopOpen = "shop_open";
         public const string SerpentRoar = "serpent_roar";
+        public const string CorePulse = "core_pulse";
+        public const string Heal = "heal";
+        public const string HiveSpawn = "hive_spawn";
+        public const string PhaseShift = "phase_shift";
+        public const string ArenaShrink = "arena_shrink";
 
         public const string MenuMusic = "music_menu";
         public const string GameMusic = "music_game";

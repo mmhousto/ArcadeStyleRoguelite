@@ -107,6 +107,48 @@ namespace Com.MMsGamingCo.Ricomet
             new UpgradeDefinition("trail_mine", "Mine Layer", "Drop a mine where each dash starts.",
                 UpgradeRarity.Common, 2, new[] { "trail" },
                 (stats, stacks) => stats.minesPerDash += stacks),
+
+            // Evolutions: offered (Legendary) once both upgrades they combine are owned.
+            new UpgradeDefinition("evo_inferno", "Inferno Web", "Wall bounces erupt in shockwaves. Plasma Trail lasts twice as long.",
+                UpgradeRarity.Legendary, 1, new[] { "evolution" },
+                (stats, stacks) =>
+                {
+                    stats.bounceShockwaveRadius = 2.2f;
+                    stats.trailSeconds *= 2f;
+                }) { requires = new[] { "trail_fire", "bounce_wall" } },
+
+            new UpgradeDefinition("evo_storm", "Storm Core", "Arc hits 2 more enemies. Shatter throws 3 more fragments.",
+                UpgradeRarity.Legendary, 1, new[] { "evolution" },
+                (stats, stacks) =>
+                {
+                    stats.chainTargets += 2;
+                    stats.shatterFragments += 3;
+                }) { requires = new[] { "chain_lightning", "split_shatter" } },
+
+            new UpgradeDefinition("evo_meteor", "Meteor", "Landing shockwaves are much bigger and hit twice as hard.",
+                UpgradeRarity.Legendary, 1, new[] { "evolution" },
+                (stats, stacks) =>
+                {
+                    stats.shockwaveRadius += 1.5f;
+                    stats.shockwaveDamage = 2f;
+                }) { requires = new[] { "impact_shockwave", "impact_heavy" } },
+
+            new UpgradeDefinition("evo_lightspeed", "Lightspeed", "+1 charge, dash 30% faster, kills refund more energy.",
+                UpgradeRarity.Legendary, 1, new[] { "evolution" },
+                (stats, stacks) =>
+                {
+                    stats.maxCharges += 1f;
+                    stats.dashSpeed *= 1.3f;
+                    stats.killRefund += 0.15f;
+                }) { requires = new[] { "energy_capacity", "energy_rush" } },
+
+            new UpgradeDefinition("evo_fortress", "Fortress", "+1 max shield and +1 Barrier charge every wave.",
+                UpgradeRarity.Legendary, 1, new[] { "evolution" },
+                (stats, stacks) =>
+                {
+                    stats.maxShields += 1;
+                    stats.barrierCharges += 1;
+                }) { requires = new[] { "def_shield", "def_barrier" } },
         };
 
         private static Dictionary<string, UpgradeDefinition> byId;
@@ -127,13 +169,18 @@ namespace Com.MMsGamingCo.Ricomet
 
         /// <summary>
         /// Picks up to count different upgrades the player can still take, weighted by rarity.
+        /// If an evolution has become available, it always takes the last slot.
         /// Uses the run's SeededRandom so the same seed offers the same cards.
         /// </summary>
         public static List<UpgradeDefinition> RollOffer(SeededRandom random, UpgradeInventory inventory, int count)
         {
+            UpgradeDefinition evolution = AvailableEvolution(inventory);
+
             var candidates = new List<UpgradeDefinition>();
             foreach (UpgradeDefinition upgrade in All)
             {
+                // Evolutions never come up by chance; only when earned (below).
+                if (upgrade.IsEvolution) continue;
                 if (inventory == null || inventory.CanTake(upgrade))
                     candidates.Add(upgrade);
             }
@@ -161,7 +208,25 @@ namespace Com.MMsGamingCo.Ricomet
                 candidates.RemoveAt(picked);
             }
 
+            if (evolution != null && count > 0)
+            {
+                if (offer.Count >= count) offer.RemoveAt(offer.Count - 1);
+                offer.Add(evolution);
+            }
+
             return offer;
+        }
+
+        /// <summary>The first evolution the player has earned but not taken, or null.</summary>
+        public static UpgradeDefinition AvailableEvolution(UpgradeInventory inventory)
+        {
+            if (inventory == null) return null;
+            foreach (UpgradeDefinition upgrade in All)
+            {
+                if (upgrade.IsEvolution && inventory.HasAll(upgrade.requires) && inventory.CanTake(upgrade))
+                    return upgrade;
+            }
+            return null;
         }
     }
 

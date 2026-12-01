@@ -1,4 +1,4 @@
-# Ricomet Prototype (v0.6, in progress)
+# Ricomet Prototype (v0.6)
 
 Gray-box prototype. v0.1 asked **is dashing fun?** v0.2 added the roguelite run loop
 (waves and upgrades), v0.3 the Sector 1 boss, v0.4 a tutorial and a playtest bot, and v0.5
@@ -91,6 +91,28 @@ Taking a hit pushes enemies further away. Tune both under **Knockback** in `Prot
   It calls in minions from the start (more and nastier each phase) and fires orb spreads;
   phase 3 (head exposed) adds orb rings. One dash breaks at most 4 segments, and it glows white
   (can't be hurt) for a moment each time its phase changes.
+
+## Sector 3: Core
+
+- **Phantom** (dashed triangle): solid for about 1 second out of every 3. Only then can it be
+  hit, and only then can it hurt you.
+- **Mender** (plus in a ring): hangs back and heals damaged enemies nearby every 3 seconds.
+- **Hive** (octagon): takes 3 hits and releases up to 4 Drifters.
+- **The Core** (boss): armored (white) while its nodes orbit. Destroy every node to expose it
+  (magenta) for a few seconds, then ricochet off it. Orange flash = a shockwave ring is coming:
+  be dashing when it passes. The arena shrinks at each phase.
+
+## Evolutions
+
+Own both parts and the evolution (Legendary) is guaranteed in your next upgrade offer:
+
+| Evolution | Needs | Effect |
+|---|---|---|
+| Inferno Web | Plasma Trail + Rebound | Wall bounces erupt in shockwaves; trail lasts twice as long |
+| Storm Core | Arc + Shatter | Arc +2 targets, Shatter +3 fragments |
+| Meteor | Shockwave + Heavy | Bigger landing shockwave that deals 2 damage |
+| Lightspeed | Reserve + Overdrive | +1 charge, 30% faster dashes, more energy per kill |
+| Fortress | Bulwark + Barrier | +1 max shield, +1 Barrier charge per wave |
 
 ## Enemies
 

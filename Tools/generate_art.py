@@ -95,6 +95,13 @@ SHAPES = {
                         + filled(circle(R * 0.13, C + R * 0.15, C - R * 0.32) + circle(R * 0.13, C + R * 0.15, C + R * 0.32)), stroke=12),
     # Barrier: hexagon shell around the comet.
     "barrier": svg(poly(regular(6, R + 12, 30)), stroke=7),
+    # Sector 3 enemies.
+    "phantom": svg(poly(regular(3, R)) , stroke=10).replace('stroke-linecap="round"', 'stroke-linecap="round" stroke-dasharray="26 18"'),
+    "mender": svg(circle(R * 0.8) + '<line x1="128" y1="78" x2="128" y2="178"/><line x1="78" y1="128" x2="178" y2="128"/>', stroke=12),
+    "hive": svg(poly(regular(8, R, 22.5)) + filled(circle(12, C - 30, C) + circle(12, C + 30, C) + circle(12, C, C - 30) + circle(12, C, C + 30)), stroke=11),
+    # The Core: big ringed sphere, and its orbiting nodes.
+    "core": svg(circle(R) + circle(R * 0.66, extra='stroke-width="8"') + poly(regular(6, R * 0.36, 30), extra='stroke-width="8"'), stroke=12),
+    "core_node": svg(poly(regular(4, R * 0.8, 45)) + filled(circle(R * 0.25)), stroke=12),
     # Pause icon.
     "icon_pause": svg('<line x1="100" y1="70" x2="100" y2="186"/><line x1="156" y1="70" x2="156" y2="186"/>', stroke=22),
 }
@@ -147,6 +154,14 @@ ICONS = {
     "icon_trail_mine": svg(poly([(150 + (56 if i % 2 == 0 else 24) * math.cos(math.radians(i * 45)),
                                   110 - (56 if i % 2 == 0 else 24) * math.sin(math.radians(i * 45))) for i in range(8)])
                            + '<path d="M40 210 Q70 170 104 168" stroke-dasharray="14 12"/>', stroke=10),
+    # Evolutions (Legendary): framed with a star burst.
+    "icon_evo_inferno": svg('<path d="M40 190 L100 70 L150 170 L216 60"/>' + '<path d="M40 214 L100 94 L150 194 L216 84" stroke-opacity="0.5"/>', stroke=12),
+    "icon_evo_storm": svg(circle(26) + "".join(
+        f'<line x1="{C + 40 * math.cos(math.radians(a)):.1f}" y1="{C - 40 * math.sin(math.radians(a)):.1f}" '
+        f'x2="{C + 96 * math.cos(math.radians(a + 20)):.1f}" y2="{C - 96 * math.sin(math.radians(a + 20)):.1f}"/>' for a in range(0, 360, 45)), stroke=10),
+    "icon_evo_meteor": svg(circle(40, 160, 160) + '<line x1="40" y1="40" x2="128" y2="128" stroke-width="18"/><line x1="70" y1="30" x2="140" y2="100"/><line x1="30" y1="70" x2="100" y2="140"/>', stroke=10),
+    "icon_evo_lightspeed": svg(poly([(40, 70), (100, 128), (40, 186)], closed=False) + poly([(100, 70), (160, 128), (100, 186)], closed=False) + poly([(160, 70), (220, 128), (160, 186)], closed=False), stroke=14),
+    "icon_evo_fortress": svg('<path d="M128 34 L204 64 L198 140 Q186 204 128 224 Q70 204 58 140 L52 64 Z"/>' + poly(regular(6, 46, 30)), stroke=12),
     # Phase: ghosted, dashed circle.
     "icon_def_phase": svg(circle(80, extra='stroke-dasharray="30 20"') + circle(36, extra='stroke-opacity="0.6"'), stroke=12),
 }

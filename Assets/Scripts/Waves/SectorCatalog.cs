@@ -14,11 +14,14 @@ namespace Com.MMsGamingCo.Ricomet
         private const string S = EnemyIds.Splitter;
         private const string U = EnemyIds.Turret;
         private const string M = EnemyIds.Mine;
+        private const string P = EnemyIds.Phantom;
+        private const string H = EnemyIds.Mender;
+        private const string V = EnemyIds.Hive;
 
         /// <summary>The standard run: every sector in order.</summary>
         public static List<SectorDefinition> StandardRun()
         {
-            return new List<SectorDefinition> { Sector1(), Sector2() };
+            return new List<SectorDefinition> { Sector1(), Sector2(), Sector3() };
         }
 
         /// <summary>Sector 1: teaches the dash, then Darts, then Splitters, then the Prism.</summary>
@@ -96,6 +99,53 @@ namespace Com.MMsGamingCo.Ricomet
                     new SpawnGroup(S, 4, 13f, 1f),
                     new SpawnGroup(D, 18, 17f, 0.15f),
                     new SpawnGroup(U, 2, 21f, 1f)));
+        }
+
+        /// <summary>
+        /// Sector 3: Phantoms test timing, Menders undo damage, Hives flood the arena.
+        /// Ends with the Core.
+        /// </summary>
+        public static SectorDefinition Sector3()
+        {
+            return new SectorDefinition("sector_3", "Core", BossIds.Core, "#3D7BFF",
+                // Wave 1: Phantoms among Drifters.
+                new WaveDefinition(26f,
+                    new SpawnGroup(D, 12, 0f, 0.25f),
+                    new SpawnGroup(P, 4, 3f, 1.2f),
+                    new SpawnGroup(D, 14, 9f, 0.2f),
+                    new SpawnGroup(P, 4, 14f, 1f),
+                    new SpawnGroup(T, 3, 17f, 1.2f)),
+
+                // Wave 2: Menders keeping Splitters and Turrets topped up.
+                new WaveDefinition(30f,
+                    new SpawnGroup(S, 4, 0f, 1f),
+                    new SpawnGroup(H, 2, 2f, 3f),
+                    new SpawnGroup(U, 3, 5f, 1.5f),
+                    new SpawnGroup(D, 16, 8f, 0.2f),
+                    new SpawnGroup(P, 4, 14f, 1f),
+                    new SpawnGroup(M, 4, 18f, 0.8f)),
+
+                // Wave 3: Hives.
+                new WaveDefinition(34f,
+                    new SpawnGroup(V, 2, 0f, 4f),
+                    new SpawnGroup(D, 14, 2f, 0.2f),
+                    new SpawnGroup(T, 4, 7f, 1f),
+                    new SpawnGroup(H, 1, 10f, 1f),
+                    new SpawnGroup(V, 1, 14f, 1f),
+                    new SpawnGroup(P, 5, 17f, 0.8f),
+                    new SpawnGroup(S, 3, 21f, 1f)),
+
+                // Wave 4: everything.
+                new WaveDefinition(40f,
+                    new SpawnGroup(D, 20, 0f, 0.15f),
+                    new SpawnGroup(P, 5, 3f, 0.8f),
+                    new SpawnGroup(U, 3, 5f, 1.2f),
+                    new SpawnGroup(H, 2, 8f, 3f),
+                    new SpawnGroup(M, 5, 11f, 0.8f),
+                    new SpawnGroup(V, 2, 14f, 4f),
+                    new SpawnGroup(T, 5, 18f, 0.8f),
+                    new SpawnGroup(S, 4, 22f, 1f),
+                    new SpawnGroup(D, 20, 25f, 0.15f)));
         }
 
         /// <summary>

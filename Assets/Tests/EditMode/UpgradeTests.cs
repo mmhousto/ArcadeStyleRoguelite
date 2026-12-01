@@ -63,7 +63,7 @@ public class UpgradeTests
     }
 
     [Test]
-    public void OfferIsEmptyWhenEverythingIsMaxed()
+    public void OfferIsEmptyWhenEverythingIsMaxedExceptEvolutions()
     {
         var inventory = new UpgradeInventory();
         foreach (UpgradeDefinition upgrade in UpgradeCatalog.All)
