@@ -101,7 +101,7 @@ namespace Com.MMsGamingCo.Ricomet
                     (c, isDone) => c.serpentActive,
                     c => c.bossPhase >= 2) { minShowSeconds = 3f, autoCompleteSeconds = 8f },
 
-                new TutorialStep("tut_serpent_head", "Head exposed! Ricochet off it to finish the Serpent.", Context,
+                new TutorialStep("tut_serpent_head", "Head exposed! Slip through a gap in its spinning shield and ricochet off it 3 times.", Context,
                     (c, isDone) => c.serpentActive && c.bossPhase >= 3,
                     c => c.serpentHeadHits >= 1) { minShowSeconds = 2f },
 

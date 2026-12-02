@@ -89,8 +89,9 @@ Taking a hit pushes enemies further away. Tune both under **Knockback** in `Prot
 - **Serpent** (boss): break its 16 body segments first. The armored head (white) is a bumper.
   Once the body is gone the head turns magenta and takes damage when you ricochet off it.
   It calls in minions from the start (more and nastier each phase) and fires orb spreads;
-  phase 3 (head exposed) adds orb rings. One dash breaks at most 4 segments, and it glows white
-  (can't be hurt) for a moment each time its phase changes.
+  phase 3 (head exposed) adds orb rings and a spinning shield ring around the head: slip through
+  a gap and ricochet off the head 3 times (only dash hits count). One dash breaks at most 4
+  segments, and it glows white (can't be hurt) for a moment each time its phase changes.
 
 ## Sector 3: Core
 

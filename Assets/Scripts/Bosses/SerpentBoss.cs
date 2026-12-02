@@ -16,13 +16,20 @@ namespace Com.MMsGamingCo.Ricomet
 
         [Header("Serpent")]
         public int bodySegments = 16;
-        public float headHealth = 8f;
+        [Tooltip("Dash hits to kill the exposed head. Other damage (Arc, explosions...) doesn't hurt it.")]
+        public int headHits = 3;
+        [Tooltip("Shield ring around the exposed head, like the Prism's. X = solid, - = gap.")]
+        public string headShieldPattern = "XXX-XXX-";
+        public float headShieldRadius = 2.2f;
+        [Tooltip("Shield spin in degrees per second.")]
+        public float headShieldSpeed = 80f;
         [Tooltip("Distance between segments along the path.")]
         public float spacing = 0.95f;
         public float introTime = 2f;
         [Tooltip("Seconds the Serpent can't be hurt when its phase changes.")]
         public float phaseChangeTime = 1.2f;
-        public float hitCooldown = 0.2f;
+        [Tooltip("Seconds between head hits, so one dash can only land one.")]
+        public float hitCooldown = 0.35f;
 
         [Header("Movement per phase")]
         public float[] speeds = { 4.5f, 6f, 7.5f };
@@ -60,15 +67,15 @@ namespace Com.MMsGamingCo.Ricomet
 
         public float HealthFraction
         {
-            get
-            {
-                float total = bodySegments + headHealth;
-                float left = body.Count + (head != null ? Mathf.Max(0f, head.Health) : 0f);
-                return Mathf.Clamp01(left / total);
-            }
+            get { return SerpentRules.HealthFraction(body.Count, bodySegments, head != null ? Mathf.Max(0f, head.Health) : 0f, headHits); }
         }
 
+        /// <summary>The spinning ring around the exposed head (phase 3).</summary>
+        public RotatingShield HeadShield { get; private set; }
+        public bool HeadShieldUp { get { return IsAlive && body.Count == 0; } }
+
         private SerpentSegment head;
+        private readonly List<LineRenderer> shieldArcs = new List<LineRenderer>();
         private readonly List<SerpentSegment> body = new List<SerpentSegment>();
         // Head positions, newest first; segments sit at fixed distances along it.
         private readonly List<Vector2> trail = new List<Vector2>();
@@ -114,6 +121,7 @@ namespace Com.MMsGamingCo.Ricomet
             RefreshColorsIfNeeded();
             MoveHead(dt);
             PlaceSegments();
+            UpdateHeadShield(dt);
 
             if (introTimer <= 0f)
                 UpdateAttacks(dt);
@@ -128,7 +136,8 @@ namespace Com.MMsGamingCo.Ricomet
         public void Begin(Vector2 start)
         {
             heading = (-start).sqrMagnitude > 0.01f ? (-start).normalized : Vector2.left;
-            head = SerpentSegment.Create(this, true, headHealth);
+            head = SerpentSegment.Create(this, true, headHits);
+            HeadShield = new RotatingShield(headShieldRadius, RotatingShield.Pattern(headShieldPattern));
             head.transform.position = start;
 
             // Lay the trail out straight behind the head so the body starts in a line.
@@ -168,12 +177,15 @@ namespace Com.MMsGamingCo.Ricomet
             return amount;
         }
 
-        /// <summary>Damage the exposed head takes from a hit, with boss rules and a hit cooldown.</summary>
+        /// <summary>
+        /// Damage the exposed head takes: exactly one hit per dash, whatever the dash damage, so
+        /// it always takes headHits dashes. Arc, explosions and other effects don't hurt it.
+        /// </summary>
         public float HeadDamage(float amount, DamageSource source)
         {
-            if (hitCooldownTimer > 0f) return 0f;
+            if (source != DamageSource.Dash || hitCooldownTimer > 0f) return 0f;
             hitCooldownTimer = hitCooldown;
-            return amount * BossRules.DamageMultiplier(source);
+            return 1f;
         }
 
         #endregion
@@ -355,9 +367,48 @@ namespace Com.MMsGamingCo.Ricomet
             body.Remove(segment);
             if (body.Count == 0)
             {
-                // Head exposed: flash it and let the HUD know.
+                // Head exposed: it raises a spinning shield ring.
                 head.RefreshColor();
                 EffectSpawner.Shockwave(head.Position, 2.5f);
+                BuildShieldArcs();
+            }
+        }
+
+        private void UpdateHeadShield(float dt)
+        {
+            if (!HeadShieldUp || HeadShield == null) return;
+
+            HeadShield.Rotation += headShieldSpeed * dt;
+            // The arcs are children of the head (which never rotates itself), so they follow it.
+            Color color = IsInvulnerable ? NeonColors.WithAlpha(NeonColors.White, 0.6f) : NeonColors.Enemy;
+            foreach (LineRenderer arc in shieldArcs)
+            {
+                arc.transform.localRotation = Quaternion.Euler(0f, 0f, HeadShield.Rotation);
+                ShapeFactory.SetColor(arc, color);
+            }
+        }
+
+        private void BuildShieldArcs()
+        {
+            foreach (LineRenderer arc in shieldArcs)
+                if (arc != null) Destroy(arc.gameObject);
+            shieldArcs.Clear();
+
+            float segmentAngle = HeadShield.SegmentAngle;
+            for (int i = 0; i < HeadShield.Segments.Length; i++)
+            {
+                if (!HeadShield.Segments[i]) continue;
+
+                var points = new Vector2[9];
+                for (int p = 0; p < points.Length; p++)
+                {
+                    float angle = (i * segmentAngle + segmentAngle * p / (points.Length - 1)) * Mathf.Deg2Rad;
+                    points[p] = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * headShieldRadius;
+                }
+
+                LineRenderer arc = ShapeFactory.CreateLine(head.transform, "Head Shield", NeonColors.Enemy, 0.16f, 6);
+                ShapeFactory.SetPoints(arc, points);
+                shieldArcs.Add(arc);
             }
         }
 

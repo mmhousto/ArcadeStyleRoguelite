@@ -37,6 +37,9 @@ Part 1:
 - Tests for the shop, bot shopping, Sector 2, new upgrades and save migration.
 
 - Serpent minions come faster in phase 1 (every 3.5s, first wave right after the intro).
+- Serpent phase 3: the exposed head raises a spinning one-way shield ring (like the Prism's) and
+  takes exactly 3 dash hits, whatever the dash damage; Arc, explosions and other effects don't
+  hurt it. Health bar: body is the first two thirds, head the last third.
 
 Part 2:
 - **Sector 3 (Core)**, blue arena: the run is now three sectors.

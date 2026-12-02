@@ -57,4 +57,21 @@ public class SerpentRulesTests
         Assert.AreEqual(0, body);
         Assert.GreaterOrEqual(bursts, 4);
     }
+
+    [Test]
+    public void HealthBarTicksLineUpWithPhases()
+    {
+        // Full, half the body gone, body gone (head full), dead.
+        Assert.AreEqual(1f, SerpentRules.HealthFraction(16, Body, 3f, 3f), 0.001f);
+        Assert.AreEqual(2f / 3f, SerpentRules.HealthFraction(8, Body, 3f, 3f), 0.001f);
+        Assert.AreEqual(1f / 3f, SerpentRules.HealthFraction(0, Body, 3f, 3f), 0.001f);
+        Assert.AreEqual(0f, SerpentRules.HealthFraction(0, Body, 0f, 3f), 0.001f);
+    }
+
+    [Test]
+    public void EachHeadHitIsAThirdOfTheLastPhase()
+    {
+        Assert.AreEqual(2f / 9f, SerpentRules.HealthFraction(0, Body, 2f, 3f), 0.001f);
+        Assert.AreEqual(1f / 9f, SerpentRules.HealthFraction(0, Body, 1f, 3f), 0.001f);
+    }
 }

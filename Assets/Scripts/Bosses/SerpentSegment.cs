@@ -91,7 +91,24 @@ namespace Com.MMsGamingCo.Ricomet
             if (!IsHead || !IsAlive) return false;
 
             // The head is always a bumper; once exposed, bumping it also hurts it.
-            if (!Geometry2D.BounceOffCircle(Position, radius, start, end, cometRadius, out hitPoint, out normal)) return false;
+            bool hitHead = Geometry2D.BounceOffCircle(Position, radius, start, end, cometRadius, out Vector2 headPoint, out Vector2 headNormal);
+
+            // Once exposed it also has a one-way spinning shield: slip through a gap to reach it.
+            bool hitShield = false;
+            Vector2 shieldPoint = end, shieldNormal = Vector2.zero;
+            if (Serpent.HeadShieldUp && Serpent.HeadShield != null)
+                hitShield = Serpent.HeadShield.TryDeflect(Position, start, end, cometRadius, out shieldPoint, out shieldNormal);
+
+            if (hitShield && (!hitHead || (shieldPoint - start).sqrMagnitude < (headPoint - start).sqrMagnitude))
+            {
+                hitPoint = shieldPoint;
+                normal = shieldNormal;
+                return true;
+            }
+
+            if (!hitHead) return false;
+            hitPoint = headPoint;
+            normal = headNormal;
             isDashHit = !IsArmored && !Serpent.IsInvulnerable;
             return true;
         }
