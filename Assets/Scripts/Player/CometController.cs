@@ -341,6 +341,7 @@ namespace Com.MMsGamingCo.Ricomet
             trail.emitting = false;
 
             EffectSpawner.Landing(Position, tuning.landingPushRadius);
+            PullEnemies(Stats.landingPullRadius);
             PushEnemies(tuning.landingPushRadius, tuning.landingPushSpeed, tuning.landingStunTime);
             if (dashKills >= 3 && TimeController.Instance != null)
                 TimeController.Instance.HitStop(tuning.multiKillHitStopSeconds);
@@ -434,6 +435,28 @@ namespace Com.MMsGamingCo.Ricomet
             if (IsDashing) return;
             transform.position = Arena.Clamp(position, tuning.cometRadius);
             EffectSpawner.Landing(Position, 1.2f);
+        }
+
+        /// <summary>
+        /// Void comet: drags enemies from farther out toward the landing spot, stopping them just
+        /// short of the comet so the next dash can sweep them up.
+        /// </summary>
+        private void PullEnemies(float radius)
+        {
+            if (radius <= 0f) return;
+
+            EffectSpawner.Explosion(Position, radius, NeonColors.WithAlpha(NeonColors.Player, 0.5f));
+            const float StopShort = 1.8f;
+            foreach (Enemy enemy in Enemy.Active)
+            {
+                Vector2 toComet = Position - enemy.Position;
+                float distance = toComet.magnitude;
+                if (distance > radius || distance <= tuning.landingPushRadius) continue;
+
+                // With exponential drag, an enemy travels speed / drag before stopping.
+                float speed = (distance - StopShort) * tuning.knockbackDrag;
+                enemy.ApplyKnockback(toComet / distance * speed, 0.5f);
+            }
         }
 
         /// <summary>Knocks back and stuns every enemy within radius of the comet.</summary>

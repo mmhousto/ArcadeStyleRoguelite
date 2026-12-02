@@ -49,6 +49,9 @@ namespace Com.MMsGamingCo.Ricomet
         /// <summary>Hits absorbed per wave without losing a shield (Barrier).</summary>
         public int barrierCharges;
 
+        /// <summary>Radius enemies are pulled in from when a dash ends (Void comet). 0 = off.</summary>
+        public float landingPullRadius;
+
         /// <summary>Base stats from tuning, before upgrades.</summary>
         public static CometStats FromTuning(PrototypeTuning tuning)
         {
@@ -77,21 +80,38 @@ namespace Com.MMsGamingCo.Ricomet
                 sparkMultiplier = 1f,
                 pickupRadius = 2.6f,
                 barrierCharges = 0,
+                landingPullRadius = 0f,
             };
         }
 
         /// <summary>Base stats with every owned upgrade applied.</summary>
         public static CometStats Build(PrototypeTuning tuning, UpgradeInventory inventory)
         {
-            CometStats stats = FromTuning(tuning);
-            if (inventory == null) return stats;
+            return Build(tuning, inventory, null, null);
+        }
 
-            foreach (string id in inventory.OwnedIds)
+        /// <summary>
+        /// Base stats, then the comet's passive and the Lab, then every owned upgrade, so
+        /// upgrades that multiply (Overdrive) also scale the comet's changes.
+        /// </summary>
+        public static CometStats Build(PrototypeTuning tuning, UpgradeInventory inventory, CometDefinition comet, MetaStats meta)
+        {
+            CometStats stats = FromTuning(tuning);
+            if (inventory != null)
             {
-                UpgradeDefinition upgrade = UpgradeCatalog.Get(id);
-                if (upgrade != null)
-                    upgrade.apply(stats, inventory.GetStacks(id));
+                foreach (string id in inventory.OwnedIds)
+                {
+                    UpgradeDefinition upgrade = UpgradeCatalog.Get(id);
+                    if (upgrade != null)
+                        upgrade.apply(stats, inventory.GetStacks(id));
+                }
             }
+
+            // After upgrades, because some upgrades set a stat outright (Plasma Trail sets the
+            // trail time) and would wipe out a passive applied earlier.
+            comet?.passive?.Invoke(stats);
+            meta?.ApplyTo(stats);
+            if (stats.maxShields < 1) stats.maxShields = 1;
             return stats;
         }
     }

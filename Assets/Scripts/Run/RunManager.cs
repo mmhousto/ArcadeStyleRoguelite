@@ -22,6 +22,16 @@ namespace Com.MMsGamingCo.Ricomet
         public int Sparks { get; private set; }
         public int SparksEarned { get; private set; }
         public int SectorsCleared { get; private set; }
+        public int WavesCleared { get; private set; }
+
+        /// <summary>The comet flown this run, and what the Lab adds.</summary>
+        public CometDefinition Comet { get; private set; }
+        public MetaStats Meta { get; private set; } = new MetaStats();
+
+        /// <summary>Shards earned so far this run, and where they came from (for the end screen).</summary>
+        public int ShardsEarned { get; private set; }
+        private bool clearedRun;
+        public System.Collections.Generic.List<ShardRewards.Line> ShardLines { get; private set; } = new System.Collections.Generic.List<ShardRewards.Line>();
         public int Score { get; private set; }
         public int Kills { get; private set; }
         public float RunTime { get; private set; }
@@ -107,6 +117,28 @@ namespace Com.MMsGamingCo.Ricomet
             Combo.milestoneReached += OnComboMilestone;
             Inventory = new UpgradeInventory();
             Save = SaveSystem.Load<PrototypeSave>(PrototypeSave.Slot);
+
+            PlayerProfile profile = ProfileService.Current;
+            Comet = CometCatalog.GetOrDefault(profile.selectedComet);
+            Meta = MetaStats.Build(profile);
+            Sparks = Meta.startSparks;
+        }
+
+        /// <summary>
+        /// Gives the comet its starting upgrades and applies its passive and the Lab.
+        /// Called once the comet exists.
+        /// </summary>
+        public void ApplyLoadout()
+        {
+            foreach (string id in Comet.startingUpgrades)
+                Inventory.Add(id);
+            RebuildStats();
+
+            // Start with every shield, whatever the comet's maximum.
+            CometController comet = CometController.Instance;
+            if (comet != null)
+                while (comet.Health.Shields < comet.Health.MaxShields) comet.Health.RestoreShield();
+            sparksChanged?.Invoke(Sparks);
         }
 
         /// <summary>Adds Sparks, applying the Greed multiplier.</summary>
@@ -147,7 +179,7 @@ namespace Com.MMsGamingCo.Ricomet
         public void RebuildStats()
         {
             if (CometController.Instance != null)
-                CometController.Instance.ApplyStats(CometStats.Build(tuning, Inventory));
+                CometController.Instance.ApplyStats(CometStats.Build(tuning, Inventory, Comet, Meta));
         }
 
         /// <summary>Ends the run and saves results. Victory = sector cleared.</summary>
@@ -172,6 +204,25 @@ namespace Com.MMsGamingCo.Ricomet
             if (WaveDirector.Instance != null)
                 Save.bestWave = Mathf.Max(Save.bestWave, WaveDirector.Instance.WaveNumber);
             SaveSystem.Save(Save, PrototypeSave.Slot);
+
+            AwardShards(victory);
+        }
+
+        /// <summary>
+        /// Pays out Shards for the run so far. After a victory the player can keep going in
+        /// endless, so later calls only pay what's new.
+        /// </summary>
+        private void AwardShards(bool victory)
+        {
+            // Keep the clear bonus once earned, even if endless ends in defeat.
+            if (victory) clearedRun = true;
+            ShardLines = ShardRewards.Breakdown(Score, WavesCleared, SectorsCleared, clearedRun, Sparks);
+            int total = ShardRewards.Total(ShardLines, Meta.shardMultiplier);
+            int fresh = total - ShardsEarned;
+            if (fresh <= 0) return;
+
+            ShardsEarned = total;
+            ProfileService.EarnShards(fresh);
         }
 
         /// <summary>Keeps playing after a sector clear (endless).</summary>
@@ -220,6 +271,7 @@ namespace Com.MMsGamingCo.Ricomet
 
         private void OnWaveCleared(int waveNumber, int timeBonus)
         {
+            WavesCleared++;
             if (timeBonus > 0)
                 trickPerformed?.Invoke("FAST CLEAR +" + timeBonus);
         }

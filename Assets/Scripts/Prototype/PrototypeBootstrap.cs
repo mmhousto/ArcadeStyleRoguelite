@@ -53,7 +53,9 @@ namespace Com.MMsGamingCo.Ricomet
             CreateChild<ParticleBursts>("Particles");
             CreateChild<SparkSpawner>("Sparks");
             CreateChild<RunManager>("Run Manager").Setup(settings, runSeed);
-            CreateChild<CometController>("Comet").Setup(settings);
+            CometController comet = CreateChild<CometController>("Comet");
+            comet.Setup(settings);
+            RunManager.Instance.ApplyLoadout();
 
             // Effects live on their own objects so they don't move with the comet.
             CreateChild<CometAbilities>("Comet Abilities");

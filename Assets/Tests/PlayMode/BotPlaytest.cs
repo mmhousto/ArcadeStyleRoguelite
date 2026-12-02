@@ -23,6 +23,9 @@ public class BotPlaytest
         saveFolder = Path.Combine(Path.GetTempPath(), "RicometPlaytest_" + System.Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(saveFolder);
         SaveSystem.saveFolder = saveFolder;
+
+        // A fresh profile: Nova and no Lab upgrades, so balance results stay comparable.
+        ProfileService.Reload();
     }
 
     [TearDown]
@@ -32,6 +35,7 @@ public class BotPlaytest
         PrototypeBootstrap.botOverride = null;
         TimeController.speedMultiplier = 1f;
         SaveSystem.saveFolder = null;
+        ProfileService.Reload();
         if (Directory.Exists(saveFolder))
             Directory.Delete(saveFolder, true);
     }

@@ -16,6 +16,9 @@ namespace Com.MMsGamingCo.Ricomet
         public const int RerollPriceStep = 20;
 
         public List<ShopOffer> Offers { get; private set; } = new List<ShopOffer>();
+
+        /// <summary>Fraction off upgrade and repair prices (the Lab's Haggler).</summary>
+        public float Discount { get; set; }
         public int RerollPrice { get; private set; } = FirstRerollPrice;
 
         public static int PriceFor(UpgradeRarity rarity)
@@ -34,8 +37,16 @@ namespace Com.MMsGamingCo.Ricomet
         {
             Offers = new List<ShopOffer>();
             foreach (UpgradeDefinition upgrade in UpgradeCatalog.RollOffer(random, inventory, UpgradeOffers))
-                Offers.Add(new ShopOffer { kind = ShopOfferKind.Upgrade, upgrade = upgrade, price = PriceFor(upgrade.rarity) });
-            Offers.Add(new ShopOffer { kind = ShopOfferKind.Repair, price = RepairPrice });
+                Offers.Add(new ShopOffer { kind = ShopOfferKind.Upgrade, upgrade = upgrade, price = Discounted(PriceFor(upgrade.rarity)) });
+            Offers.Add(new ShopOffer { kind = ShopOfferKind.Repair, price = Discounted(RepairPrice) });
+        }
+
+        /// <summary>A price after the discount, never below 1.</summary>
+        public int Discounted(int price)
+        {
+            float off = Discount < 0f ? 0f : Discount > 0.9f ? 0.9f : Discount;
+            int result = (int)System.Math.Round(price * (1f - off));
+            return result < 1 ? 1 : result;
         }
 
         /// <summary>Can this be bought right now with the given Sparks?</summary>

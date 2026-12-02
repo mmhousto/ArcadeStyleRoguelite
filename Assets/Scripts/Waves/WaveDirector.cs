@@ -309,7 +309,7 @@ namespace Com.MMsGamingCo.Ricomet
         {
             SectorIndex = Mathf.Clamp(index, 0, sectors.Count - 1);
             Sector = sectors[SectorIndex];
-            RerollsLeft = tuning.rerollsPerSector;
+            RerollsLeft = tuning.rerollsPerSector + (RunManager.Instance != null ? RunManager.Instance.Meta.freeRerolls : 0);
             PickerRerollPrice = FirstPaidReroll;
             BossDefeated = false;
             IsEndless = false;
@@ -322,6 +322,7 @@ namespace Com.MMsGamingCo.Ricomet
         {
             CurrentPhase = Phase.Shop;
             Shop = new ShopInventory();
+            if (RunManager.Instance != null) Shop.Discount = RunManager.Instance.Meta.shopDiscount;
             Shop.Stock(upgradeRandom, RunManager.Instance != null ? RunManager.Instance.Inventory : null);
             SetPickingPaused(true);
             shopOpened?.Invoke(Shop);
@@ -489,7 +490,8 @@ namespace Com.MMsGamingCo.Ricomet
         {
             CurrentPhase = Phase.Picking;
             UpgradeInventory inventory = RunManager.Instance != null ? RunManager.Instance.Inventory : null;
-            CurrentOffer = UpgradeCatalog.RollOffer(upgradeRandom, inventory, tuning.upgradeChoices);
+            int choices = tuning.upgradeChoices + (RunManager.Instance != null ? RunManager.Instance.Meta.extraUpgradeChoices : 0);
+            CurrentOffer = UpgradeCatalog.RollOffer(upgradeRandom, inventory, choices);
 
             // Everything is maxed: skip straight to the next wave (or the boss).
             if (CurrentOffer.Count == 0)

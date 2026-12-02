@@ -2,6 +2,33 @@
 
 Versions are 0.x during development; 1.0 is launch. Each version has its own `v<version>` branch.
 
+## 0.7: Meta progression
+
+- **Shards**: a permanent currency earned at the end of every run, shown line by line on the end
+  screen: 1 per 1,000 score, 4 per wave cleared, 40 per boss, 1 per 5 leftover Sparks, and 100
+  for clearing the run (kept if endless later ends in defeat). Keep Going pays only the new part.
+- **Comets**: six ships, picked from COMETS on the main menu. Each starts with an upgrade and has
+  a passive.
+  - Nova (free): starts with Shockwave.
+  - Volt (300): starts with Arc, kills refund more energy, 2 shields.
+  - Ember (450): starts with Plasma Trail, trail lasts 0.6 s longer.
+  - Glacier (600): starts with Barrier, +1 shield, 15% slower dashes.
+  - Gemini (800): starts with Shatter and Seeker.
+  - Void (1,200): landing pulls enemies within 5 units toward you, 2 shields.
+- **Lab**: permanent upgrades bought with Shards: Spark Cache (+25 starting Sparks, 3 levels),
+  Reroll Chip (+1 free reroll per sector, 2), Focus Lens (+20% focus, 2), Haggler (10% off shop
+  prices, 2), Shard Lens (+10% Shards, 3), Capacitor (+0.05 kill refund, 2), Wider Choice
+  (4 upgrade choices, 1) and Hull Plating (+1 max shield, 1).
+- **Main menu**: Shards balance, COMETS and LAB buttons, the comet you're flying under the buttons.
+  Settings, Credits and Quit share a row.
+- **Profile save** (`profile` slot, `PlayerProfile`): Shards, lifetime Shards, unlocked and selected
+  comet, Lab levels. Separate from the high-score save.
+- Comet passives and Lab bonuses apply after upgrades, so upgrades that set a stat outright don't
+  erase them. Shields never drop below 1.
+- The bot playtest uses a fresh profile (Nova, no Lab) so balance results stay comparable.
+- Tests: profile normalize and round trip, stable comet and Lab IDs, unlock and Lab purchase
+  rules, Shard math, comet and Lab effects on stats, shop discount.
+
 ## 0.6: The full run
 
 Part 1:

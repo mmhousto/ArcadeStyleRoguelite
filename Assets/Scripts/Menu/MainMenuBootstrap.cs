@@ -8,7 +8,8 @@ namespace Com.MMsGamingCo.Ricomet
 
     /// <summary>
     /// Builds the main menu from code: the neon arena with an attract-mode comet in the
-    /// background, the title, Play / Settings / Credits / Quit, best score and version.
+    /// background, the title, Play / Comets / Lab / Settings / Credits / Quit, Shards, best
+    /// score and version.
     /// Put this on one empty GameObject in the MainMenu scene.
     /// </summary>
     public class MainMenuBootstrap : MonoBehaviour
@@ -16,6 +17,10 @@ namespace Com.MMsGamingCo.Ricomet
         private RectTransform menuRoot;
         private RectTransform creditsRoot;
         private SettingsPanel settings;
+        private CometsPanel comets;
+        private LabPanel lab;
+        private TextMeshProUGUI shardsTxt;
+        private TextMeshProUGUI cometTxt;
         private Button playButton;
 
         private void Awake()
@@ -42,6 +47,16 @@ namespace Com.MMsGamingCo.Ricomet
             UIFactory.Select(playButton);
         }
 
+        private void OnEnable()
+        {
+            ProfileService.profileChanged += OnProfileChanged;
+        }
+
+        private void OnDisable()
+        {
+            ProfileService.profileChanged -= OnProfileChanged;
+        }
+
         private void Update()
         {
             if (creditsRoot.gameObject.activeSelf && GameInput.BackPressed())
@@ -65,21 +80,40 @@ namespace Com.MMsGamingCo.Ricomet
             UIFactory.Place(tagline.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -310f), new Vector2(1600f, 50f));
 
             RectTransform buttons = UIFactory.CreateRect("Buttons", menuRoot);
-            UIFactory.Place(buttons, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), new Vector2(0f, 120f), new Vector2(520f, 520f));
-            UIFactory.AddVerticalLayout(buttons, 22f);
+            UIFactory.Place(buttons, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), new Vector2(0f, 170f), new Vector2(560f, 600f));
+            UIFactory.AddVerticalLayout(buttons, 18f);
 
             playButton = UIFactory.CreateButton(buttons, "PLAY", UITheme.Cyan, Play, 60);
-            UIFactory.SetLayoutHeight(playButton, 130f);
-            Button settingsButton = UIFactory.CreateButton(buttons, "SETTINGS", UITheme.White, OpenSettings, 40);
-            UIFactory.SetLayoutHeight(settingsButton, 100f);
-            Button creditsButton = UIFactory.CreateButton(buttons, "CREDITS", UITheme.White, OpenCredits, 40);
-            UIFactory.SetLayoutHeight(creditsButton, 100f);
+            UIFactory.SetLayoutHeight(playButton, 120f);
 
+            // Comets and Lab side by side under Play.
+            RectTransform metaRow = UIFactory.CreateRect("Meta Row", buttons);
+            UIFactory.AddHorizontalLayout(metaRow, 18f);
+            UIFactory.SetLayoutHeight(metaRow, 96f);
+            SetSize(UIFactory.CreateButton(metaRow, "COMETS", UITheme.Cyan, OpenComets, 38), 271f, 96f);
+            SetSize(UIFactory.CreateButton(metaRow, "LAB", UITheme.Yellow, OpenLab, 38), 271f, 96f);
+
+            // Settings, Credits and (desktop) Quit share a row too.
+            RectTransform optionsRow = UIFactory.CreateRect("Options Row", buttons);
+            UIFactory.AddHorizontalLayout(optionsRow, 18f);
+            UIFactory.SetLayoutHeight(optionsRow, 84f);
+#if !(UNITY_IOS || UNITY_ANDROID || UNITY_WEBGL)
+            const float OptionWidth = 175f;
+#else
+            const float OptionWidth = 271f;
+#endif
+            SetSize(UIFactory.CreateButton(optionsRow, "SETTINGS", UITheme.White, OpenSettings, 28), OptionWidth, 84f);
+            SetSize(UIFactory.CreateButton(optionsRow, "CREDITS", UITheme.White, OpenCredits, 28), OptionWidth, 84f);
 #if !(UNITY_IOS || UNITY_ANDROID || UNITY_WEBGL)
             // Desktop only: mobile apps don't quit themselves.
-            Button quitButton = UIFactory.CreateButton(buttons, "QUIT", UITheme.Magenta, Application.Quit, 40);
-            UIFactory.SetLayoutHeight(quitButton, 100f);
+            SetSize(UIFactory.CreateButton(optionsRow, "QUIT", UITheme.Magenta, Application.Quit, 28), OptionWidth, 84f);
 #endif
+
+            cometTxt = UIFactory.CreateText(buttons, "", 28, UITheme.Dim, TextAnchor.MiddleCenter, false, false);
+            UIFactory.SetLayoutHeight(cometTxt, 40f);
+
+            shardsTxt = MetaMenuText.CreateShards(menuRoot);
+            RefreshProfile();
 
             PrototypeSave save = SaveSystem.Load<PrototypeSave>(PrototypeSave.Slot);
             string best = save.bestScore > 0
@@ -95,6 +129,8 @@ namespace Com.MMsGamingCo.Ricomet
 
             BuildCredits(canvas.transform);
             settings = SettingsPanel.Create(canvas.transform, ShowMenu);
+            comets = CometsPanel.Create(canvas.transform, ShowMenu);
+            lab = LabPanel.Create(canvas.transform, ShowMenu);
         }
 
         private void BuildCredits(Transform canvas)
@@ -132,6 +168,30 @@ namespace Com.MMsGamingCo.Ricomet
             GameFlow.StartRun();
         }
 
+        private void OpenComets()
+        {
+            menuRoot.gameObject.SetActive(false);
+            comets.Show();
+        }
+
+        private void OpenLab()
+        {
+            menuRoot.gameObject.SetActive(false);
+            lab.Show();
+        }
+
+        private void RefreshProfile()
+        {
+            PlayerProfile profile = ProfileService.Current;
+            shardsTxt.text = MetaMenuText.Shards(profile.shards);
+            cometTxt.text = "FLYING " + CometCatalog.GetOrDefault(profile.selectedComet).displayName.ToUpperInvariant();
+        }
+
+        private void OnProfileChanged(PlayerProfile profile)
+        {
+            RefreshProfile();
+        }
+
         private void OpenSettings()
         {
             menuRoot.gameObject.SetActive(false);
@@ -158,6 +218,11 @@ namespace Com.MMsGamingCo.Ricomet
         }
 
         #endregion
+
+        private static void SetSize(Button button, float width, float height)
+        {
+            ((RectTransform)button.transform).sizeDelta = new Vector2(width, height);
+        }
 
         private void SetupCamera(Vector2 arenaSize)
         {

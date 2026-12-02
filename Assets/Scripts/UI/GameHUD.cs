@@ -40,7 +40,7 @@ namespace Com.MMsGamingCo.Ricomet
 
         // End screen
         private RectTransform endScreen;
-        private TextMeshProUGUI endTitle, endStats, endBuild;
+        private TextMeshProUGUI endTitle, endStats, endBuild, endShards;
         private Button endPrimary, endSecondary, endMenu;
         private float endTimer;
         private bool endShown;
@@ -199,6 +199,9 @@ namespace Com.MMsGamingCo.Ricomet
 
             endBuild = UIFactory.CreateText(endScreen, "", 32, UITheme.Dim, TextAnchor.MiddleCenter, false, false);
             UIFactory.Place(endBuild.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -460f), new Vector2(1500f, 110f));
+
+            endShards = UIFactory.CreateText(endScreen, "", 32, UITheme.Yellow, TextAnchor.MiddleCenter, false);
+            UIFactory.Place(endShards.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -590f), new Vector2(1600f, 130f));
 
             endPrimary = UIFactory.CreateButton(endScreen, "Play Again", UITheme.Cyan, OnPrimary, 46);
             endSecondary = UIFactory.CreateButton(endScreen, "New Run", UITheme.White, OnSecondary, 40);
@@ -360,6 +363,19 @@ namespace Com.MMsGamingCo.Ricomet
             }
         }
 
+        /// <summary>"+120 SHARDS" with where they came from, and the new balance.</summary>
+        private static string ShardsText(RunManager run)
+        {
+            var parts = new List<string>();
+            foreach (ShardRewards.Line line in run.ShardLines)
+                if (line.shards > 0) parts.Add(line.label.ToUpperInvariant() + " " + line.shards);
+            if (run.Meta.shardMultiplier > 1f)
+                parts.Add("LAB x" + run.Meta.shardMultiplier.ToString("0.0#"));
+
+            return "+" + run.ShardsEarned.ToString("N0") + " SHARDS    (" + ProfileService.Current.shards.ToString("N0") + " TOTAL)" +
+                (parts.Count > 0 ? "\n" + string.Join("   ", parts) : "");
+        }
+
         private void ShowEndScreen(RunManager run)
         {
             endScreen.gameObject.SetActive(true);
@@ -379,6 +395,7 @@ namespace Com.MMsGamingCo.Ricomet
                 if (upgrade != null) names.Add(stacks > 1 ? upgrade.displayName + " " + stacks : upgrade.displayName);
             }
             endBuild.text = names.Count > 0 ? "BUILD: " + string.Join(", ", names) : "NO UPGRADES TAKEN";
+            endShards.text = ShardsText(run);
 
             // Victory: Keep Going / New Run / Menu. Defeat: Play Again / Menu.
             endPrimary.GetComponentInChildren<TextMeshProUGUI>().text = run.IsVictory ? "Keep Going" : "Play Again";
