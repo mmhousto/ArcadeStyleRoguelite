@@ -62,6 +62,7 @@ namespace Com.MMsGamingCo.Ricomet
             WaveDirector.bossIncoming += OnBossIncoming;
             BossEvents.phaseChanged += OnBossPhaseChanged;
             WaveDirector.upgradeChosen += RefreshUpgrades;
+            RunManager.upgradesChanged += RefreshUpgrades;
         }
 
         private void OnDisable()
@@ -71,6 +72,7 @@ namespace Com.MMsGamingCo.Ricomet
             WaveDirector.bossIncoming -= OnBossIncoming;
             BossEvents.phaseChanged -= OnBossPhaseChanged;
             WaveDirector.upgradeChosen -= RefreshUpgrades;
+            RunManager.upgradesChanged -= RefreshUpgrades;
         }
 
         private void Update()

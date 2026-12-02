@@ -156,15 +156,17 @@ namespace Com.MMsGamingCo.Ricomet
 
                 Transform t = card.button.transform;
                 card.rarity = UIFactory.CreateText(t, "", 28, UITheme.White, TextAnchor.MiddleCenter);
-                UIFactory.Place(card.rarity.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(380f, 40f));
+                UIFactory.Place(card.rarity.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -34f), new Vector2(cardWidth - UIFactory.CardPadding * 2f, 40f));
                 card.icon = UIFactory.CreateImage(t, null, UITheme.White);
                 UIFactory.Place(card.icon.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -80f), new Vector2(170f, 170f));
                 card.title = UIFactory.CreateText(t, "", 44, UITheme.White, TextAnchor.MiddleCenter);
-                UIFactory.Place(card.title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -265f), new Vector2(390f, 60f));
+                UIFactory.Place(card.title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -265f), new Vector2(cardWidth - UIFactory.CardPadding * 2f, 60f));
+                UIFactory.FitText(card.title, 30f);
                 card.level = UIFactory.CreateText(t, "", 28, UITheme.Yellow, TextAnchor.MiddleCenter);
-                UIFactory.Place(card.level.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -325f), new Vector2(380f, 40f));
+                UIFactory.Place(card.level.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -325f), new Vector2(cardWidth - UIFactory.CardPadding * 2f, 40f));
                 card.description = UIFactory.CreateText(t, "", 30, UITheme.White, TextAnchor.UpperCenter, false, false);
-                UIFactory.Place(card.description.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -385f), new Vector2(360f, 190f));
+                UIFactory.Place(card.description.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -385f), new Vector2(cardWidth - UIFactory.CardPadding * 2f, 180f));
+                UIFactory.FitText(card.description, 22f);
                 cards[i] = card;
             }
 

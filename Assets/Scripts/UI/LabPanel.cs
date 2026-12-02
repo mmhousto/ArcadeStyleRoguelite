@@ -103,13 +103,15 @@ namespace Com.MMsGamingCo.Ricomet
             UIFactory.Place(panel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), position, size);
 
             TextMeshProUGUI nameTxt = UIFactory.CreateText(panel.transform, upgrade.displayName.ToUpperInvariant(), 34, UITheme.Yellow, TextAnchor.MiddleLeft);
-            UIFactory.Place(nameTxt.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(28f, -14f), new Vector2(420f, 50f));
+            UIFactory.Place(nameTxt.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(UIFactory.CardPadding, -18f), new Vector2(400f, 50f));
+            UIFactory.FitText(nameTxt, 24f);
 
             row.levelTxt = UIFactory.CreateText(panel.transform, "", 28, UITheme.White, TextAnchor.MiddleRight, false, false);
-            UIFactory.Place(row.levelTxt.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(330f, -14f), new Vector2(150f, 50f));
+            UIFactory.Place(row.levelTxt.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(330f, -18f), new Vector2(150f, 50f));
 
             TextMeshProUGUI descriptionTxt = UIFactory.CreateText(panel.transform, upgrade.description, 24, UITheme.White, TextAnchor.UpperLeft, false, false);
-            UIFactory.Place(descriptionTxt.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(28f, -70f), new Vector2(460f, 90f));
+            UIFactory.Place(descriptionTxt.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(UIFactory.CardPadding, -72f), new Vector2(450f, 80f));
+            UIFactory.FitText(descriptionTxt, 18f);
 
             row.button = UIFactory.CreateButton(panel.transform, "", UITheme.Yellow, () => OnBuy(row), 30);
             UIFactory.Place((RectTransform)row.button.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-24f, 0f), new Vector2(260f, 96f));

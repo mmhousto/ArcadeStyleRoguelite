@@ -26,6 +26,9 @@ Versions are 0.x during development; 1.0 is launch. Each version has its own `v<
 - Comet passives and Lab bonuses apply after upgrades, so upgrades that set a stat outright don't
   erase them. Shields never drop below 1.
 - The bot playtest uses a fresh profile (Nova, no Lab) so balance results stay comparable.
+- Fixes: upgrades bought in the shop (and a comet's starting upgrades) show in the HUD right
+  away. Button labels have inner padding and shrink to fit instead of spilling out; card text in
+  the comet, shop and upgrade screens keeps a margin from the frame and its glow.
 - Tests: profile normalize and round trip, stable comet and Lab IDs, unlock and Lab purchase
   rules, Shard math, comet and Lab effects on stats, shop discount.
 

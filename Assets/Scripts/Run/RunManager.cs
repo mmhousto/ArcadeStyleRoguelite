@@ -53,6 +53,9 @@ namespace Com.MMsGamingCo.Ricomet
         /// <summary>Raised with the combo count after every kill.</summary>
         public static event Action<int> comboChanged;
 
+        /// <summary>Raised when an upgrade is added from anywhere (picker, shop, comet loadout).</summary>
+        public static event Action upgradesChanged;
+
         private PrototypeTuning tuning;
         private bool runCounted = false;
 
@@ -139,6 +142,7 @@ namespace Com.MMsGamingCo.Ricomet
             if (comet != null)
                 while (comet.Health.Shields < comet.Health.MaxShields) comet.Health.RestoreShield();
             sparksChanged?.Invoke(Sparks);
+            upgradesChanged?.Invoke();
         }
 
         /// <summary>Adds Sparks, applying the Greed multiplier.</summary>
@@ -172,7 +176,10 @@ namespace Com.MMsGamingCo.Ricomet
         public void AddUpgrade(string upgradeId)
         {
             if (Inventory.Add(upgradeId))
+            {
                 RebuildStats();
+                upgradesChanged?.Invoke();
+            }
         }
 
         /// <summary>Recalculates comet stats from tuning and upgrades.</summary>

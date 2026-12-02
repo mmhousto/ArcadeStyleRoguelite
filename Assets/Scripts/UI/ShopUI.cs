@@ -209,17 +209,20 @@ namespace Com.MMsGamingCo.Ricomet
 
                 Transform t = card.button.transform;
                 card.kind = UIFactory.CreateText(t, "", 26, UITheme.White, TextAnchor.MiddleCenter);
-                UIFactory.Place(card.kind.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -26f), new Vector2(300f, 36f));
+                UIFactory.Place(card.kind.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(CardWidth - UIFactory.CardPadding * 2f, 36f));
                 card.icon = UIFactory.CreateImage(t, null, UITheme.White);
                 UIFactory.Place(card.icon.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(140f, 140f));
                 card.title = UIFactory.CreateText(t, "", 38, UITheme.White, TextAnchor.MiddleCenter);
-                UIFactory.Place(card.title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -222f), new Vector2(310f, 52f));
+                UIFactory.Place(card.title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -222f), new Vector2(CardWidth - UIFactory.CardPadding * 2f, 52f));
+                UIFactory.FitText(card.title, 26f);
                 card.level = UIFactory.CreateText(t, "", 24, UITheme.Cyan, TextAnchor.MiddleCenter);
-                UIFactory.Place(card.level.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -276f), new Vector2(310f, 34f));
+                UIFactory.Place(card.level.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -276f), new Vector2(CardWidth - UIFactory.CardPadding * 2f, 34f));
                 card.description = UIFactory.CreateText(t, "", 26, UITheme.White, TextAnchor.UpperCenter, false, false);
-                UIFactory.Place(card.description.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -320f), new Vector2(290f, 130f));
+                UIFactory.Place(card.description.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -320f), new Vector2(CardWidth - UIFactory.CardPadding * 2f, 130f));
+                UIFactory.FitText(card.description, 18f);
                 card.price = UIFactory.CreateText(t, "", 34, UITheme.Yellow, TextAnchor.MiddleCenter);
-                UIFactory.Place(card.price.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 24f), new Vector2(310f, 46f));
+                UIFactory.Place(card.price.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(CardWidth - UIFactory.CardPadding * 2f, 46f));
+                UIFactory.FitText(card.price, 24f);
                 cards.Add(card);
             }
 

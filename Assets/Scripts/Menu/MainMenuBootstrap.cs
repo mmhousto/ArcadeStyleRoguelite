@@ -80,7 +80,7 @@ namespace Com.MMsGamingCo.Ricomet
             UIFactory.Place(tagline.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -310f), new Vector2(1600f, 50f));
 
             RectTransform buttons = UIFactory.CreateRect("Buttons", menuRoot);
-            UIFactory.Place(buttons, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), new Vector2(0f, 170f), new Vector2(560f, 600f));
+            UIFactory.Place(buttons, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), new Vector2(0f, 170f), new Vector2(720f, 600f));
             UIFactory.AddVerticalLayout(buttons, 18f);
 
             playButton = UIFactory.CreateButton(buttons, "PLAY", UITheme.Cyan, Play, 60);
@@ -90,17 +90,17 @@ namespace Com.MMsGamingCo.Ricomet
             RectTransform metaRow = UIFactory.CreateRect("Meta Row", buttons);
             UIFactory.AddHorizontalLayout(metaRow, 18f);
             UIFactory.SetLayoutHeight(metaRow, 96f);
-            SetSize(UIFactory.CreateButton(metaRow, "COMETS", UITheme.Cyan, OpenComets, 38), 271f, 96f);
-            SetSize(UIFactory.CreateButton(metaRow, "LAB", UITheme.Yellow, OpenLab, 38), 271f, 96f);
+            SetSize(UIFactory.CreateButton(metaRow, "COMETS", UITheme.Cyan, OpenComets, 38), 351f, 96f);
+            SetSize(UIFactory.CreateButton(metaRow, "LAB", UITheme.Yellow, OpenLab, 38), 351f, 96f);
 
             // Settings, Credits and (desktop) Quit share a row too.
             RectTransform optionsRow = UIFactory.CreateRect("Options Row", buttons);
             UIFactory.AddHorizontalLayout(optionsRow, 18f);
             UIFactory.SetLayoutHeight(optionsRow, 84f);
 #if !(UNITY_IOS || UNITY_ANDROID || UNITY_WEBGL)
-            const float OptionWidth = 175f;
+            const float OptionWidth = 228f;
 #else
-            const float OptionWidth = 271f;
+            const float OptionWidth = 351f;
 #endif
             SetSize(UIFactory.CreateButton(optionsRow, "SETTINGS", UITheme.White, OpenSettings, 28), OptionWidth, 84f);
             SetSize(UIFactory.CreateButton(optionsRow, "CREDITS", UITheme.White, OpenCredits, 28), OptionWidth, 84f);

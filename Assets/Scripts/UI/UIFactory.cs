@@ -167,6 +167,20 @@ namespace Com.MMsGamingCo.Ricomet
             return text;
         }
 
+        /// <summary>Horizontal space between a button's frame and its label.</summary>
+        public const float ButtonPadding = 24f;
+
+        /// <summary>Space between a card's frame and the text inside it.</summary>
+        public const float CardPadding = 30f;
+
+        /// <summary>Shrinks text (down to minSize) when it doesn't fit its rect.</summary>
+        public static void FitText(TextMeshProUGUI text, float minSize)
+        {
+            text.enableAutoSizing = true;
+            text.fontSizeMax = text.fontSize;
+            text.fontSizeMin = Mathf.Min(minSize, text.fontSize);
+        }
+
         /// <summary>uGUI-style anchor to the TextMeshPro equivalent.</summary>
         public static TextAlignmentOptions ToTextAlignment(TextAnchor anchor)
         {
@@ -241,6 +255,10 @@ namespace Com.MMsGamingCo.Ricomet
 
             TextMeshProUGUI text = CreateText(fill.transform, label, fontSize, color, TextAnchor.MiddleCenter);
             Stretch(text.rectTransform);
+            // Keep labels inside the frame and its glow; long labels shrink instead of spilling out.
+            text.margin = new Vector4(ButtonPadding, 6f, ButtonPadding, 6f);
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            FitText(text, fontSize * 0.6f);
 
             button.onClick.AddListener(() => GameAudio.Play(GameAudio.UiClick, 0.6f, 0f));
             if (onClick != null) button.onClick.AddListener(onClick);

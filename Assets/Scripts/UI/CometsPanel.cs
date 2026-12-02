@@ -103,10 +103,12 @@ namespace Com.MMsGamingCo.Ricomet
             UIFactory.Place(card.frame.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), position, size);
 
             TextMeshProUGUI nameTxt = UIFactory.CreateText(card.frame.transform, comet.displayName.ToUpperInvariant(), 44, UITheme.Cyan, TextAnchor.MiddleCenter);
-            UIFactory.Place(nameTxt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -16f), new Vector2(size.x - 40f, 60f));
+            UIFactory.Place(nameTxt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -22f), new Vector2(size.x - UIFactory.CardPadding * 2f, 60f));
+            UIFactory.FitText(nameTxt, 30f);
 
             TextMeshProUGUI descriptionTxt = UIFactory.CreateText(card.frame.transform, comet.description, 26, UITheme.White, TextAnchor.UpperCenter, false, false);
-            UIFactory.Place(descriptionTxt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -90f), new Vector2(size.x - 50f, 150f));
+            UIFactory.Place(descriptionTxt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -96f), new Vector2(size.x - UIFactory.CardPadding * 2f, 140f));
+            UIFactory.FitText(descriptionTxt, 20f);
 
             card.button = UIFactory.CreateButton(card.frame.transform, "", UITheme.Cyan, () => OnCardPressed(card), 32);
             UIFactory.Place((RectTransform)card.button.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 20f), new Vector2(size.x - 80f, 84f));
