@@ -14,7 +14,8 @@ namespace Com.MMsGamingCo.Ricomet
     /// </summary>
     public class MainMenuBootstrap : MonoBehaviour
     {
-        private const float MenuArenaScale = 0.85f;
+        [SerializeField]
+        private float MenuArenaScale = 0.9f;
 
         private RectTransform menuRoot;
         private RectTransform creditsRoot;
