@@ -476,7 +476,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 76dee79396c647efa45bfe652d5c0903, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  tuning: {fileID: 0}
+  tuning: {fileID: 11400000, guid: 3a445d8bbb509a743bc6e64c0b901996, type: 2}
   seed: 0
   cameraMargin: 0.4
   botPlays: 0

@@ -171,7 +171,7 @@ namespace Com.MMsGamingCo.Ricomet
         public const float ButtonPadding = 24f;
 
         /// <summary>Space between a card's frame and the text inside it.</summary>
-        public const float CardPadding = 30f;
+        public const float CardPadding = 50f;
 
         /// <summary>Shrinks text (down to minSize) when it doesn't fit its rect.</summary>
         public static void FitText(TextMeshProUGUI text, float minSize)
@@ -256,7 +256,7 @@ namespace Com.MMsGamingCo.Ricomet
             TextMeshProUGUI text = CreateText(fill.transform, label, fontSize, color, TextAnchor.MiddleCenter);
             Stretch(text.rectTransform);
             // Keep labels inside the frame and its glow; long labels shrink instead of spilling out.
-            text.margin = new Vector4(ButtonPadding, 6f, ButtonPadding, 6f);
+            text.margin = new Vector4(ButtonPadding, 12f, ButtonPadding, 12f);
             text.textWrappingMode = TextWrappingModes.NoWrap;
             FitText(text, fontSize * 0.6f);
 
