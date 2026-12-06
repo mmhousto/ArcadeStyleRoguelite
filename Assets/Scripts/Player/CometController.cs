@@ -459,6 +459,19 @@ namespace Com.MMsGamingCo.Ricomet
             }
         }
 
+        /// <summary>Rewarded revive: one shield, a few seconds of safety, and room to breathe.</summary>
+        public void Revive()
+        {
+            if (!Health.IsDead) return;
+
+            const float ReviveRadius = 6f;
+            Health.Revive(1, 2.5f);
+            State = CometState.Idle;
+            EffectSpawner.Explosion(Position, ReviveRadius, NeonColors.Player);
+            ScreenShake.Add(0.4f);
+            PushEnemies(ReviveRadius, tuning.landingPushSpeed * 2f, 1.5f);
+        }
+
         /// <summary>Knocks back and stuns every enemy within radius of the comet.</summary>
         private void PushEnemies(float radius, float speed, float stunSeconds)
         {

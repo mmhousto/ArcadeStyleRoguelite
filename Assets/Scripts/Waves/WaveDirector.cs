@@ -46,6 +46,11 @@ namespace Com.MMsGamingCo.Ricomet
         public int WaveCount { get { return Sector != null ? Sector.waves.Count : 0; } }
         public int RerollsLeft { get; private set; }
 
+        /// <summary>The once-per-run rewarded reroll has been used.</summary>
+        public bool AdRerollUsed { get; private set; }
+
+        private Phase phaseBeforeDeath = Phase.Stopped;
+
         /// <summary>Sparks for the next picker reroll once the free ones are used up.</summary>
         public int PickerRerollPrice { get; private set; } = FirstPaidReroll;
 
@@ -128,13 +133,13 @@ namespace Com.MMsGamingCo.Ricomet
 
         private void OnEnable()
         {
-            CometHealth.cometDied += Stop;
+            CometHealth.cometDied += OnCometDied;
             BossEvents.bossDefeated += OnBossDefeated;
         }
 
         private void OnDisable()
         {
-            CometHealth.cometDied -= Stop;
+            CometHealth.cometDied -= OnCometDied;
             BossEvents.bossDefeated -= OnBossDefeated;
         }
 
@@ -291,6 +296,22 @@ namespace Com.MMsGamingCo.Ricomet
             if (RunManager.Instance != null)
                 RunManager.Instance.ContinueRun();
             OfferUpgrades();
+        }
+
+        /// <summary>Gives one free reroll after a rewarded ad (once per run).</summary>
+        public void GrantAdReroll()
+        {
+            if (AdRerollUsed) return;
+            AdRerollUsed = true;
+            RerollsLeft++;
+        }
+
+        /// <summary>Picks up where the run stopped when the comet died (rewarded revive).</summary>
+        public void ResumeAfterRevive()
+        {
+            if (CurrentPhase != Phase.Stopped || phaseBeforeDeath == Phase.Stopped) return;
+            CurrentPhase = phaseBeforeDeath;
+            phaseBeforeDeath = Phase.Stopped;
         }
 
         /// <summary>Spawns an enemy after a warning ring. Used by waves and by bosses calling in minions.</summary>
@@ -560,6 +581,12 @@ namespace Com.MMsGamingCo.Ricomet
             }
 
             return best;
+        }
+
+        private void OnCometDied()
+        {
+            phaseBeforeDeath = CurrentPhase;
+            Stop();
         }
 
         private void Stop()

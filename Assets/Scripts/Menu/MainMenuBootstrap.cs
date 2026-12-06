@@ -8,7 +8,7 @@ namespace Com.MMsGamingCo.Ricomet
 
     /// <summary>
     /// Builds the main menu from code: the neon arena with an attract-mode comet in the
-    /// background, the title, Play / Comets / Lab / Settings / Credits / Quit, Shards, best
+    /// background, the title, Play / Comets / Lab / Store / Settings / Credits / Ranks or Quit, Shards, best
     /// score and version.
     /// Put this on one empty GameObject in the MainMenu scene.
     /// </summary>
@@ -21,6 +21,7 @@ namespace Com.MMsGamingCo.Ricomet
         private SettingsPanel settings;
         private CometsPanel comets;
         private LabPanel lab;
+        private StorePanel store;
         private TextMeshProUGUI shardsTxt;
         private TextMeshProUGUI cometTxt;
         private Button playButton;
@@ -90,25 +91,25 @@ namespace Com.MMsGamingCo.Ricomet
             playButton = UIFactory.CreateButton(buttons, "PLAY", UITheme.Cyan, Play, 60);
             UIFactory.SetLayoutHeight(playButton, 120f);
 
-            // Comets and Lab side by side under Play.
+            // Comets, Lab and Store side by side under Play.
             RectTransform metaRow = UIFactory.CreateRect("Meta Row", buttons);
             UIFactory.AddHorizontalLayout(metaRow, 18f);
             UIFactory.SetLayoutHeight(metaRow, 96f);
-            SetSize(UIFactory.CreateButton(metaRow, "COMETS", UITheme.Cyan, OpenComets, 38), 351f, 96f);
-            SetSize(UIFactory.CreateButton(metaRow, "LAB", UITheme.Yellow, OpenLab, 38), 351f, 96f);
+            SetSize(UIFactory.CreateButton(metaRow, "COMETS", UITheme.Cyan, OpenComets, 36), 228f, 96f);
+            SetSize(UIFactory.CreateButton(metaRow, "LAB", UITheme.Yellow, OpenLab, 36), 228f, 96f);
+            SetSize(UIFactory.CreateButton(metaRow, "STORE", UITheme.Magenta, OpenStore, 36), 228f, 96f);
 
-            // Settings, Credits and (desktop) Quit share a row too.
+            // Settings, Credits and Ranks (iOS) or Quit (desktop) share a row too.
             RectTransform optionsRow = UIFactory.CreateRect("Options Row", buttons);
             UIFactory.AddHorizontalLayout(optionsRow, 18f);
             UIFactory.SetLayoutHeight(optionsRow, 84f);
-#if !(UNITY_IOS || UNITY_ANDROID || UNITY_WEBGL)
             const float OptionWidth = 228f;
-#else
-            const float OptionWidth = 351f;
-#endif
             SetSize(UIFactory.CreateButton(optionsRow, "SETTINGS", UITheme.White, OpenSettings, 28), OptionWidth, 84f);
             SetSize(UIFactory.CreateButton(optionsRow, "CREDITS", UITheme.White, OpenCredits, 28), OptionWidth, 84f);
-#if !(UNITY_IOS || UNITY_ANDROID || UNITY_WEBGL)
+#if UNITY_IOS
+            // Game Center leaderboards and achievements.
+            SetSize(UIFactory.CreateButton(optionsRow, "RANKS", UITheme.Cyan, GameServices.ShowLeaderboards, 28), OptionWidth, 84f);
+#elif !(UNITY_ANDROID || UNITY_WEBGL)
             // Desktop only: mobile apps don't quit themselves.
             SetSize(UIFactory.CreateButton(optionsRow, "QUIT", UITheme.Magenta, Application.Quit, 28), OptionWidth, 84f);
 #endif
@@ -135,6 +136,7 @@ namespace Com.MMsGamingCo.Ricomet
             settings = SettingsPanel.Create(canvas.transform, ShowMenu);
             comets = CometsPanel.Create(canvas.transform, ShowMenu);
             lab = LabPanel.Create(canvas.transform, ShowMenu);
+            store = StorePanel.Create(canvas.transform, ShowMenu);
         }
 
         private void BuildCredits(Transform canvas)
@@ -176,6 +178,12 @@ namespace Com.MMsGamingCo.Ricomet
         {
             menuRoot.gameObject.SetActive(false);
             comets.Show();
+        }
+
+        private void OpenStore()
+        {
+            menuRoot.gameObject.SetActive(false);
+            store.Show();
         }
 
         private void OpenLab()

@@ -41,6 +41,7 @@ namespace Com.MMsGamingCo.Ricomet
         // End screen
         private RectTransform endScreen;
         private TextMeshProUGUI endTitle, endStats, endBuild, endShards;
+        private Button endRevive, endDouble;
         private Button endPrimary, endSecondary, endMenu;
         private float endTimer;
         private bool endShown;
@@ -203,7 +204,13 @@ namespace Com.MMsGamingCo.Ricomet
             UIFactory.Place(endBuild.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -460f), new Vector2(1500f, 110f));
 
             endShards = UIFactory.CreateText(endScreen, "", 32, UITheme.Yellow, TextAnchor.MiddleCenter, false);
-            UIFactory.Place(endShards.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -590f), new Vector2(1600f, 130f));
+            UIFactory.Place(endShards.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -575f), new Vector2(1600f, 120f));
+
+            // Rewarded ads: the player chooses to watch. Free with Remove Ads.
+            endRevive = UIFactory.CreateButton(endScreen, "REVIVE", UITheme.Magenta, OnRevive, 34);
+            UIFactory.Place((RectTransform)endRevive.transform, new Vector2(0.5f, 0f), new Vector2(1f, 0f), new Vector2(-15f, 285f), new Vector2(440f, 90f));
+            endDouble = UIFactory.CreateButton(endScreen, "DOUBLE SHARDS", UITheme.Yellow, OnDoubleShards, 34);
+            UIFactory.Place((RectTransform)endDouble.transform, new Vector2(0.5f, 0f), new Vector2(0f, 0f), new Vector2(15f, 285f), new Vector2(440f, 90f));
 
             endPrimary = UIFactory.CreateButton(endScreen, "Play Again", UITheme.Cyan, OnPrimary, 46);
             endSecondary = UIFactory.CreateButton(endScreen, "New Run", UITheme.White, OnSecondary, 40);
@@ -363,6 +370,27 @@ namespace Com.MMsGamingCo.Ricomet
                 endMenu.interactable = ready;
                 if (ready) UIFactory.Select(endPrimary);
             }
+            RefreshAdButtons(run, ready);
+        }
+
+        /// <summary>Shows Revive and Double Shards only while they can be used and an ad (or Remove Ads) is ready.</summary>
+        private void RefreshAdButtons(RunManager run, bool ready)
+        {
+            bool bot = CometController.Instance != null && CometController.Instance.IsBotControlled;
+            bool canOffer = !bot && !AdsService.IsShowing && AdsService.CanOfferRewarded();
+            string suffix = ProfileService.Current.RewardsWithoutAds ? "" : "  (AD)";
+
+            SetAdButton(endRevive, canOffer && run.CanRevive, "REVIVE" + suffix, ready);
+            SetAdButton(endDouble, canOffer && !run.ShardsDoubled && run.ShardsEarned > 0, "DOUBLE SHARDS" + suffix, ready);
+        }
+
+        private static void SetAdButton(Button button, bool show, string label, bool ready)
+        {
+            if (button.gameObject.activeSelf != show) button.gameObject.SetActive(show);
+            if (!show) return;
+            button.interactable = ready;
+            TextMeshProUGUI text = button.GetComponentInChildren<TextMeshProUGUI>();
+            if (text.text != label) text.text = label;
         }
 
         /// <summary>"+120 SHARDS" with where they came from, and the new balance.</summary>
@@ -374,7 +402,8 @@ namespace Com.MMsGamingCo.Ricomet
             if (run.Meta.shardMultiplier > 1f)
                 parts.Add("LAB x" + run.Meta.shardMultiplier.ToString("0.0#"));
 
-            return "+" + run.ShardsEarned.ToString("N0") + " SHARDS    (" + ProfileService.Current.shards.ToString("N0") + " TOTAL)" +
+            if (run.BonusShards > 0) parts.Add("AD BONUS " + run.BonusShards);
+            return "+" + (run.ShardsEarned + run.BonusShards).ToString("N0") + " SHARDS    (" + ProfileService.Current.shards.ToString("N0") + " TOTAL)" +
                 (parts.Count > 0 ? "\n" + string.Join("   ", parts) : "");
         }
 
@@ -434,17 +463,36 @@ namespace Com.MMsGamingCo.Ricomet
             if (run.IsVictory && WaveDirector.Instance != null)
                 WaveDirector.Instance.ContinueEndless();
             else
-                run.Restart();
+                AdsService.ShowInterstitialIfDue(run.Restart);
         }
 
         private void OnSecondary()
         {
-            if (RunManager.Instance != null) RunManager.Instance.Restart();
+            if (RunManager.Instance != null) AdsService.ShowInterstitialIfDue(RunManager.Instance.Restart);
         }
 
         private void OnMenu()
         {
-            GameFlow.ToMainMenu();
+            AdsService.ShowInterstitialIfDue(GameFlow.ToMainMenu);
+        }
+
+        private void OnRevive()
+        {
+            AdsService.ShowRewarded(AdPlacement.Revive, rewarded =>
+            {
+                if (rewarded && RunManager.Instance != null) RunManager.Instance.Revive();
+            });
+        }
+
+        private void OnDoubleShards()
+        {
+            AdsService.ShowRewarded(AdPlacement.DoubleShards, rewarded =>
+            {
+                RunManager run = RunManager.Instance;
+                if (!rewarded || run == null) return;
+                run.DoubleShards();
+                endShards.text = ShardsText(run);
+            });
         }
 
         private void OnWaveStarted(int waveNumber)

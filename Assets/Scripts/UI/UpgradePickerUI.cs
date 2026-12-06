@@ -29,6 +29,7 @@ namespace Com.MMsGamingCo.Ricomet
         private TextMeshProUGUI titleText;
         private readonly Card[] cards = new Card[CardCount];
         private Button rerollButton;
+        private Button adRerollButton;
         private TextMeshProUGUI rerollText;
         private List<UpgradeDefinition> offer = new List<UpgradeDefinition>();
         private float openTimer;
@@ -95,6 +96,24 @@ namespace Com.MMsGamingCo.Ricomet
             WaveDirector director = WaveDirector.Instance;
             if (director == null) return;
             rerollText.text = director.RerollsLeft > 0 ? "REROLL (FREE)" : "REROLL  " + director.PickerRerollPrice + " SPARKS";
+
+            // Once per run, a rewarded ad buys a free reroll when the free ones are gone.
+            bool bot = CometController.Instance != null && CometController.Instance.IsBotControlled;
+            bool offerAd = !bot && director.RerollsLeft == 0 && !director.AdRerollUsed && AdsService.CanOfferRewarded();
+            adRerollButton.gameObject.SetActive(offerAd);
+            adRerollButton.GetComponentInChildren<TextMeshProUGUI>().text = ProfileService.Current.RewardsWithoutAds ? "BONUS REROLL" : "FREE REROLL (AD)";
+            UIFactory.Place((RectTransform)rerollButton.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(offerAd ? -250f : 0f, 60f), new Vector2(460f, 100f));
+        }
+
+        private void AdReroll()
+        {
+            AdsService.ShowRewarded(AdPlacement.Reroll, rewarded =>
+            {
+                WaveDirector director = WaveDirector.Instance;
+                if (!rewarded || director == null) return;
+                director.GrantAdReroll();
+                UpdateRerollText();
+            });
         }
 
         private void Close()
@@ -173,6 +192,10 @@ namespace Com.MMsGamingCo.Ricomet
             rerollButton = UIFactory.CreateButton(root, "REROLL", UITheme.Yellow, Reroll, 30);
             UIFactory.Place((RectTransform)rerollButton.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 60f), new Vector2(460f, 100f));
             rerollText = rerollButton.GetComponentInChildren<TextMeshProUGUI>();
+
+            adRerollButton = UIFactory.CreateButton(root, "FREE REROLL (AD)", UITheme.Magenta, AdReroll, 30);
+            UIFactory.Place((RectTransform)adRerollButton.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(250f, 60f), new Vector2(460f, 100f));
+            adRerollButton.gameObject.SetActive(false);
 
             root.gameObject.SetActive(false);
         }

@@ -80,6 +80,14 @@ namespace Com.MMsGamingCo.Ricomet
             BarrierCharges = Mathf.Max(0, charges);
         }
 
+        /// <summary>Brings the comet back from zero shields (rewarded revive), briefly invulnerable.</summary>
+        public void Revive(int shields, float invulnerableSeconds)
+        {
+            if (!IsDead) return;
+            Shields = Mathf.Clamp(shields, 1, MaxShields);
+            invulnerableTimer = invulnerableSeconds;
+        }
+
         public void RestoreShield()
         {
             if (!IsDead)

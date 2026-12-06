@@ -11,6 +11,10 @@ namespace Com.MMsGamingCo.Ricomet
     public static class ProfileService
     {
         private static PlayerProfile current;
+        private static ICloudProfileBackend cloud;
+
+        /// <summary>Off in tests (the bot playtest) so they never touch the player's cloud profile.</summary>
+        public static bool cloudEnabled = true;
 
         /// <summary>Raised after the profile changes and is saved.</summary>
         public static event Action<PlayerProfile> profileChanged;
@@ -19,7 +23,11 @@ namespace Com.MMsGamingCo.Ricomet
         {
             get
             {
-                if (current == null) current = SaveSystem.Load<PlayerProfile>(PlayerProfile.Slot);
+                if (current == null)
+                {
+                    current = SaveSystem.Load<PlayerProfile>(PlayerProfile.Slot);
+                    if (current.firstPlayTicks == 0) current.firstPlayTicks = DateTime.UtcNow.Ticks;
+                }
                 return current;
             }
         }
@@ -30,10 +38,46 @@ namespace Com.MMsGamingCo.Ricomet
             current = null;
         }
 
+        /// <summary>Called by the Cloud Save adapter before the first scene loads.</summary>
+        public static void RegisterCloud(ICloudProfileBackend backend)
+        {
+            cloud = backend;
+        }
+
         public static void Save()
         {
             SaveSystem.Save(Current, PlayerProfile.Slot);
+            if (cloudEnabled) cloud?.QueueUpload(Current);
             profileChanged?.Invoke(Current);
+        }
+
+        /// <summary>Merges the cloud copy into the local profile (after sign-in) and saves the result.</summary>
+        public static void ApplyCloud(PlayerProfile cloudProfile)
+        {
+            if (!cloudEnabled) return;
+            if (cloudProfile == null)
+            {
+                // Nothing in the cloud yet: upload what this device has.
+                cloud?.QueueUpload(Current);
+                return;
+            }
+            current = PlayerProfile.Merge(Current, cloudProfile);
+            Save();
+        }
+
+        /// <summary>Counts a finished run (for the ad rules).</summary>
+        public static void RecordRunFinished()
+        {
+            Current.runsFinished++;
+            Current.runsSinceInterstitial++;
+            Save();
+        }
+
+        public static void RecordInterstitial(long nowTicks)
+        {
+            Current.lastInterstitialTicks = nowTicks;
+            Current.runsSinceInterstitial = 0;
+            Save();
         }
 
         public static bool UnlockComet(CometDefinition comet)

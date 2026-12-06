@@ -17,6 +17,11 @@ namespace Com.MMsGamingCo.Ricomet
         {
             SceneLoader.mainMenuSceneName = MainMenuScene;
             SceneLoader.loadingSceneName = null;
+
+            // Each starts once; later calls do nothing.
+            StoreService.Initialize();
+            AdsService.Initialize();
+            GameServices.SignIn();
         }
 
         public static void StartRun()

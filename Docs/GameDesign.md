@@ -298,7 +298,7 @@ so every IAP needs a Steam equivalent.
 **Rewarded (player chooses to watch):**
 - Revive once per run (one shield, clear nearby enemies).
 - Double Shards at the end of a run.
-- Free daily cosmetic crate.
+- Free daily cosmetic crate (comes with cosmetics).
 - Extra upgrade reroll (once per run).
 
 **Interstitial:**
@@ -322,6 +322,10 @@ so every IAP needs a Steam equivalent.
 | Cosmetic Packs | Non-consumable | $2.99-$4.99 | Themed sets: trail + skin + explosion + arena theme + track. |
 | Season Pass | Non-consumable per season | $4.99 | Free and premium tracks, 6-8 week seasons, cosmetics + Prisms. |
 | Neon+ Subscription | Auto-renewable | $4.99 / month | Remove Ads, daily Prisms, +25% Shards, exclusive monthly cosmetic. |
+
+**Built in 0.8:** Starter Pack (Volt + 600 Shards), Remove Ads, Comet Bundle and Shard packs
+(500 / 3,000 / 6,500 / 14,000). Comet unlocks, Prisms, cosmetics, the pass and Neon+ come later.
+Product IDs and setup: `Docs/Monetization.md`.
 
 **Rules we follow:**
 - No gameplay power that affects leaderboards can only be bought. Daily Run leaderboards use

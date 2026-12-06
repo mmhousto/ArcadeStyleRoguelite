@@ -26,6 +26,7 @@ public class BotPlaytest
 
         // A fresh profile: Nova and no Lab upgrades, so balance results stay comparable.
         ProfileService.Reload();
+        ProfileService.cloudEnabled = false;
     }
 
     [TearDown]
@@ -36,6 +37,7 @@ public class BotPlaytest
         TimeController.speedMultiplier = 1f;
         SaveSystem.saveFolder = null;
         ProfileService.Reload();
+        ProfileService.cloudEnabled = true;
         if (Directory.Exists(saveFolder))
             Directory.Delete(saveFolder, true);
     }

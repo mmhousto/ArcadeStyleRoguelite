@@ -1,0 +1,27 @@
+{
+    "name": "Ricomet.Services.Iap",
+    "rootNamespace": "Com.MMsGamingCo.Ricomet.Services",
+    "references": [
+        "Ricomet",
+        "MMsGamingCo.Core",
+        "UnityEngine.Purchasing",
+        "Unity.Purchasing"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "MMS_UNITY_IAP"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.purchasing",
+            "expression": "5.0.0",
+            "define": "MMS_UNITY_IAP"
+        }
+    ],
+    "noEngineReferences": false
+}

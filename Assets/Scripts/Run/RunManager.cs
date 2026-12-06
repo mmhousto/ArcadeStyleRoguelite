@@ -31,6 +31,13 @@ namespace Com.MMsGamingCo.Ricomet
         /// <summary>Shards earned so far this run, and where they came from (for the end screen).</summary>
         public int ShardsEarned { get; private set; }
         private bool clearedRun;
+
+        /// <summary>Rewarded ads already used this run.</summary>
+        public bool ReviveUsed { get; private set; }
+        public bool ShardsDoubled { get; private set; }
+
+        /// <summary>Extra Shards from Double Shards, shown on the end screen.</summary>
+        public int BonusShards { get; private set; }
         public System.Collections.Generic.List<ShardRewards.Line> ShardLines { get; private set; } = new System.Collections.Generic.List<ShardRewards.Line>();
         public int Score { get; private set; }
         public int Kills { get; private set; }
@@ -197,6 +204,7 @@ namespace Com.MMsGamingCo.Ricomet
             IsOver = true;
             IsVictory = victory;
 
+            bool firstEnd = !runCounted;
             if (!runCounted)
             {
                 Save.runsPlayed++;
@@ -213,6 +221,36 @@ namespace Com.MMsGamingCo.Ricomet
             SaveSystem.Save(Save, PrototypeSave.Slot);
 
             AwardShards(victory);
+
+            if (firstEnd) ProfileService.RecordRunFinished();
+            GameServices.ReportRun(Score, SectorsCleared, victory || clearedRun, Combo.Best, ProfileService.Current.unlockedComets.Length);
+        }
+
+        /// <summary>Can the end screen offer a revive? Once per run, after a defeat.</summary>
+        public bool CanRevive
+        {
+            get { return IsOver && !IsVictory && !ReviveUsed && CometController.Instance != null && CometController.Instance.Health.IsDead; }
+        }
+
+        /// <summary>Rewarded revive: the run continues with one shield. Shards already paid stay paid.</summary>
+        public void Revive()
+        {
+            if (!CanRevive) return;
+
+            ReviveUsed = true;
+            IsOver = false;
+            CometController.Instance.Revive();
+            if (WaveDirector.Instance != null) WaveDirector.Instance.ResumeAfterRevive();
+        }
+
+        /// <summary>Rewarded Double Shards: pays this run's Shards again, once.</summary>
+        public void DoubleShards()
+        {
+            if (ShardsDoubled || ShardsEarned <= 0) return;
+
+            ShardsDoubled = true;
+            BonusShards += ShardsEarned;
+            ProfileService.EarnShards(ShardsEarned);
         }
 
         /// <summary>

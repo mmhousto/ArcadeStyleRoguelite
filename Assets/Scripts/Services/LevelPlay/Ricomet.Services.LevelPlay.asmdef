@@ -1,0 +1,27 @@
+{
+    "name": "Ricomet.Services.LevelPlay",
+    "rootNamespace": "Com.MMsGamingCo.Ricomet.Services",
+    "references": [
+        "Ricomet",
+        "MMsGamingCo.Core",
+        "Unity.LevelPlay",
+        "Unity.Services.LevelPlay"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "MMS_LEVELPLAY"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.services.levelplay",
+            "expression": "8.0.0",
+            "define": "MMS_LEVELPLAY"
+        }
+    ],
+    "noEngineReferences": false
+}

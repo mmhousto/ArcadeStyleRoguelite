@@ -1,0 +1,35 @@
+{
+    "name": "Ricomet.Services.Cloud",
+    "rootNamespace": "Com.MMsGamingCo.Ricomet.Services",
+    "references": [
+        "Ricomet",
+        "MMsGamingCo.Core",
+        "MMsGamingCo.Core.Services",
+        "Unity.Services.Core",
+        "Unity.Services.Authentication",
+        "Unity.Services.CloudSave"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "MMS_UGS_AUTH",
+        "MMS_UGS_CLOUDSAVE"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.services.authentication",
+            "expression": "3.0.0",
+            "define": "MMS_UGS_AUTH"
+        },
+        {
+            "name": "com.unity.services.cloudsave",
+            "expression": "3.0.0",
+            "define": "MMS_UGS_CLOUDSAVE"
+        }
+    ],
+    "noEngineReferences": false
+}

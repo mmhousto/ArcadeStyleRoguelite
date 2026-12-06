@@ -2,6 +2,27 @@
 
 Versions are 0.x during development; 1.0 is launch. Each version has its own `v<version>` branch.
 
+## 0.8: Store, ads and services
+
+- **Store** (main menu STORE): Starter Pack (Volt + 600 Shards), Remove Ads, Comet Bundle (every
+  comet, including future ones) and four Shard packs, with localized prices and Restore Purchases.
+  Purchases are granted and saved before they're confirmed, once per transaction (Shard packs) or
+  once ever (the rest), so crashes and restores never lose or double a purchase.
+- **Rewarded ads** (always the player's choice): Revive once per run (one shield, enemies blown
+  back, the wave or boss picks up where it was), Double Shards on the end screen, and a free
+  reroll once per run in the upgrade picker. With Remove Ads they're free, no video.
+- **Interstitials** only when leaving the end screen, never in the first 3 runs or first day, at
+  most one per 3 runs and 3 minutes, and never after any purchase.
+- **Cloud save**: the profile syncs to Unity Cloud Save after an anonymous sign-in. Local and cloud
+  copies are merged so comets, purchases and Lab levels from either device are kept.
+- **Game Center**: sign-in, best score leaderboard, six achievements, RANKS button on iOS.
+- Every SDK is optional: Unity IAP, LevelPlay and Cloud Save each live in their own assembly
+  under `Assets/Scripts/Services/` that compiles only when its package is installed. Without them
+  the Editor and development builds use a test store and test ads. Setup: `Docs/Monetization.md`.
+- Main menu: COMETS / LAB / STORE row; SETTINGS / CREDITS / RANKS (iOS) or QUIT (desktop).
+- Profile schema 2 (purchases, transaction IDs, run and ad counters); 0.7 profiles upgrade.
+- Tests: fulfillment, stable product IDs, ad rules, schema 2 migration, cloud merge, achievements.
+
 ## 0.7: Meta progression
 
 - **Shards**: a permanent currency earned at the end of every run, shown line by line on the end
