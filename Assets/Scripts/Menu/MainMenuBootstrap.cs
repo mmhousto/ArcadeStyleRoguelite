@@ -14,6 +14,8 @@ namespace Com.MMsGamingCo.Ricomet
     /// </summary>
     public class MainMenuBootstrap : MonoBehaviour
     {
+        private const float MenuArenaScale = 0.85f;
+
         private RectTransform menuRoot;
         private RectTransform creditsRoot;
         private SettingsPanel settings;
@@ -31,9 +33,11 @@ namespace Com.MMsGamingCo.Ricomet
             GameAudio.EnsureAudioManager();
             IOSHaptics.Register();
 
+            // The camera frames the full-size arena, but the menu draws a smaller one so the
+            // Shards, company and version text sit outside its border.
             Vector2 arenaSize = PrototypeTuning.Instance.arenaSize;
             SetupCamera(arenaSize);
-            CreateChild<Arena>("Arena").Build(arenaSize);
+            CreateChild<Arena>("Arena").Build(arenaSize * MenuArenaScale);
             CreateChild<EffectSpawner>("Effects");
             CreateChild<ParticleBursts>("Particles");
             CreateChild<MenuAttractMode>("Attract Mode");
