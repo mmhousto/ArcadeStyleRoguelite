@@ -22,6 +22,10 @@ Versions are 0.x during development; 1.0 is launch. Each version has its own `v<
 - Main menu: COMETS / LAB / STORE row; SETTINGS / CREDITS / RANKS (iOS) or QUIT (desktop).
 - Profile schema 2 (purchases, transaction IDs, run and ad counters); 0.7 profiles upgrade.
 - Tests: fulfillment, stable product IDs, ad rules, schema 2 migration, cloud merge, achievements.
+- Services set up: IAP products, LevelPlay App Key and ad units (a rewarded unit per placement:
+  Revive, Double Shards, Reroll; placements `Game_Over` and `Main_Menu`), Cloud Save and Game
+  Center. `MonetizationConfig` moved to `Assets/Resources` so the game finds it. Game Center links
+  to the Cloud Save account once Apple's GameKit plugin is installed.
 
 ## 0.7: Meta progression
 

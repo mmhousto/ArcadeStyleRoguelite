@@ -11,6 +11,7 @@ package is installed, then takes over automatically. Nothing else in the game re
 | Ads | `AdsService`, `AdRules` | `Services/LevelPlay/LevelPlayAdsBackend` | Ads Mediation is installed **and** `MonetizationConfig` has an App Key |
 | Cloud save | `ProfileService` (`PlayerProfile.Merge`) | `Services/Cloud/CloudProfileBackend` | Authentication 3.x and Cloud Save 3.x are installed |
 | Game Center | `GameServices` (Unity Social API) | built in | iOS device builds |
+| Game Center account link | `GameServices.signedIn` | `Services/GameCenter/GameCenterAccountLink` | Apple GameKit plugin and Authentication are installed |
 
 ## 1. Store (Unity IAP 5)
 
@@ -46,9 +47,16 @@ differ from the ones listed in `Ricomet.Services.Iap.asmdef` (`UnityEngine.Purch
    resolve dependencies.
 2. LevelPlay dashboard (platform.ironsrc.com): add the app, create a **Rewarded** and an
    **Interstitial** ad unit.
-3. Create > Ricomet > Monetization Config. Save it as `Assets/Resources/MonetizationConfig.asset`.
-   Paste the iOS App Key and the two ad unit IDs.
-4. iOS: SKAdNetwork IDs come from Ads Mediation > Network Manager / the LevelPlay docs.
+3. `Assets/Resources/MonetizationConfig.asset` (it must be in `Resources`) holds the App Key, a
+   rewarded ad unit for each placement (Revive, Double Shards, Reroll; an empty one falls back to
+   Revive), the interstitial unit, and the dashboard placement names (`Game_Over` for rewarded,
+   `Main_Menu` for interstitials). These IDs ship inside the app, so they aren't secrets.
+   LevelPlay runs in the Editor (as mock ads) only with the iOS or Android build target; with
+   the Standalone target the Editor keeps the test ads.
+4. Unity Ads as a network: its Organization Core ID and Game ID go in the LevelPlay dashboard
+   (SDK Networks > Unity Ads), not in the project. The legacy "Unity Ads" service in Project
+   Settings stays off.
+5. iOS: SKAdNetwork IDs come from Ads Mediation > Network Manager / the LevelPlay docs.
    `Editor/IosPostBuild.cs` adds the App Tracking Transparency text and framework; the prompt
    (`Plugins/iOS/ATTRequester.mm`) is shown before LevelPlay starts.
 
@@ -84,8 +92,21 @@ backgrounded. High scores (`PrototypeSave`) stay local for now. The bot playtest
 2. In Xcode, add the Game Center capability to the generated project.
 
 Sign-in happens at launch; the score and any achievements are sent at the end of each run. The
-main menu shows **RANKS** on iOS (Quit on desktop). Linking Game Center to the UGS account
-(so progress follows the Game Center ID) needs Apple's GameKit plugin and is planned later.
+main menu shows **RANKS** on iOS (Quit on desktop).
+
+### Linking Game Center to Cloud Save
+
+With Game Center enabled as a sign-in method in the UGS dashboard (Player Authentication), the
+cloud profile can follow the player's Game Center ID to a new device.
+`Services/GameCenter/GameCenterAccountLink` does this once Apple's GameKit plugin is installed:
+
+1. Get Apple's Unity plug-ins (github.com/apple/unityplugins). Build them with its
+   `build.py` (needs a Mac with Xcode and npm), which produces `com.apple.unityplugin.core` and
+   `com.apple.unityplugin.gamekit` tarballs.
+2. Package Manager > + > Add package from tarball: Core first, then GameKit.
+
+After Game Center signs in, the anonymous account is linked to it. If that Game Center ID
+already has an account (another device), the game switches to it and merges the profiles.
 
 ## Testing checklist
 

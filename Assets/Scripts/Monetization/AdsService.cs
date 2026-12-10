@@ -34,10 +34,10 @@ namespace Com.MMsGamingCo.Ricomet
         }
 
         /// <summary>Can a rewarded ad be offered right now? Always true with Remove Ads (no video).</summary>
-        public static bool CanOfferRewarded()
+        public static bool CanOfferRewarded(AdPlacement placement)
         {
             if (ProfileService.Current.RewardsWithoutAds) return true;
-            return backend != null && backend.IsRewardedReady && !IsShowing;
+            return backend != null && backend.IsRewardedReady(placement) && !IsShowing;
         }
 
         /// <summary>Shows a rewarded ad (or skips it with Remove Ads) and reports whether to give the reward.</summary>
@@ -48,14 +48,14 @@ namespace Com.MMsGamingCo.Ricomet
                 done?.Invoke(true);
                 return;
             }
-            if (backend == null || !backend.IsRewardedReady || IsShowing)
+            if (backend == null || !backend.IsRewardedReady(placement) || IsShowing)
             {
                 done?.Invoke(false);
                 return;
             }
 
             BeginAd();
-            backend.ShowRewarded(rewarded =>
+            backend.ShowRewarded(placement, rewarded =>
             {
                 EndAd();
                 done?.Invoke(rewarded);

@@ -377,11 +377,11 @@ namespace Com.MMsGamingCo.Ricomet
         private void RefreshAdButtons(RunManager run, bool ready)
         {
             bool bot = CometController.Instance != null && CometController.Instance.IsBotControlled;
-            bool canOffer = !bot && !AdsService.IsShowing && AdsService.CanOfferRewarded();
+            bool canOffer = !bot && !AdsService.IsShowing;
             string suffix = ProfileService.Current.RewardsWithoutAds ? "" : "  (AD)";
 
-            SetAdButton(endRevive, canOffer && run.CanRevive, "REVIVE" + suffix, ready);
-            SetAdButton(endDouble, canOffer && !run.ShardsDoubled && run.ShardsEarned > 0, "DOUBLE SHARDS" + suffix, ready);
+            SetAdButton(endRevive, canOffer && run.CanRevive && AdsService.CanOfferRewarded(AdPlacement.Revive), "REVIVE" + suffix, ready);
+            SetAdButton(endDouble, canOffer && !run.ShardsDoubled && run.ShardsEarned > 0 && AdsService.CanOfferRewarded(AdPlacement.DoubleShards), "DOUBLE SHARDS" + suffix, ready);
         }
 
         private static void SetAdButton(Button button, bool show, string label, bool ready)

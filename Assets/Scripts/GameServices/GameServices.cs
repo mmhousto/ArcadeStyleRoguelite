@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -13,6 +14,9 @@ namespace Com.MMsGamingCo.Ricomet
     {
         private static bool signInStarted;
         private static readonly HashSet<string> reported = new HashSet<string>();
+
+        /// <summary>Raised once Game Center sign-in succeeds (the Cloud Save account links to it).</summary>
+        public static event Action signedIn;
 
         public static bool IsAvailable
         {
@@ -35,7 +39,8 @@ namespace Com.MMsGamingCo.Ricomet
             signInStarted = true;
             Social.localUser.Authenticate(success =>
             {
-                if (!success) Debug.Log("Game Center: not signed in.");
+                if (success) signedIn?.Invoke();
+                else Debug.Log("Game Center: not signed in.");
             });
         }
 

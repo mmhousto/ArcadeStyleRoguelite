@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Unity.Services.LevelPlay;
 using UnityEngine;
@@ -20,13 +21,14 @@ namespace Com.MMsGamingCo.Ricomet.Services
         private const float RetrySeconds = 10f;
 
         private MonetizationConfig config;
-        private LevelPlayRewardedAd rewardedAd;
+        // One rewarded ad unit per placement (Revive, Double Shards, Reroll), each loaded separately.
+        private readonly Dictionary<AdPlacement, LevelPlayRewardedAd> rewardedAds = new Dictionary<AdPlacement, LevelPlayRewardedAd>();
         private LevelPlayInterstitialAd interstitialAd;
+        private LevelPlayRewardedAd showingRewarded;
         private Action<bool> rewardedDone;
         private Action interstitialDone;
         private bool rewardEarned;
 
-        public bool IsRewardedReady { get { return rewardedAd != null && rewardedAd.IsAdReady(); } }
         public bool IsInterstitialReady { get { return interstitialAd != null && interstitialAd.IsAdReady(); } }
 
         #endregion
@@ -36,6 +38,10 @@ namespace Com.MMsGamingCo.Ricomet.Services
         {
             // Without an App Key, leave AdsService on test ads.
             if (string.IsNullOrEmpty(MonetizationConfig.Instance.AppKey)) return;
+#if UNITY_EDITOR && !(UNITY_IOS || UNITY_ANDROID)
+            // LevelPlay only runs (even its Editor mock ads) with an iOS or Android build target.
+            return;
+#endif
 
             GameObject host = new GameObject("LevelPlay Ads");
             DontDestroyOnLoad(host);
@@ -50,16 +56,23 @@ namespace Com.MMsGamingCo.Ricomet.Services
             StartCoroutine(InitializeRoutine());
         }
 
-        public void ShowRewarded(Action<bool> done)
+        public bool IsRewardedReady(AdPlacement placement)
         {
-            if (!IsRewardedReady)
+            return rewardedAds.TryGetValue(placement, out LevelPlayRewardedAd ad) && ad.IsAdReady()
+                && !LevelPlayRewardedAd.IsPlacementCapped(config.rewardedPlacement);
+        }
+
+        public void ShowRewarded(AdPlacement placement, Action<bool> done)
+        {
+            if (!IsRewardedReady(placement))
             {
                 done?.Invoke(false);
                 return;
             }
+            showingRewarded = rewardedAds[placement];
             rewardedDone = done;
             rewardEarned = false;
-            rewardedAd.ShowAd();
+            showingRewarded.ShowAd(placementName: config.rewardedPlacement);
         }
 
         public void ShowInterstitial(Action done)
@@ -70,7 +83,7 @@ namespace Com.MMsGamingCo.Ricomet.Services
                 return;
             }
             interstitialDone = done;
-            interstitialAd.ShowAd();
+            interstitialAd.ShowAd(placementName: config.interstitialPlacement);
         }
 
         #endregion
@@ -97,16 +110,8 @@ namespace Com.MMsGamingCo.Ricomet.Services
 
         private void OnInitSuccess(LevelPlayConfiguration configuration)
         {
-            if (!string.IsNullOrEmpty(config.RewardedAdUnit))
-            {
-                rewardedAd = new LevelPlayRewardedAd(config.RewardedAdUnit);
-                rewardedAd.OnAdLoaded += info => { };
-                rewardedAd.OnAdLoadFailed += error => RetryLoad(rewardedAd.LoadAd);
-                rewardedAd.OnAdDisplayFailed += (info, error) => FinishRewarded(false);
-                rewardedAd.OnAdRewarded += (info, reward) => rewardEarned = true;
-                rewardedAd.OnAdClosed += info => FinishRewarded(rewardEarned);
-                rewardedAd.LoadAd();
-            }
+            foreach (AdPlacement placement in new[] { AdPlacement.Revive, AdPlacement.DoubleShards, AdPlacement.Reroll })
+                CreateRewarded(placement, config.RewardedAdUnit(placement));
 
             if (!string.IsNullOrEmpty(config.InterstitialAdUnit))
             {
@@ -117,6 +122,20 @@ namespace Com.MMsGamingCo.Ricomet.Services
                 interstitialAd.OnAdClosed += info => FinishInterstitial();
                 interstitialAd.LoadAd();
             }
+        }
+
+        private void CreateRewarded(AdPlacement placement, string adUnit)
+        {
+            if (string.IsNullOrEmpty(adUnit)) return;
+
+            var ad = new LevelPlayRewardedAd(adUnit);
+            ad.OnAdLoaded += info => { };
+            ad.OnAdLoadFailed += error => RetryLoad(ad.LoadAd);
+            ad.OnAdDisplayFailed += (info, error) => FinishRewarded(ad, false);
+            ad.OnAdRewarded += (info, reward) => rewardEarned = true;
+            ad.OnAdClosed += info => FinishRewarded(ad, rewardEarned);
+            rewardedAds[placement] = ad;
+            ad.LoadAd();
         }
 
         private void OnInitFailed(LevelPlayInitError error)
@@ -135,11 +154,14 @@ namespace Com.MMsGamingCo.Ricomet.Services
 
         #region Private Methods
 
-        private void FinishRewarded(bool rewarded)
+        private void FinishRewarded(LevelPlayRewardedAd ad, bool rewarded)
         {
+            if (ad != showingRewarded) return;
+
             Action<bool> done = rewardedDone;
             rewardedDone = null;
-            rewardedAd.LoadAd();
+            showingRewarded = null;
+            ad.LoadAd();
             done?.Invoke(rewarded);
         }
 

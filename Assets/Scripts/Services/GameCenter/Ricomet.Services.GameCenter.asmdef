@@ -1,0 +1,36 @@
+{
+    "name": "Ricomet.Services.GameCenter",
+    "rootNamespace": "Com.MMsGamingCo.Ricomet.Services",
+    "references": [
+        "Ricomet",
+        "MMsGamingCo.Core",
+        "MMsGamingCo.Core.Services",
+        "Unity.Services.Core",
+        "Unity.Services.Authentication",
+        "Apple.Core",
+        "Apple.GameKit"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "MMS_UGS_AUTH",
+        "MMS_APPLE_GAMEKIT"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.services.authentication",
+            "expression": "3.0.0",
+            "define": "MMS_UGS_AUTH"
+        },
+        {
+            "name": "com.apple.unityplugin.gamekit",
+            "expression": "1.0.0",
+            "define": "MMS_APPLE_GAMEKIT"
+        }
+    ],
+    "noEngineReferences": false
+}

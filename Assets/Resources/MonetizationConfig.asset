@@ -12,10 +12,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4f4bb3dc7600459d92762dc140e4cf14, type: 3}
   m_Name: MonetizationConfig
   m_EditorClassIdentifier: Ricomet::Com.MMsGamingCo.Ricomet.MonetizationConfig
-  levelPlayAppKeyIos: 
-  rewardedAdUnitIos: 
-  interstitialAdUnitIos: 
+  levelPlayAppKeyIos: 2a6ca71a5
+  reviveAdUnitIos: 3q2em9pygfv2d83m
+  doubleShardsAdUnitIos: gemve2i1nef0fsjj
+  rerollAdUnitIos: ther7si89di7bxab
+  interstitialAdUnitIos: a0xczrlpvy7s8cj8
   levelPlayAppKeyAndroid: 
-  rewardedAdUnitAndroid: 
+  reviveAdUnitAndroid: 
+  doubleShardsAdUnitAndroid: 
+  rerollAdUnitAndroid: 
   interstitialAdUnitAndroid: 
+  rewardedPlacement: Game_Over
+  interstitialPlacement: Main_Menu
   testServicesInDevelopment: 1

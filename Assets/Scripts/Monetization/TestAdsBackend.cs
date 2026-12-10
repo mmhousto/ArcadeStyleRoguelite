@@ -12,7 +12,11 @@ namespace Com.MMsGamingCo.Ricomet
     {
         private const float AdSeconds = 2f;
 
-        public bool IsRewardedReady { get { return true; } }
+        public bool IsRewardedReady(AdPlacement placement)
+        {
+            return true;
+        }
+
         public bool IsInterstitialReady { get { return true; } }
 
         public void Initialize(MonetizationConfig config)
@@ -20,7 +24,7 @@ namespace Com.MMsGamingCo.Ricomet
             Debug.Log("Ads: LevelPlay not installed or configured, using test ads.");
         }
 
-        public void ShowRewarded(Action<bool> done)
+        public void ShowRewarded(AdPlacement placement, Action<bool> done)
         {
             TestAdOverlay.Show("REWARDED TEST AD", true, AdSeconds, done);
         }

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Com.MMsGamingCo.Ricomet
 {
@@ -27,13 +28,25 @@ namespace Com.MMsGamingCo.Ricomet
         [Header("LevelPlay (iOS)")]
         [Tooltip("App Key from the LevelPlay dashboard (Apps > your app).")]
         public string levelPlayAppKeyIos = "";
-        public string rewardedAdUnitIos = "";
+        [FormerlySerializedAs("rewardedAdUnitIos")]
+        public string reviveAdUnitIos = "";
+        public string doubleShardsAdUnitIos = "";
+        public string rerollAdUnitIos = "";
         public string interstitialAdUnitIos = "";
 
         [Header("LevelPlay (Android)")]
         public string levelPlayAppKeyAndroid = "";
-        public string rewardedAdUnitAndroid = "";
+        [FormerlySerializedAs("rewardedAdUnitAndroid")]
+        public string reviveAdUnitAndroid = "";
+        public string doubleShardsAdUnitAndroid = "";
+        public string rerollAdUnitAndroid = "";
         public string interstitialAdUnitAndroid = "";
+
+        [Header("LevelPlay Placements")]
+        [Tooltip("Placement name from the dashboard for every rewarded ad (used for capping and reporting).")]
+        public string rewardedPlacement = "Game_Over";
+        [Tooltip("Placement name from the dashboard for interstitials.")]
+        public string interstitialPlacement = "Main_Menu";
 
         [Header("Testing")]
         [Tooltip("Show fake ads and use a fake store in the Editor and development builds when the real SDK isn't installed or configured.")]
@@ -44,9 +57,19 @@ namespace Com.MMsGamingCo.Ricomet
             get { return Application.platform == RuntimePlatform.Android ? levelPlayAppKeyAndroid : levelPlayAppKeyIos; }
         }
 
-        public string RewardedAdUnit
+        /// <summary>The rewarded ad unit for a placement. Empty units fall back to the Revive unit.</summary>
+        public string RewardedAdUnit(AdPlacement placement)
         {
-            get { return Application.platform == RuntimePlatform.Android ? rewardedAdUnitAndroid : rewardedAdUnitIos; }
+            bool android = Application.platform == RuntimePlatform.Android;
+            string revive = android ? reviveAdUnitAndroid : reviveAdUnitIos;
+            string unit;
+            switch (placement)
+            {
+                case AdPlacement.DoubleShards: unit = android ? doubleShardsAdUnitAndroid : doubleShardsAdUnitIos; break;
+                case AdPlacement.Reroll: unit = android ? rerollAdUnitAndroid : rerollAdUnitIos; break;
+                default: unit = revive; break;
+            }
+            return string.IsNullOrEmpty(unit) ? revive : unit;
         }
 
         public string InterstitialAdUnit
