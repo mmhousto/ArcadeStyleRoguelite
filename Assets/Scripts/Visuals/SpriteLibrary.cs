@@ -69,8 +69,11 @@ namespace Com.MMsGamingCo.Ricomet
             if (!sprites.TryGetValue(key, out Sprite sprite))
             {
                 bool sliced = artName.StartsWith("ui_");
-                Vector4 border = sliced ? Vector4.one * UiBorderPixels * (texture.width / 96f) : Vector4.zero;
-                sprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, border);
+                // Scale pixels per unit with the texture so the corners stay the same UI size even if
+                // the import resized the art, and round the border so slices meet on whole pixels.
+                float scale = sliced ? texture.width / 96f : 1f;
+                Vector4 border = sliced ? Vector4.one * Mathf.Round(UiBorderPixels * scale) : Vector4.zero;
+                sprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(0.5f, 0.5f), 100f * scale, 0, SpriteMeshType.FullRect, border);
                 sprite.name = key;
                 sprites[key] = sprite;
             }

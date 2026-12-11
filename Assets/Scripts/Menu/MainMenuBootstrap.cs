@@ -91,33 +91,33 @@ namespace Com.MMsGamingCo.Ricomet
             UIFactory.Place(tagline.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -310f), new Vector2(1600f, 50f));
 
             RectTransform buttons = UIFactory.CreateRect("Buttons", menuRoot);
-            UIFactory.Place(buttons, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), new Vector2(0f, 170f), new Vector2(720f, 600f));
+            UIFactory.Place(buttons, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), new Vector2(0f, 170f), new Vector2(816f, 640f));
             UIFactory.AddVerticalLayout(buttons, 18f);
 
-            playButton = UIFactory.CreateButton(buttons, "PLAY", UITheme.Cyan, Play, 60);
-            UIFactory.SetLayoutHeight(playButton, 120f);
+            playButton = UIFactory.CreateButton(buttons, "PLAY", UITheme.Cyan, Play, 66);
+            UIFactory.SetLayoutHeight(playButton, 136f);
 
             // Comets, Lab and Store side by side under Play.
             RectTransform metaRow = UIFactory.CreateRect("Meta Row", buttons);
             UIFactory.AddHorizontalLayout(metaRow, 18f);
-            UIFactory.SetLayoutHeight(metaRow, 96f);
-            SetSize(UIFactory.CreateButton(metaRow, "COMETS", UITheme.Cyan, OpenComets, 36), 228f, 96f);
-            SetSize(UIFactory.CreateButton(metaRow, "LAB", UITheme.Yellow, OpenLab, 36), 228f, 96f);
-            SetSize(UIFactory.CreateButton(metaRow, "STORE", UITheme.Magenta, OpenStore, 36), 228f, 96f);
+            UIFactory.SetLayoutHeight(metaRow, 110f);
+            SetSize(UIFactory.CreateButton(metaRow, "COMETS", UITheme.Cyan, OpenComets, 40), 260f, 110f);
+            SetSize(UIFactory.CreateButton(metaRow, "LAB", UITheme.Yellow, OpenLab, 40), 260f, 110f);
+            SetSize(UIFactory.CreateButton(metaRow, "STORE", UITheme.Magenta, OpenStore, 40), 260f, 110f);
 
             // Settings, Credits and Ranks (iOS) or Quit (desktop) share a row too.
             RectTransform optionsRow = UIFactory.CreateRect("Options Row", buttons);
             UIFactory.AddHorizontalLayout(optionsRow, 18f);
-            UIFactory.SetLayoutHeight(optionsRow, 84f);
-            const float OptionWidth = 228f;
-            SetSize(UIFactory.CreateButton(optionsRow, "SETTINGS", UITheme.White, OpenSettings, 28), OptionWidth, 84f);
-            SetSize(UIFactory.CreateButton(optionsRow, "CREDITS", UITheme.White, OpenCredits, 28), OptionWidth, 84f);
+            UIFactory.SetLayoutHeight(optionsRow, 100f);
+            const float OptionWidth = 260f;
+            SetSize(UIFactory.CreateButton(optionsRow, "SETTINGS", UITheme.White, OpenSettings, 32), OptionWidth, 100f);
+            SetSize(UIFactory.CreateButton(optionsRow, "CREDITS", UITheme.White, OpenCredits, 32), OptionWidth, 100f);
 #if UNITY_IOS
             // Game Center leaderboards and achievements.
-            SetSize(UIFactory.CreateButton(optionsRow, "RANKS", UITheme.Cyan, GameServices.ShowLeaderboards, 28), OptionWidth, 84f);
+            SetSize(UIFactory.CreateButton(optionsRow, "RANKS", UITheme.Cyan, GameServices.ShowLeaderboards, 32), OptionWidth, 100f);
 #elif !(UNITY_ANDROID || UNITY_WEBGL)
             // Desktop only: mobile apps don't quit themselves.
-            SetSize(UIFactory.CreateButton(optionsRow, "QUIT", UITheme.Magenta, Application.Quit, 28), OptionWidth, 84f);
+            SetSize(UIFactory.CreateButton(optionsRow, "QUIT", UITheme.Magenta, Application.Quit, 32), OptionWidth, 100f);
 #endif
 
             cometTxt = UIFactory.CreateText(buttons, "", 28, UITheme.Dim, TextAnchor.MiddleCenter, false, false);
