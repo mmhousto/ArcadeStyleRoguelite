@@ -132,14 +132,16 @@ namespace Com.MMsGamingCo.Ricomet
                 else if (unlocked)
                     SetButton(card, "SELECT", UITheme.Yellow, true);
                 else
-                    SetButton(card, "UNLOCK " + card.comet.price.ToString("N0"), UITheme.Yellow, MetaShop.CanUnlock(profile, card.comet));
+                {
+                    bool affordable = MetaShop.CanUnlock(profile, card.comet);
+                    SetButton(card, "UNLOCK " + card.comet.price.ToString("N0"), affordable ? UITheme.Yellow : NeonColors.Disabled, affordable);
+                }
             }
         }
 
         private static void SetButton(Card card, string label, Color color, bool interactable)
         {
             card.buttonTxt.text = label;
-            // Text keeps its color even when the button can't be pressed (selected, or too few Shards).
             card.buttonTxt.color = color;
             card.button.interactable = interactable;
         }
