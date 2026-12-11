@@ -47,9 +47,19 @@ namespace Com.MMsGamingCo.Ricomet
         /// <summary>A full-screen child kept inside the iPhone safe area (notch, home bar).</summary>
         public static RectTransform CreateSafeArea(Transform canvas)
         {
-            RectTransform area = CreateRect("Safe Area", canvas);
+            return CreateSafeArea(canvas, "Safe Area", true);
+        }
+
+        /// <summary>A full-screen child kept inside the safe area, optionally ignoring the bottom (home bar) inset.</summary>
+        public static RectTransform CreateSafeArea(Transform canvas, string name, bool conformBottom)
+        {
+            RectTransform area = CreateRect(name, canvas);
             Stretch(area);
-            area.gameObject.AddComponent<SafeArea>();
+            // SafeArea applies its insets in Awake, so set the edges while the object is inactive.
+            area.gameObject.SetActive(false);
+            SafeArea safeArea = area.gameObject.AddComponent<SafeArea>();
+            safeArea.conformBottom = conformBottom;
+            area.gameObject.SetActive(true);
             return area;
         }
 

@@ -18,7 +18,7 @@ namespace Com.MMsGamingCo.Ricomet
         public static TextMeshProUGUI CreateShards(Transform parent)
         {
             TextMeshProUGUI text = UIFactory.CreateText(parent, "", 44, UITheme.Yellow, TextAnchor.MiddleRight);
-            UIFactory.Place(text.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-60f, -24f), new Vector2(700f, 84f));
+            UIFactory.Place(text.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-28f, -10f), new Vector2(700f, 84f));
             return text;
         }
     }

@@ -18,6 +18,7 @@ namespace Com.MMsGamingCo.Ricomet
         private float MenuArenaScale = 0.9f;
 
         private RectTransform menuRoot;
+        private RectTransform footerRoot;
         private RectTransform creditsRoot;
         private SettingsPanel settings;
         private CometsPanel comets;
@@ -79,6 +80,10 @@ namespace Com.MMsGamingCo.Ricomet
             menuRoot = UIFactory.CreateRect("Menu", safe);
             UIFactory.Stretch(menuRoot);
 
+            // Company and version text sit at the true bottom edge, under the home bar inset,
+            // but still clear of the notch on the sides.
+            footerRoot = UIFactory.CreateSafeArea(canvas.transform, "Menu Footer", false);
+
             TextMeshProUGUI title = UIFactory.CreateText(menuRoot, "RICOMET", 190, UITheme.Cyan, TextAnchor.MiddleCenter);
             UIFactory.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -90f), new Vector2(1600f, 230f));
 
@@ -128,10 +133,10 @@ namespace Com.MMsGamingCo.Ricomet
             TextMeshProUGUI bestText = UIFactory.CreateText(menuRoot, best, 32, UITheme.Yellow, TextAnchor.MiddleCenter, false);
             UIFactory.Place(bestText.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 120f), new Vector2(1600f, 50f));
 
-            TextMeshProUGUI company = UIFactory.CreateText(menuRoot, "MM'S GAMING CO", 26, UITheme.Dim, TextAnchor.LowerLeft, false, false);
-            UIFactory.Place(company.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(40f, 30f), new Vector2(600f, 40f));
-            TextMeshProUGUI version = UIFactory.CreateText(menuRoot, "V" + Application.version, 26, UITheme.Dim, TextAnchor.LowerRight, false, false);
-            UIFactory.Place(version.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-40f, 30f), new Vector2(400f, 40f));
+            TextMeshProUGUI company = UIFactory.CreateText(footerRoot, "MM'S GAMING CO", 26, UITheme.Dim, TextAnchor.LowerLeft, false, false);
+            UIFactory.Place(company.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(40f, 16f), new Vector2(600f, 40f));
+            TextMeshProUGUI version = UIFactory.CreateText(footerRoot, "V" + Application.version, 26, UITheme.Dim, TextAnchor.LowerRight, false, false);
+            UIFactory.Place(version.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-40f, 16f), new Vector2(400f, 40f));
 
             BuildCredits(canvas.transform);
             settings = SettingsPanel.Create(canvas.transform, ShowMenu);
@@ -177,19 +182,19 @@ namespace Com.MMsGamingCo.Ricomet
 
         private void OpenComets()
         {
-            menuRoot.gameObject.SetActive(false);
+            SetMenuVisible(false);
             comets.Show();
         }
 
         private void OpenStore()
         {
-            menuRoot.gameObject.SetActive(false);
+            SetMenuVisible(false);
             store.Show();
         }
 
         private void OpenLab()
         {
-            menuRoot.gameObject.SetActive(false);
+            SetMenuVisible(false);
             lab.Show();
         }
 
@@ -207,19 +212,25 @@ namespace Com.MMsGamingCo.Ricomet
 
         private void OpenSettings()
         {
-            menuRoot.gameObject.SetActive(false);
+            SetMenuVisible(false);
             settings.Show();
+        }
+
+        private void SetMenuVisible(bool visible)
+        {
+            menuRoot.gameObject.SetActive(visible);
+            footerRoot.gameObject.SetActive(visible);
         }
 
         private void ShowMenu()
         {
-            menuRoot.gameObject.SetActive(true);
+            SetMenuVisible(true);
             UIFactory.Select(playButton);
         }
 
         private void OpenCredits()
         {
-            menuRoot.gameObject.SetActive(false);
+            SetMenuVisible(false);
             creditsRoot.gameObject.SetActive(true);
             UIFactory.Select(creditsRoot.GetComponentInChildren<Button>());
         }
