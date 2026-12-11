@@ -1,5 +1,7 @@
 {
   "dependencies": {
+    "com.apple.unityplugin.core": "file:../ExternalPackages/com.apple.unityplugin.core-3.3.0.tgz",
+    "com.apple.unityplugin.gamekit": "file:../ExternalPackages/com.apple.unityplugin.gamekit-4.1.0.tgz",
     "com.unity.ai.navigation": "2.0.14",
     "com.unity.collab-proxy": "2.12.4",
     "com.unity.external-dependency-manager": "2.1.1",

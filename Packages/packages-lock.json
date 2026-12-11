@@ -1,5 +1,19 @@
 {
   "dependencies": {
+    "com.apple.unityplugin.core": {
+      "version": "file:com.apple.unityplugin.core",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {}
+    },
+    "com.apple.unityplugin.gamekit": {
+      "version": "file:com.apple.unityplugin.gamekit",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.apple.unityplugin.core": "3.3.0"
+      }
+    },
     "com.mmsgamingco.core": {
       "version": "file:com.mmsgamingco.core",
       "depth": 0,
