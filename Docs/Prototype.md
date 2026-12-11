@@ -160,6 +160,18 @@ Progress is saved in the `profile` slot. To start over, delete `profile.json` fr
 (`Application.persistentDataPath`). The bot playtest always uses a fresh profile.
 To try comets quickly, give yourself Shards in a debug build by editing `profile.json` (`shards`).
 
+## Daily Run, goals and style (0.9)
+
+- **DAILY**: today's Daily Run (unlocks after 3 runs). One attempt per UTC day; Nova, no Lab, no
+  revives. Starting it uses the attempt, so quitting doesn't give a retry.
+- **GOALS**: today's three missions, the Daily Run status and the six feats. A feat's upgrade
+  stays out of standard runs until it's earned.
+- **STYLE**: skins and trails. The menu comet shows what's equipped.
+- The **DAILY REWARD** popup appears on the first menu visit each UTC day.
+
+Testing without waiting a day: **Ricomet > Saves > Reset Today's Daily Run and Reward**, **Unlock
+Daily Run** and **Add 100 Prisms**.
+
 ## Store and ads
 
 Without the SDKs installed, the Editor uses a test store (free purchases) and test ads (a

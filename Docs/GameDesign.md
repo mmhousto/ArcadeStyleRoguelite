@@ -123,6 +123,12 @@ Victory > Endless mode (optional) or cash out
 | Endless | After first win | Score attack. |
 | Challenge Runs | Later update | Fixed rules, e.g. "no stopping" or "one shield". |
 
+**Built in 0.9:** Daily Run (main menu DAILY, or GOALS). Unlocks after 3 runs or a clear. One
+attempt per UTC day, used up when it starts. Everyone flies Nova with no Lab bonuses, the full
+upgrade pool, no revives and no ad rerolls, on the day's seed; endless after a clear still
+scores. Scores go to the recurring Game Center leaderboard `ricomet.leaderboard.daily`.
+Endless (after a win) has been in since 0.6.
+
 ---
 
 ## 5. Upgrades
@@ -274,10 +280,36 @@ achievements (7.3).
   with Ember"). Gives players goals and makes early runs simpler.
 - Game Center / Steam achievements mirror these.
 
+**Built in 0.9** (`FeatCatalog`, GOALS screen): six feats, each unlocking one upgrade and paying
+Prisms. Locked upgrades never appear in standard picks or the shop; the Daily Run always uses the
+full pool. Players from before 0.9 get the feats their best records already show.
+
+| ID | Feat | Goal | Unlocks | Prisms |
+|---|---|---|---|---|
+| `feat_prism` | Prism Breaker | Defeat the Prism | Heavy | 10 |
+| `feat_combo25` | Chain Reaction | Reach a 25 combo | Overload | 10 |
+| `feat_megakill` | Mega Kill | 5 enemies in one dash | Overdrive | 10 |
+| `feat_serpent` | Serpent Slayer | Defeat the Serpent | Mine Layer | 15 |
+| `feat_clear` | Core Breach | Clear a full run | Phase | 20 |
+| `feat_daily` | Daily Driver | Finish a Daily Run | Magnet | 10 |
+
 ### 7.4 Cosmetics
 
 Pure visual, no gameplay effect: comet skins, trail styles, impact effects, kill explosions,
 arena color themes, music tracks, profile banners. This is where most IAP lives (see 8).
+
+**Built in 0.9** (`CosmeticCatalog`, STYLE screen): comet skins and dash trails, bought with
+Shards or Prisms. Skins stay in cool colors (cyan, ice, lime, violet) so the comet never reads as
+an enemy, danger or pickup; two-color premium skins pulse. Abilities (Arc, Shockwave) stay cyan.
+
+| Skins | Price | Trails | Price |
+|---|---|---|---|
+| Cyan | Free | Cyan | Free |
+| Ice | 1,500 Shards | Lime | 1,500 Shards |
+| Lime | 2,500 Shards | Violet | 2,500 Shards |
+| Violet | 3,500 Shards | Comet Tail | 3,000 Shards |
+| Aurora (pulses) | 80 Prisms | Sunset | 60 Prisms |
+| Nebula (pulses) | 120 Prisms | Spectrum | 120 Prisms |
 
 ---
 
@@ -338,6 +370,11 @@ Product IDs and setup: `Docs/Monetization.md`.
 - A rotating **Store** with featured cosmetics refreshes daily to drive return visits.
 
 ### 8.4 Retention Hooks
+
+**Built in 0.9:** the Daily Run (4.1), 3 daily missions (`MissionCatalog`, 15 missions, Shards
+rewards, same three for everyone each UTC day, never two of a kind) and the 7-day login streak
+(50 / 75 / 100 / 125 / 150 / 200 / 250 Shards, plus 15 Prisms on day 7; missing a day restarts
+it). Prisms also come from feats and Prism packs (100 / 300 / 650).
 
 - Daily login streak (7-day cycle, Prisms on day 7).
 - Daily Run with leaderboard.

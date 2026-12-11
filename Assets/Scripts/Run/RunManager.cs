@@ -18,6 +18,8 @@ namespace Com.MMsGamingCo.Ricomet
         public static RunManager Instance { get { return _instance; } }
 
         public int Seed { get; private set; }
+        public RunMode Mode { get; private set; }
+        public bool IsDaily { get { return Mode == RunMode.Daily; } }
         /// <summary>Sparks to spend in the shop. Reset each run.</summary>
         public int Sparks { get; private set; }
         public int SparksEarned { get; private set; }
@@ -51,6 +53,12 @@ namespace Com.MMsGamingCo.Ricomet
         public bool IsVictory { get; private set; }
         public bool IsNewBest { get; private set; }
 
+        /// <summary>Running totals for missions and feats.</summary>
+        public RunStats Stats { get; private set; } = new RunStats();
+
+        /// <summary>Missions finished and feats earned this run, for the end screen.</summary>
+        public RunGoals Goals { get; private set; } = new RunGoals();
+
         /// <summary>Raised with the trick name when the player pulls one off, for HUD popups.</summary>
         public static event Action<string> trickPerformed;
 
@@ -65,6 +73,8 @@ namespace Com.MMsGamingCo.Ricomet
 
         private PrototypeTuning tuning;
         private bool runCounted = false;
+        private RunStats appliedStats = new RunStats();
+        private int dailyDay;
 
         #endregion
 
@@ -119,18 +129,31 @@ namespace Com.MMsGamingCo.Ricomet
 
         #region Public Methods
 
-        public void Setup(PrototypeTuning newTuning, int seed)
+        public void Setup(PrototypeTuning newTuning, int seed, RunMode mode = RunMode.Standard, int day = 0)
         {
             tuning = newTuning;
             Seed = seed;
+            Mode = mode;
+            dailyDay = day;
+            Stats.daily = IsDaily;
             Combo = new ComboTracker(tuning.comboWindow, tuning.maxComboMultiplier);
             Combo.milestoneReached += OnComboMilestone;
             Inventory = new UpgradeInventory();
             Save = SaveSystem.Load<PrototypeSave>(PrototypeSave.Slot);
 
             PlayerProfile profile = ProfileService.Current;
-            Comet = CometCatalog.GetOrDefault(profile.selectedComet);
-            Meta = MetaStats.Build(profile);
+            if (IsDaily)
+            {
+                // Same for everyone: starter comet, no Lab, every upgrade in the pool.
+                Comet = CometCatalog.GetOrDefault(CometCatalog.DefaultId);
+                Meta = new MetaStats();
+            }
+            else
+            {
+                Comet = CometCatalog.GetOrDefault(profile.selectedComet);
+                Meta = MetaStats.Build(profile);
+                Inventory.Locked = FeatRules.LockedUpgrades(profile);
+            }
             Sparks = Meta.startSparks;
         }
 
@@ -221,15 +244,17 @@ namespace Com.MMsGamingCo.Ricomet
             SaveSystem.Save(Save, PrototypeSave.Slot);
 
             AwardShards(victory);
+            ApplyGoals();
 
             if (firstEnd) ProfileService.RecordRunFinished();
-            GameServices.ReportRun(Score, SectorsCleared, victory || clearedRun, Combo.Best, ProfileService.Current.unlockedComets.Length);
+            GameServices.ReportRun(Score, SectorsCleared, victory || clearedRun, Combo.Best, ProfileService.Current.unlockedComets.Length, IsDaily);
         }
 
         /// <summary>Can the end screen offer a revive? Once per run, after a defeat.</summary>
         public bool CanRevive
         {
-            get { return IsOver && !IsVictory && !ReviveUsed && CometController.Instance != null && CometController.Instance.Health.IsDead; }
+            // No revives in the Daily Run: everyone gets one life on the leaderboard.
+            get { return IsOver && !IsVictory && !ReviveUsed && !IsDaily && CometController.Instance != null && CometController.Instance.Health.IsDead; }
         }
 
         /// <summary>Rewarded revive: the run continues with one shield. Shards already paid stay paid.</summary>
@@ -277,16 +302,33 @@ namespace Com.MMsGamingCo.Ricomet
             IsVictory = false;
         }
 
-        /// <summary>Starts a fresh run by reloading the scene.</summary>
+        /// <summary>Starts a fresh standard run by reloading the scene.</summary>
         public void Restart()
         {
-            SceneLoader.ReloadCurrentScene();
+            GameFlow.RestartRun();
         }
 
         #endregion
 
 
         #region Private Methods
+
+        /// <summary>Counts what's new since the last end (revive, endless) toward missions and feats.</summary>
+        private void ApplyGoals()
+        {
+            Stats.score = Score;
+            Stats.kills = Kills;
+            Stats.bestCombo = Combo.Best;
+            Stats.wavesCleared = WavesCleared;
+            Stats.sparksEarned = SparksEarned;
+            Stats.victory = Stats.victory || clearedRun;
+            Stats.runsFinished = 1;
+
+            RunGoals goals = ProfileService.ApplyRun(appliedStats, Stats, dailyDay);
+            appliedStats = Stats.Copy();
+            Goals.missions.AddRange(goals.missions);
+            Goals.feats.AddRange(goals.feats);
+        }
 
         private void OnEnemyKilled(Enemy enemy)
         {
@@ -300,7 +342,12 @@ namespace Com.MMsGamingCo.Ricomet
 
         private void OnDashEnded(Vector2 position, int kills)
         {
+            if (IsOver) return;
+            Stats.bestDashKills = Mathf.Max(Stats.bestDashKills, kills);
             if (kills < 3) return;
+
+            Stats.multiKills++;
+            if (kills >= 5) Stats.megaKills++;
 
             // Multi-kill bonus grows with each extra enemy.
             int bonus = (kills - 2) * 150;
@@ -317,6 +364,7 @@ namespace Com.MMsGamingCo.Ricomet
         private void OnWaveCleared(int waveNumber, int timeBonus)
         {
             WavesCleared++;
+            if (timeBonus > 0) Stats.fastClears++;
             if (timeBonus > 0)
                 trickPerformed?.Invoke("FAST CLEAR +" + timeBonus);
         }
@@ -330,6 +378,7 @@ namespace Com.MMsGamingCo.Ricomet
         {
             Save.bossesDefeated++;
             SectorsCleared++;
+            Stats.bossesDefeated++;
             Save.bestSector = Mathf.Max(Save.bestSector, SectorsCleared);
             string boss = WaveDirector.Instance != null ? BossIds.DisplayName(WaveDirector.Instance.Sector.bossId) : "BOSS";
             trickPerformed?.Invoke(boss + " DESTROYED");

@@ -8,6 +8,8 @@ namespace Com.MMsGamingCo.Ricomet
     public static class GameCenterIds
     {
         public const string BestScore = "ricomet.leaderboard.bestscore";
+        /// <summary>Recurring leaderboard that resets daily (set it up as recurring in App Store Connect).</summary>
+        public const string DailyRun = "ricomet.leaderboard.daily";
 
         public const string BeatPrism = "ricomet.achievement.prism";
         public const string BeatSerpent = "ricomet.achievement.serpent";

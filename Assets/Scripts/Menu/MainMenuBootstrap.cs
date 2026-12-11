@@ -8,8 +8,9 @@ namespace Com.MMsGamingCo.Ricomet
 
     /// <summary>
     /// Builds the main menu from code: the neon arena with an attract-mode comet in the
-    /// background, the title, Play / Comets / Lab / Store / Settings / Credits / Ranks or Quit, Shards, best
-    /// score and version.
+    /// background, the title, Play / Daily / Comets / Style / Lab / Store / Goals / Settings /
+    /// Credits / Ranks or Quit, Shards and Prisms, best score and version. Shows the daily login
+    /// reward when there's one to claim.
     /// Put this on one empty GameObject in the MainMenu scene.
     /// </summary>
     public class MainMenuBootstrap : MonoBehaviour
@@ -24,6 +25,11 @@ namespace Com.MMsGamingCo.Ricomet
         private CometsPanel comets;
         private LabPanel lab;
         private StorePanel store;
+        private StylePanel style;
+        private GoalsPanel goals;
+        private DailyRewardPopup dailyReward;
+        private Button dailyButton;
+        private TextMeshProUGUI dailyTxt;
         private TextMeshProUGUI shardsTxt;
         private TextMeshProUGUI cometTxt;
         private Button playButton;
@@ -51,7 +57,11 @@ namespace Com.MMsGamingCo.Ricomet
         private void Start()
         {
             GameAudio.PlayMusic(GameAudio.MenuMusic, 1f);
-            UIFactory.Select(playButton);
+            ProfileService.RefreshMissions();
+            if (dailyReward.ShowIfClaimable())
+                SetMenuVisible(false);
+            else
+                UIFactory.Select(playButton);
         }
 
         private void OnEnable()
@@ -91,25 +101,35 @@ namespace Com.MMsGamingCo.Ricomet
             UIFactory.Place(tagline.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -310f), new Vector2(1600f, 50f));
 
             RectTransform buttons = UIFactory.CreateRect("Buttons", menuRoot);
-            UIFactory.Place(buttons, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), new Vector2(0f, 170f), new Vector2(816f, 640f));
+            UIFactory.Place(buttons, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), new Vector2(0f, 170f), new Vector2(900f, 640f));
             UIFactory.AddVerticalLayout(buttons, 18f);
 
-            playButton = UIFactory.CreateButton(buttons, "PLAY", UITheme.Cyan, Play, 66);
-            UIFactory.SetLayoutHeight(playButton, 136f);
+            // Play and the Daily Run share the top row.
+            RectTransform playRow = UIFactory.CreateRect("Play Row", buttons);
+            UIFactory.AddHorizontalLayout(playRow, 18f);
+            UIFactory.SetLayoutHeight(playRow, 136f);
+            playButton = UIFactory.CreateButton(playRow, "PLAY", UITheme.Cyan, Play, 66);
+            SetSize(playButton, 560f, 136f);
+            dailyButton = UIFactory.CreateButton(playRow, "DAILY", UITheme.Yellow, PlayDaily, 44);
+            SetSize(dailyButton, 322f, 136f);
+            dailyTxt = dailyButton.GetComponentInChildren<TextMeshProUGUI>();
 
-            // Comets, Lab and Store side by side under Play.
+            // Comets, Style, Lab and Store under Play.
+            const float RowWidth = 211f;
             RectTransform metaRow = UIFactory.CreateRect("Meta Row", buttons);
             UIFactory.AddHorizontalLayout(metaRow, 18f);
             UIFactory.SetLayoutHeight(metaRow, 110f);
-            SetSize(UIFactory.CreateButton(metaRow, "COMETS", UITheme.Cyan, OpenComets, 40), 260f, 110f);
-            SetSize(UIFactory.CreateButton(metaRow, "LAB", UITheme.Yellow, OpenLab, 40), 260f, 110f);
-            SetSize(UIFactory.CreateButton(metaRow, "STORE", UITheme.Magenta, OpenStore, 40), 260f, 110f);
+            SetSize(UIFactory.CreateButton(metaRow, "COMETS", UITheme.Cyan, OpenComets, 38), RowWidth, 110f);
+            SetSize(UIFactory.CreateButton(metaRow, "STYLE", UITheme.Violet, OpenStyle, 38), RowWidth, 110f);
+            SetSize(UIFactory.CreateButton(metaRow, "LAB", UITheme.Yellow, OpenLab, 38), RowWidth, 110f);
+            SetSize(UIFactory.CreateButton(metaRow, "STORE", UITheme.Magenta, OpenStore, 38), RowWidth, 110f);
 
-            // Settings, Credits and Ranks (iOS) or Quit (desktop) share a row too.
+            // Goals, Settings, Credits and Ranks (iOS) or Quit (desktop).
             RectTransform optionsRow = UIFactory.CreateRect("Options Row", buttons);
             UIFactory.AddHorizontalLayout(optionsRow, 18f);
             UIFactory.SetLayoutHeight(optionsRow, 100f);
-            const float OptionWidth = 260f;
+            const float OptionWidth = RowWidth;
+            SetSize(UIFactory.CreateButton(optionsRow, "GOALS", UITheme.Cyan, OpenGoals, 32), OptionWidth, 100f);
             SetSize(UIFactory.CreateButton(optionsRow, "SETTINGS", UITheme.White, OpenSettings, 32), OptionWidth, 100f);
             SetSize(UIFactory.CreateButton(optionsRow, "CREDITS", UITheme.White, OpenCredits, 32), OptionWidth, 100f);
 #if UNITY_IOS
@@ -143,6 +163,9 @@ namespace Com.MMsGamingCo.Ricomet
             comets = CometsPanel.Create(canvas.transform, ShowMenu);
             lab = LabPanel.Create(canvas.transform, ShowMenu);
             store = StorePanel.Create(canvas.transform, ShowMenu);
+            style = StylePanel.Create(canvas.transform, ShowMenu);
+            goals = GoalsPanel.Create(canvas.transform, ShowMenu, PlayDaily);
+            dailyReward = DailyRewardPopup.Create(canvas.transform, ShowMenu);
         }
 
         private void BuildCredits(Transform canvas)
@@ -180,6 +203,39 @@ namespace Com.MMsGamingCo.Ricomet
             GameFlow.StartRun();
         }
 
+        /// <summary>Starts today's Daily Run, or opens Goals to show why it can't start (locked or played).</summary>
+        private void PlayDaily()
+        {
+            PlayerProfile profile = ProfileService.Current;
+            int today = DailyCalendar.Today();
+            if (DailyRunRules.CanStart(profile, today))
+            {
+                GameAudio.Play(GameAudio.WaveStart, 0.8f, 0f);
+                GameFlow.StartDailyRun();
+            }
+            else if (goals.gameObject.activeSelf)
+            {
+                // Pressed from Goals after today's run: show the leaderboards.
+                if (DailyRunRules.PlayedToday(profile, today)) GameServices.ShowLeaderboards();
+            }
+            else
+            {
+                OpenGoals();
+            }
+        }
+
+        private void OpenStyle()
+        {
+            SetMenuVisible(false);
+            style.Show();
+        }
+
+        private void OpenGoals()
+        {
+            SetMenuVisible(false);
+            goals.Show();
+        }
+
         private void OpenComets()
         {
             SetMenuVisible(false);
@@ -201,8 +257,13 @@ namespace Com.MMsGamingCo.Ricomet
         private void RefreshProfile()
         {
             PlayerProfile profile = ProfileService.Current;
-            shardsTxt.text = MetaMenuText.Shards(profile.shards);
+            shardsTxt.text = MetaMenuText.Balance(profile);
             cometTxt.text = "FLYING " + CometCatalog.GetOrDefault(profile.selectedComet).displayName.ToUpperInvariant();
+
+            int today = DailyCalendar.Today();
+            bool available = DailyRunRules.CanStart(profile, today);
+            dailyTxt.text = available ? "DAILY" : DailyRunRules.IsUnlocked(profile) ? "DAILY DONE" : "DAILY LOCKED";
+            UIFactory.SetTextColor(dailyTxt, available ? UITheme.Yellow : NeonColors.Disabled);
         }
 
         private void OnProfileChanged(PlayerProfile profile)

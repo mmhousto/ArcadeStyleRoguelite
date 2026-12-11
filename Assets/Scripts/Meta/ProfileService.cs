@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Com.MMsGamingCo.Core;
 
 namespace Com.MMsGamingCo.Ricomet
@@ -27,6 +28,7 @@ namespace Com.MMsGamingCo.Ricomet
                 {
                     current = SaveSystem.Load<PlayerProfile>(PlayerProfile.Slot);
                     if (current.firstPlayTicks == 0) current.firstPlayTicks = DateTime.UtcNow.Ticks;
+                    BackfillFeats(current);
                 }
                 return current;
             }
@@ -107,6 +109,78 @@ namespace Com.MMsGamingCo.Ricomet
             if (amount <= 0) return;
             Current.Earn(amount);
             Save();
+        }
+
+        public static void EarnPrisms(int amount)
+        {
+            if (amount <= 0) return;
+            Current.EarnPrisms(amount);
+            Save();
+        }
+
+        public static bool BuyCosmetic(CosmeticDefinition item)
+        {
+            if (!MetaShop.BuyCosmetic(Current, item)) return false;
+            Save();
+            return true;
+        }
+
+        public static bool EquipCosmetic(CosmeticDefinition item)
+        {
+            if (!MetaShop.Equip(Current, item)) return false;
+            Save();
+            return true;
+        }
+
+        /// <summary>Starts today's missions if needed (saves only when they change).</summary>
+        public static void RefreshMissions()
+        {
+            if (MissionBoard.EnsureDay(Current, DailyCalendar.Today())) Save();
+        }
+
+        /// <summary>Claims today's login reward. Returns it, or a reward with day 0 if already claimed.</summary>
+        public static StreakReward ClaimLoginReward()
+        {
+            StreakReward reward = LoginStreak.Claim(Current, DailyCalendar.Today());
+            if (reward.day > 0) Save();
+            return reward;
+        }
+
+        /// <summary>Uses up today's Daily Run attempt.</summary>
+        public static void StartDailyRun(int day)
+        {
+            DailyRunRules.Start(Current, day);
+            Save();
+        }
+
+        /// <summary>
+        /// Counts what a run did since the last snapshot toward missions and feats, and records
+        /// the Daily Run score. Saves once.
+        /// </summary>
+        public static RunGoals ApplyRun(RunStats before, RunStats after, int dailyDay)
+        {
+            var goals = new RunGoals
+            {
+                missions = MissionBoard.Apply(Current, DailyCalendar.Today(), before, after),
+                feats = FeatRules.Apply(Current, after),
+            };
+            if (after.daily) DailyRunRules.RecordScore(Current, dailyDay, after.score);
+            Save();
+            return goals;
+        }
+
+        /// <summary>
+        /// Players from before 0.9 already beat bosses and cleared runs. Grant those feats once,
+        /// so their upgrades aren't suddenly locked.
+        /// </summary>
+        private static void BackfillFeats(PlayerProfile profile)
+        {
+            if (profile.featsBackfilled) return;
+            PrototypeSave records = SaveSystem.Load<PrototypeSave>(PrototypeSave.Slot);
+            foreach (string id in FeatRules.FromRecords(records.bestSector, records.bestCombo))
+                profile.AddFeat(id);
+            profile.featsBackfilled = true;
+            SaveSystem.Save(profile, PlayerProfile.Slot);
         }
     }
 

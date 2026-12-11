@@ -2,7 +2,7 @@ namespace Com.MMsGamingCo.Ricomet
 {
 
     /// <summary>
-    /// Rules for spending Shards: unlocking comets and buying Lab levels. Pure, so it's tested;
+    /// Rules for spending Shards and Prisms: comets, Lab levels and cosmetics. Pure, so it's tested;
     /// ProfileService saves the result.
     /// </summary>
     public static class MetaShop
@@ -39,6 +39,31 @@ namespace Com.MMsGamingCo.Ricomet
             int level = profile.GetLabLevel(upgrade.id);
             if (!profile.Spend(upgrade.NextCost(level))) return false;
             profile.SetLabLevel(upgrade.id, level + 1);
+            return true;
+        }
+
+        public static bool CanBuyCosmetic(PlayerProfile profile, CosmeticDefinition item)
+        {
+            if (profile == null || item == null || profile.OwnsCosmetic(item.id)) return false;
+            return profile.shards >= item.shards && profile.prisms >= item.prisms;
+        }
+
+        /// <summary>Buys a cosmetic with Shards or Prisms and equips it.</summary>
+        public static bool BuyCosmetic(PlayerProfile profile, CosmeticDefinition item)
+        {
+            if (!CanBuyCosmetic(profile, item)) return false;
+            if (item.shards > 0 && !profile.Spend(item.shards)) return false;
+            if (item.prisms > 0 && !profile.SpendPrisms(item.prisms)) return false;
+            profile.AddCosmetic(item.id);
+            Equip(profile, item);
+            return true;
+        }
+
+        public static bool Equip(PlayerProfile profile, CosmeticDefinition item)
+        {
+            if (profile == null || item == null || !profile.OwnsCosmetic(item.id)) return false;
+            if (item.slot == CosmeticSlot.Skin) profile.selectedSkin = item.id;
+            else profile.selectedTrail = item.id;
             return true;
         }
     }

@@ -43,6 +43,9 @@ public class MonetizationTests
         Assert.AreEqual("com.mmsgamingco.ricomet.shards3000", StoreCatalog.ShardsMedium);
         Assert.AreEqual("com.mmsgamingco.ricomet.shards6500", StoreCatalog.ShardsLarge);
         Assert.AreEqual("com.mmsgamingco.ricomet.shards14000", StoreCatalog.ShardsHuge);
+        Assert.AreEqual("com.mmsgamingco.ricomet.prisms100", StoreCatalog.PrismsSmall);
+        Assert.AreEqual("com.mmsgamingco.ricomet.prisms300", StoreCatalog.PrismsMedium);
+        Assert.AreEqual("com.mmsgamingco.ricomet.prisms650", StoreCatalog.PrismsLarge);
     }
 
     [Test]
@@ -207,7 +210,7 @@ public class MonetizationTests
     #region Save Format
 
     [Test]
-    public void SchemaOneProfileUpgradesToSchemaTwo()
+    public void SchemaOneProfileUpgradesToCurrent()
     {
         // A 0.7 profile: no store or ad fields.
         string json = "{\"schemaVersion\":1,\"lastSavedTicks\":5,\"shards\":250,\"totalShardsEarned\":400," +
@@ -215,7 +218,7 @@ public class MonetizationTests
         PlayerProfile profile = JsonUtility.FromJson<PlayerProfile>(json);
         profile.Normalize();
 
-        Assert.AreEqual(2, profile.schemaVersion);
+        Assert.AreEqual(profile.CurrentSchemaVersion, profile.schemaVersion);
         Assert.AreEqual(250, profile.shards);
         Assert.AreEqual("comet_volt", profile.selectedComet);
         Assert.AreEqual(1, profile.GetLabLevel("lab_focus"));

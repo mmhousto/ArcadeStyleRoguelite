@@ -28,6 +28,9 @@ package is installed, then takes over automatically. Nothing else in the game re
    | `com.mmsgamingco.ricomet.shards3000` | Consumable | $4.99 | 3,000 Shards |
    | `com.mmsgamingco.ricomet.shards6500` | Consumable | $9.99 | 6,500 Shards |
    | `com.mmsgamingco.ricomet.shards14000` | Consumable | $19.99 | 14,000 Shards |
+   | `com.mmsgamingco.ricomet.prisms100` | Consumable | $1.99 | 100 Prisms (0.9) |
+   | `com.mmsgamingco.ricomet.prisms300` | Consumable | $4.99 | 300 Prisms (0.9) |
+   | `com.mmsgamingco.ricomet.prisms650` | Consumable | $9.99 | 650 Prisms (0.9) |
 
 3. Test on a device with a Sandbox account (Settings > App Store > Sandbox Account).
 
@@ -87,6 +90,8 @@ backgrounded. High scores (`PrototypeSave`) stay local for now. The bot playtest
 
 1. App Store Connect > your app > Game Center: enable it, and create:
    - Leaderboard `ricomet.leaderboard.bestscore` (high score, integer).
+   - Leaderboard `ricomet.leaderboard.daily` (0.9): a **recurring** leaderboard, high score,
+     integer, resetting every day at 00:00 UTC (the Daily Run changes at UTC midnight).
    - Achievements `ricomet.achievement.prism`, `.serpent`, `.clearrun`, `.combo50`, `.combo100`,
      `.newcomet`.
 2. In Xcode, add the Game Center capability to the generated project.
@@ -113,5 +118,7 @@ already has an account (another device), the game switches to it and merges the 
 - Editor: Store buys are free; each grants once. Test ads show a 2 s card; Skip gives no reward.
 - Delete `profile.json` to test the first-3-runs and first-day interstitial rules (or edit
   `runsFinished`, `firstPlayTicks` in it).
+- Editor menu **Ricomet > Saves**: Reset Today's Daily Run and Reward, Unlock Daily Run, Add 100
+  Prisms, for testing daily content without waiting a day.
 - Device (sandbox): buy each product, kill the app during a purchase, relaunch: granted once.
   Restore on a fresh install: non-consumables come back, Shard packs don't.

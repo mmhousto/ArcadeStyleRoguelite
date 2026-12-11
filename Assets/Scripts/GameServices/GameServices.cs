@@ -44,13 +44,16 @@ namespace Com.MMsGamingCo.Ricomet
             });
         }
 
-        /// <summary>Reports a finished run: score to the leaderboard and any achievements earned.</summary>
-        public static void ReportRun(int score, int sectorsCleared, bool victory, int bestCombo, int cometsOwned)
+        /// <summary>Reports a finished run: score to the leaderboards and any achievements earned.</summary>
+        public static void ReportRun(int score, int sectorsCleared, bool victory, int bestCombo, int cometsOwned, bool daily)
         {
             if (!IsSignedIn) return;
 
             if (score > 0)
+            {
                 Social.ReportScore(score, GameCenterIds.BestScore, success => { });
+                if (daily) Social.ReportScore(score, GameCenterIds.DailyRun, success => { });
+            }
 
             foreach (string id in GameServiceRules.AchievementsForRun(sectorsCleared, victory, bestCombo, cometsOwned))
             {

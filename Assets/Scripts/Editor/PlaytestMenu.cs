@@ -76,7 +76,33 @@ namespace Com.MMsGamingCo.Ricomet.Editor
                 SaveSystem.Delete(PrototypeSave.Slot);
         }
 
-        private static void Play(bool bot)
+        [MenuItem("Ricomet/Saves/Reset Today's Daily Run and Reward", false, 42)]
+        public static void ResetDaily()
+        {
+            // Lets the Daily Run, login reward and missions be tested again without waiting a day.
+            PlayerProfile profile = ProfileService.Current;
+            profile.lastDailyDay = 0;
+            profile.lastLoginDay = 0;
+            profile.missionDay = 0;
+            ProfileService.Save();
+            EditorUtility.DisplayDialog("Ricomet", "Today's Daily Run, login reward and missions are reset.", "OK");
+        }
+
+        [MenuItem("Ricomet/Saves/Unlock Daily Run", false, 43)]
+        public static void UnlockDaily()
+        {
+            PlayerProfile profile = ProfileService.Current;
+            profile.runsFinished = System.Math.Max(profile.runsFinished, DailyRunRules.RunsToUnlock);
+            ProfileService.Save();
+        }
+
+        [MenuItem("Ricomet/Saves/Add 100 Prisms", false, 44)]
+        public static void AddPrisms()
+        {
+            ProfileService.EarnPrisms(100);
+        }
+
+                private static void Play(bool bot)
         {
             if (EditorApplication.isPlaying) return;
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;

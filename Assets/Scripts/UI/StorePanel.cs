@@ -7,7 +7,7 @@ namespace Com.MMsGamingCo.Ricomet
 {
 
     /// <summary>
-    /// Main menu store: Starter Pack, Remove Ads, Comet Bundle and Shard packs, with localized
+    /// Main menu store: Starter Pack, Remove Ads, Comet Bundle, Shard and Prism packs, with localized
     /// prices from the store and a Restore Purchases button (Apple requires one).
     /// </summary>
     public class StorePanel : MonoBehaviour
@@ -95,22 +95,30 @@ namespace Com.MMsGamingCo.Ricomet
             UIFactory.Place(title.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(60f, -24f), new Vector2(800f, 84f));
             shardsTxt = MetaMenuText.CreateShards(frame.transform);
 
-            // Bundles across the top, Shard packs below.
+            // Bundles across the top, then Shard packs, then Prism packs.
             var bundles = new List<StoreProduct>();
-            var packs = new List<StoreProduct>();
+            var shardPacks = new List<StoreProduct>();
+            var prismPacks = new List<StoreProduct>();
             foreach (StoreProduct product in StoreCatalog.All)
-                (product.kind == StoreProductKind.NonConsumable ? bundles : packs).Add(product);
+            {
+                if (product.kind == StoreProductKind.NonConsumable) bundles.Add(product);
+                else if (StoreCatalog.IsPrismPack(product.id)) prismPacks.Add(product);
+                else shardPacks.Add(product);
+            }
 
-            AddRow(frame.transform, bundles, -130f, 520f, 300f, UITheme.Magenta);
-            AddRow(frame.transform, packs, -460f, 380f, 270f, UITheme.Yellow);
+            AddRow(frame.transform, bundles, -120f, 520f, 250f, UITheme.Magenta);
+            AddRow(frame.transform, shardPacks, -390f, 380f, 220f, UITheme.Yellow);
+            AddRow(frame.transform, prismPacks, -628f, 380f, 220f, UITheme.Violet);
 
-            statusTxt = UIFactory.CreateText(frame.transform, "", 30, UITheme.White, TextAnchor.MiddleCenter, false, false);
-            UIFactory.Place(statusTxt.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 135f), new Vector2(1500f, 50f));
+            // Status sits between the title and the balance.
+            statusTxt = UIFactory.CreateText(frame.transform, "", 28, UITheme.White, TextAnchor.MiddleCenter, false, false);
+            UIFactory.Place(statusTxt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(700f, 50f));
+            UIFactory.FitText(statusTxt, 18f);
 
             Button restore = UIFactory.CreateButton(frame.transform, "Restore Purchases", UITheme.White, Restore, 30);
-            UIFactory.Place((RectTransform)restore.transform, new Vector2(0.5f, 0f), new Vector2(1f, 0f), new Vector2(-15f, 30f), new Vector2(440f, 90f));
+            UIFactory.Place((RectTransform)restore.transform, new Vector2(0.5f, 0f), new Vector2(1f, 0f), new Vector2(-15f, 20f), new Vector2(440f, 84f));
             backButton = UIFactory.CreateButton(frame.transform, "Back", UITheme.White, Back, 38);
-            UIFactory.Place((RectTransform)backButton.transform, new Vector2(0.5f, 0f), new Vector2(0f, 0f), new Vector2(15f, 30f), new Vector2(440f, 90f));
+            UIFactory.Place((RectTransform)backButton.transform, new Vector2(0.5f, 0f), new Vector2(0f, 0f), new Vector2(15f, 20f), new Vector2(440f, 84f));
         }
 
         private void AddRow(Transform parent, List<StoreProduct> products, float top, float width, float height, Color color)
@@ -133,11 +141,11 @@ namespace Com.MMsGamingCo.Ricomet
             UIFactory.FitText(nameTxt, 26f);
 
             TextMeshProUGUI descriptionTxt = UIFactory.CreateText(panel.transform, product.description, 26, UITheme.White, TextAnchor.UpperCenter, false, false);
-            UIFactory.Place(descriptionTxt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -90f), new Vector2(textWidth, size.y - 210f));
+            UIFactory.Place(descriptionTxt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -84f), new Vector2(textWidth, size.y - 186f));
             UIFactory.FitText(descriptionTxt, 18f);
 
             card.button = UIFactory.CreateButton(panel.transform, "", color, () => Buy(card), 34);
-            UIFactory.Place((RectTransform)card.button.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 22f), new Vector2(size.x - 80f, 84f));
+            UIFactory.Place((RectTransform)card.button.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 18f), new Vector2(size.x - 80f, 84f));
             card.buttonTxt = card.button.GetComponentInChildren<TextMeshProUGUI>();
             return card;
         }
@@ -145,7 +153,7 @@ namespace Com.MMsGamingCo.Ricomet
         private void Refresh()
         {
             PlayerProfile profile = ProfileService.Current;
-            if (shardsTxt != null) shardsTxt.text = MetaMenuText.Shards(profile.shards);
+            if (shardsTxt != null) shardsTxt.text = MetaMenuText.Balance(profile);
 
             foreach (Card card in cards)
             {

@@ -2,13 +2,35 @@
 
 Versions are 0.x during development; 1.0 is launch. Each version has its own `v<version>` branch.
 
-## Since 0.8 (on Chad)
+## 0.9: Modes, retention, unlocks and cosmetics
 
-- Comet and Lab prices raised about 3x (everything now costs about 33,000 Shards), so the
-  14,000 Shard pack no longer buys it all. Comets: Volt 800, Ember 1,200, Glacier 1,800,
-  Gemini 2,500, Void 3,500.
-- Menu footer sits under the home bar inset; tighter Shards padding; larger main menu buttons.
-- Button frames no longer show seam lines; recolored text gets a matching glow.
+- **Daily Run** (main menu DAILY): one attempt per UTC day on a seed shared by everyone, flying
+  Nova with no Lab, the full upgrade pool, no revives and no ad rerolls. Unlocks after 3 runs or
+  a clear. Scores go to the daily Game Center leaderboard `ricomet.leaderboard.daily`.
+- **Daily missions** (GOALS): three a day from 15 (kills, multi kills, mega kill, combo, waves,
+  fast clears, bosses, runs, Sparks), paying 40-120 Shards. Progress adds up across runs; a
+  revived or endless run only counts what's new. Finished missions show on the end screen.
+- **Login streak**: a DAILY REWARD popup on the main menu, 7 days from 50 to 250 Shards, plus 15
+  Prisms on day 7. Missing a day restarts it.
+- **Feats unlock upgrades** (GOALS): Heavy, Overload, Overdrive, Mine Layer, Phase and Magnet
+  start locked and are earned by beating the Prism, a 25 combo, a mega kill, beating the
+  Serpent, clearing a run and finishing a Daily Run. Each pays 10-20 Prisms. Existing players
+  get the feats their records already show.
+- **Prisms**: premium currency, shown in violet next to Shards. From feats, the day 7 reward and
+  three new Prism packs (100 / 300 / 650 at $1.99 / $4.99 / $9.99).
+- **Style** (main menu STYLE): six comet skins and six dash trails for Shards or Prisms. The menu
+  comet previews what's equipped.
+- **Main menu**: PLAY and DAILY on top; COMETS / STYLE / LAB / STORE; GOALS / SETTINGS / CREDITS
+  / RANKS. The store adds a Prism pack row.
+- **Profile schema 3**: Prisms, feats, cosmetics, missions, streak and Daily Run state. Cloud
+  merge keeps feats and cosmetics from both devices, and a reward or Daily Run used on either
+  stays used.
+- Editor menu **Ricomet > Saves**: reset today's Daily Run and reward, unlock the Daily Run, add
+  Prisms.
+- Since 0.8: Comet and Lab prices raised about 3x (everything costs about 33,000 Shards, so the
+  14,000 pack no longer buys it all); menu footer under the home bar inset; tighter Shards
+  padding; larger main menu buttons; no seam lines on button frames; recolored text gets a
+  matching glow.
 
 ## 0.8: Store, ads and services
 

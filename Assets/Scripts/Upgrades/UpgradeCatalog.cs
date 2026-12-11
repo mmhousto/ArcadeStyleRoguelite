@@ -181,7 +181,7 @@ namespace Com.MMsGamingCo.Ricomet
             {
                 // Evolutions never come up by chance; only when earned (below).
                 if (upgrade.IsEvolution) continue;
-                if (inventory == null || inventory.CanTake(upgrade))
+                if (inventory == null || inventory.CanOffer(upgrade))
                     candidates.Add(upgrade);
             }
 
@@ -223,7 +223,7 @@ namespace Com.MMsGamingCo.Ricomet
             if (inventory == null) return null;
             foreach (UpgradeDefinition upgrade in All)
             {
-                if (upgrade.IsEvolution && inventory.HasAll(upgrade.requires) && inventory.CanTake(upgrade))
+                if (upgrade.IsEvolution && inventory.HasAll(upgrade.requires) && inventory.CanOffer(upgrade))
                     return upgrade;
             }
             return null;

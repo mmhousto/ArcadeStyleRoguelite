@@ -28,6 +28,15 @@ namespace Com.MMsGamingCo.Ricomet
             return upgrade != null && GetStacks(upgrade.id) < upgrade.maxStacks;
         }
 
+        /// <summary>Upgrades not yet unlocked by feats. They're never offered, but can still be given.</summary>
+        public HashSet<string> Locked { get; set; } = new HashSet<string>();
+
+        /// <summary>Can this come up in an upgrade pick or the shop?</summary>
+        public bool CanOffer(UpgradeDefinition upgrade)
+        {
+            return CanTake(upgrade) && (Locked == null || !Locked.Contains(upgrade.id));
+        }
+
         /// <summary>Adds one stack. Returns false if the upgrade is unknown or maxed.</summary>
         public bool Add(string id)
         {

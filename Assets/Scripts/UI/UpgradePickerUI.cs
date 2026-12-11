@@ -99,7 +99,8 @@ namespace Com.MMsGamingCo.Ricomet
 
             // Once per run, a rewarded ad buys a free reroll when the free ones are gone.
             bool bot = CometController.Instance != null && CometController.Instance.IsBotControlled;
-            bool offerAd = !bot && director.RerollsLeft == 0 && !director.AdRerollUsed && AdsService.CanOfferRewarded(AdPlacement.Reroll);
+            bool daily = RunManager.Instance != null && RunManager.Instance.IsDaily;
+            bool offerAd = !bot && !daily && director.RerollsLeft == 0 && !director.AdRerollUsed && AdsService.CanOfferRewarded(AdPlacement.Reroll);
             adRerollButton.gameObject.SetActive(offerAd);
             adRerollButton.GetComponentInChildren<TextMeshProUGUI>().text = ProfileService.Current.RewardsWithoutAds ? "BONUS REROLL" : "FREE REROLL (AD)";
             UIFactory.Place((RectTransform)rerollButton.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(offerAd ? -250f : 0f, 60f), new Vector2(460f, 100f));

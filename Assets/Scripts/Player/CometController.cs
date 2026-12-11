@@ -85,6 +85,7 @@ namespace Com.MMsGamingCo.Ricomet
 
         // Visuals
         private NeonShape body;
+        private CosmeticDefinition skin;
         private NeonShape barrier;
         private LineRenderer aimLine;
         private LineRenderer focusRing;
@@ -525,7 +526,8 @@ namespace Com.MMsGamingCo.Ricomet
 
         private void BuildVisuals()
         {
-            body = NeonShape.Create(transform, "comet", tuning.cometRadius, ShapeFactory.Circle(tuning.cometRadius, 20), NeonColors.Player, 10, 0.1f);
+            skin = PlayerLook.Skin;
+            body = NeonShape.Create(transform, "comet", tuning.cometRadius, ShapeFactory.Circle(tuning.cometRadius, 20), PlayerLook.Body(skin, 0f), 10, 0.1f);
             barrier = NeonShape.Create(transform, "barrier", tuning.cometRadius * 1.25f, ShapeFactory.RegularPolygon(tuning.cometRadius * 1.5f, 6, 30f), NeonColors.WithAlpha(NeonColors.Player, 0.6f), 9, 0.05f);
             barrier.SetVisible(false);
 
@@ -541,8 +543,7 @@ namespace Com.MMsGamingCo.Ricomet
             trail.time = 0.25f;
             trail.startWidth = tuning.cometRadius * 1.6f;
             trail.endWidth = 0f;
-            trail.startColor = NeonColors.Player;
-            trail.endColor = NeonColors.WithAlpha(NeonColors.Player, 0f);
+            trail.colorGradient = PlayerLook.TrailGradient(PlayerLook.Trail);
             trail.sortingOrder = 8;
             trail.emitting = false;
         }
@@ -571,7 +572,7 @@ namespace Com.MMsGamingCo.Ricomet
                 chargePips[i].transform.localPosition = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (tuning.cometRadius + 0.35f);
 
                 float fill = Mathf.Clamp01(Energy.Current - i);
-                Color pipColor = fill >= 1f ? NeonColors.Player : NeonColors.WithAlpha(NeonColors.Disabled, 0.25f + 0.5f * fill);
+                Color pipColor = fill >= 1f ? PlayerLook.Body(skin, Time.time) : NeonColors.WithAlpha(NeonColors.Disabled, 0.25f + 0.5f * fill);
                 chargePips[i].SetColor(pipColor);
             }
 
@@ -581,7 +582,8 @@ namespace Com.MMsGamingCo.Ricomet
             body.SetVisible(!blinkOff && !Health.IsDead);
             barrier.SetVisible(Health.BarrierCharges > 0 && !Health.IsDead);
             if (Health.BarrierCharges > 0) barrier.transform.Rotate(0f, 0f, 40f * Time.deltaTime);
-            body.SetColor(Health.IsInvulnerable && GameSettings.ReduceFlashing ? NeonColors.WithAlpha(NeonColors.Player, 0.5f) : NeonColors.Player);
+            Color bodyColor = PlayerLook.Body(skin, Time.time);
+            body.SetColor(Health.IsInvulnerable && GameSettings.ReduceFlashing ? NeonColors.WithAlpha(bodyColor, 0.5f) : bodyColor);
         }
 
         private void SetAimVisuals(bool show)
@@ -592,7 +594,7 @@ namespace Com.MMsGamingCo.Ricomet
 
         private void DrawAimPreview()
         {
-            Color color = Energy.CanDash ? NeonColors.Player : NeonColors.Disabled;
+            Color color = Energy.CanDash ? PlayerLook.Body(skin, Time.time) : NeonColors.Disabled;
             aimLine.startColor = color;
             aimLine.endColor = NeonColors.WithAlpha(color, 0.1f);
 

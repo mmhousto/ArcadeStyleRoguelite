@@ -122,7 +122,7 @@ namespace Com.MMsGamingCo.Ricomet
         private void Refresh()
         {
             PlayerProfile profile = ProfileService.Current;
-            if (shardsTxt != null) shardsTxt.text = MetaMenuText.Shards(profile.shards);
+            if (shardsTxt != null) shardsTxt.text = MetaMenuText.Balance(profile);
 
             foreach (Row row in rows)
             {

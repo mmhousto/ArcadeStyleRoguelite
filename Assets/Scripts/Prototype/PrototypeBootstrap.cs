@@ -35,6 +35,8 @@ namespace Com.MMsGamingCo.Ricomet
             PrototypeTuning settings = PrototypeTuning.Instance;
             int chosenSeed = seedOverride ?? seed;
             int runSeed = chosenSeed != 0 ? chosenSeed : SeededRandom.NewSeed();
+            RunMode mode = seedOverride == null ? GameFlow.Mode : RunMode.Standard;
+            if (mode == RunMode.Daily) runSeed = DailyRunRules.Seed(GameFlow.DailyDay);
 
             bool bot = botOverride ?? botPlays;
 #if UNITY_EDITOR
@@ -52,7 +54,7 @@ namespace Com.MMsGamingCo.Ricomet
             CreateChild<EffectSpawner>("Effects");
             CreateChild<ParticleBursts>("Particles");
             CreateChild<SparkSpawner>("Sparks");
-            CreateChild<RunManager>("Run Manager").Setup(settings, runSeed);
+            CreateChild<RunManager>("Run Manager").Setup(settings, runSeed, mode, GameFlow.DailyDay);
             CometController comet = CreateChild<CometController>("Comet");
             comet.Setup(settings);
             RunManager.Instance.ApplyLoadout();
@@ -82,7 +84,7 @@ namespace Com.MMsGamingCo.Ricomet
                 botDirector.autoRestart = botOverride == null;
             }
 
-            Debug.Log("Ricomet prototype started. Seed " + runSeed + (bot ? " (bot playing)" : ""));
+            Debug.Log("Ricomet " + mode + " run started. Seed " + runSeed + (bot ? " (bot playing)" : ""));
         }
 
         private void SetupCamera(PrototypeTuning settings)

@@ -18,6 +18,8 @@ namespace Com.MMsGamingCo.Ricomet
         public static readonly Color Magenta = new Color(1f, 0.18f, 0.6f);
         public static readonly Color Orange = new Color(1f, 0.42f, 0f);
         public static readonly Color Yellow = new Color(1f, 0.9f, 0f);
+        /// <summary>Prisms, the premium currency.</summary>
+        public static readonly Color Violet = new Color(0.62f, 0.5f, 1f);
         public static readonly Color White = Color.white;
         public static readonly Color Dim = new Color(1f, 1f, 1f, 0.55f);
         public static readonly Color PanelFill = new Color(0.03f, 0.03f, 0.09f, 0.88f);

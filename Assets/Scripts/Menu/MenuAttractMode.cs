@@ -43,20 +43,36 @@ namespace Com.MMsGamingCo.Ricomet
                 floaters.Add(floater);
             }
 
-            comet = NeonShape.Create(transform, "comet", CometRadius, ShapeFactory.Circle(CometRadius, 20), NeonColors.Player, 10, 0.1f);
+            comet = NeonShape.Create(transform, "comet", CometRadius, ShapeFactory.Circle(CometRadius, 20), PlayerLook.Body(0f), 10, 0.1f);
             trail = comet.gameObject.AddComponent<TrailRenderer>();
             trail.sharedMaterial = ShapeFactory.LineMaterial;
             trail.time = 0.3f;
             trail.startWidth = CometRadius * 1.6f;
             trail.endWidth = 0f;
-            trail.startColor = NeonColors.Player;
-            trail.endColor = NeonColors.WithAlpha(NeonColors.Player, 0f);
+            trail.colorGradient = PlayerLook.TrailGradient(PlayerLook.Trail);
             trail.sortingOrder = 8;
+        }
+
+        // The menu comet previews the equipped skin and trail.
+        private void OnEnable()
+        {
+            ProfileService.profileChanged += OnProfileChanged;
+        }
+
+        private void OnDisable()
+        {
+            ProfileService.profileChanged -= OnProfileChanged;
+        }
+
+        private void OnProfileChanged(PlayerProfile profile)
+        {
+            if (trail != null) trail.colorGradient = PlayerLook.TrailGradient(PlayerLook.Trail);
         }
 
         private void Update()
         {
             float dt = Time.deltaTime;
+            if (comet != null) comet.SetColor(PlayerLook.Body(Time.time));
 
             foreach (Floater floater in floaters)
             {
