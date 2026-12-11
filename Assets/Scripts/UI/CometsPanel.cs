@@ -142,7 +142,7 @@ namespace Com.MMsGamingCo.Ricomet
         private static void SetButton(Card card, string label, Color color, bool interactable)
         {
             card.buttonTxt.text = label;
-            card.buttonTxt.color = color;
+            UIFactory.SetTextColor(card.buttonTxt, color);
             card.button.interactable = interactable;
         }
 

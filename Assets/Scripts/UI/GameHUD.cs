@@ -523,7 +523,7 @@ namespace Com.MMsGamingCo.Ricomet
         private void ShowBanner(string title, string subtitle, Color color)
         {
             bannerText.text = title;
-            bannerText.color = color;
+            UIFactory.SetTextColor(bannerText, color);
             bannerSubText.text = subtitle;
             bannerTimer = BannerTime;
         }

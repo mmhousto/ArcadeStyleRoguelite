@@ -115,7 +115,7 @@ namespace Com.MMsGamingCo.Ricomet
                 UIFactory.Place(rect, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(40f, 30f), new Vector2(width, height));
             else
                 UIFactory.Place(rect, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 100f), new Vector2(width, height));
-            hintText.color = showHint ? UITheme.White : UITheme.Yellow;
+            UIFactory.SetTextColor(hintText, showHint ? UITheme.White : UITheme.Yellow);
             hintText.alignment = showHint ? TMPro.TextAlignmentOptions.Left : TMPro.TextAlignmentOptions.Center;
             // "Nice!" floats on its own, without the panel behind it.
             panel.enabled = showHint;

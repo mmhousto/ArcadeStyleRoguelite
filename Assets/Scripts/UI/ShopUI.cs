@@ -161,7 +161,7 @@ namespace Com.MMsGamingCo.Ricomet
             card.kind.color = color;
             card.level.color = UITheme.Cyan;
             card.price.text = offer.sold ? "SOLD" : offer.price + " SPARKS";
-            card.price.color = offer.sold ? UITheme.Dim : UITheme.Yellow;
+            UIFactory.SetTextColor(card.price, offer.sold ? UITheme.Dim : UITheme.Yellow);
         }
 
         private void Buy(int index)

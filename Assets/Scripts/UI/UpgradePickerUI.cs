@@ -147,7 +147,7 @@ namespace Com.MMsGamingCo.Ricomet
 
             int owned = inventory != null ? inventory.GetStacks(upgrade.id) : 0;
             card.level.text = owned == 0 ? "NEW" : "LEVEL " + (owned + 1) + " / " + upgrade.maxStacks;
-            card.level.color = owned == 0 ? UITheme.Yellow : UITheme.Cyan;
+            UIFactory.SetTextColor(card.level, owned == 0 ? UITheme.Yellow : UITheme.Cyan);
             card.description.text = upgrade.FullDescription;
         }
 

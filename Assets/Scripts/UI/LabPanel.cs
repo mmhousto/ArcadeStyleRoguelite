@@ -132,7 +132,7 @@ namespace Com.MMsGamingCo.Ricomet
 
                 bool canBuy = MetaShop.CanBuyLab(profile, row.upgrade);
                 row.buttonTxt.text = cost < 0 ? "MAXED" : "BUY " + cost.ToString("N0");
-                row.buttonTxt.color = canBuy ? UITheme.Yellow : NeonColors.Disabled;
+                UIFactory.SetTextColor(row.buttonTxt, canBuy ? UITheme.Yellow : NeonColors.Disabled);
                 row.button.interactable = canBuy;
             }
         }

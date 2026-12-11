@@ -177,6 +177,16 @@ namespace Com.MMsGamingCo.Ricomet
             return text;
         }
 
+        /// <summary>Changes a text's color, and its glow too if it has one, so the glow always matches.</summary>
+        public static void SetTextColor(TextMeshProUGUI text, Color color)
+        {
+            text.color = color;
+            if (text.font == null || text.fontSharedMaterial == text.font.material) return;
+
+            Material glowMaterial = UITheme.GlowMaterial(text.font, color);
+            if (glowMaterial != null) text.fontSharedMaterial = glowMaterial;
+        }
+
         /// <summary>Horizontal space between a button's frame and its label.</summary>
         public const float ButtonPadding = 24f;
 
