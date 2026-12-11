@@ -2,6 +2,14 @@
 
 Versions are 0.x during development; 1.0 is launch. Each version has its own `v<version>` branch.
 
+## Since 0.8 (on Chad)
+
+- Comet and Lab prices raised about 3x (everything now costs about 33,000 Shards), so the
+  14,000 Shard pack no longer buys it all. Comets: Volt 800, Ember 1,200, Glacier 1,800,
+  Gemini 2,500, Void 3,500.
+- Menu footer sits under the home bar inset; tighter Shards padding; larger main menu buttons.
+- Button frames no longer show seam lines; recolored text gets a matching glow.
+
 ## 0.8: Store, ads and services
 
 - **Store** (main menu STORE): Starter Pack (Volt + 600 Shards), Remove Ads, Comet Bundle (every

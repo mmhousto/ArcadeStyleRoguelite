@@ -4,7 +4,7 @@ using NUnit.Framework;
 using UnityEngine;
 using Com.MMsGamingCo.Ricomet;
 
-// Checks store fulfillment, stable product IDs, ad rules, profile schema 2 migration, cloud merge and achievements.
+// Checks store fulfillment, pack pricing, stable product IDs, ad rules, profile schema 2 migration, cloud merge and achievements.
 public class MonetizationTests
 {
     private static readonly long Now = new DateTime(2027, 1, 10, 12, 0, 0, DateTimeKind.Utc).Ticks;
@@ -53,6 +53,31 @@ public class MonetizationTests
         Assert.AreEqual(StoreProductKind.NonConsumable, StoreCatalog.Get(StoreCatalog.CometBundle).kind);
         Assert.AreEqual(StoreProductKind.Consumable, StoreCatalog.Get(StoreCatalog.ShardsSmall).kind);
         Assert.AreEqual(StoreProductKind.Consumable, StoreCatalog.Get(StoreCatalog.ShardsHuge).kind);
+    }
+
+    #endregion
+
+    #region Pricing
+
+    [Test]
+    public void LargestShardPackBuysLessThanHalfOfEverything()
+    {
+        int largestPack = 0;
+        foreach (StoreProduct product in StoreCatalog.All)
+        {
+            if (product.kind != StoreProductKind.Consumable) continue;
+            PlayerProfile profile = NewProfile();
+            product.grant(profile);
+            largestPack = Math.Max(largestPack, profile.shards);
+        }
+
+        int everything = 0;
+        foreach (CometDefinition comet in CometCatalog.All) everything += comet.price;
+        foreach (LabUpgrade upgrade in LabCatalog.All)
+            foreach (int cost in upgrade.costs) everything += cost;
+
+        Assert.Greater(largestPack, 0);
+        Assert.Less(largestPack * 2, everything);
     }
 
     #endregion

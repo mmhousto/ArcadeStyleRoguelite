@@ -240,11 +240,11 @@ As built in 0.7 (`CometCatalog`; passives apply after upgrades):
 | ID | Comet | Shards | Starts with | Passive |
 |---|---|---|---|---|
 | `comet_nova` | Nova | Free | Shockwave | Balanced. |
-| `comet_volt` | Volt | 300 | Arc | +0.1 kill refund, 2 shields. |
-| `comet_ember` | Ember | 450 | Plasma Trail | Trail lasts 0.6 s longer. |
-| `comet_glacier` | Glacier | 600 | Barrier | +1 shield, 15% slower dashes. |
-| `comet_gemini` | Gemini | 800 | Shatter, Seeker | Fragments everywhere. |
-| `comet_void` | Void | 1,200 | (none) | Landing pulls enemies within 5 units in. 2 shields. Expert comet. |
+| `comet_volt` | Volt | 800 | Arc | +0.1 kill refund, 2 shields. |
+| `comet_ember` | Ember | 1,200 | Plasma Trail | Trail lasts 0.6 s longer. |
+| `comet_glacier` | Glacier | 1,800 | Barrier | +1 shield, 15% slower dashes. |
+| `comet_gemini` | Gemini | 2,500 | Shatter, Seeker | Fragments everywhere. |
+| `comet_void` | Void | 3,500 | (none) | Landing pulls enemies within 5 units in. 2 shields. Expert comet. |
 
 ### 7.2 Upgrade Tree
 
@@ -253,17 +253,19 @@ The **Lab** (`LabCatalog`): a small set of permanent upgrades bought with Shards
 
 | ID | Name | Per level | Costs |
 |---|---|---|---|
-| `lab_sparks` | Spark Cache | +25 starting Sparks | 100 / 250 / 500 |
-| `lab_reroll` | Reroll Chip | +1 free reroll per sector | 150 / 450 |
-| `lab_focus` | Focus Lens | +20% focus | 120 / 300 |
-| `lab_haggle` | Haggler | 10% off shop prices | 300 / 700 |
-| `lab_shards` | Shard Lens | +10% Shards | 200 / 450 / 900 |
-| `lab_capacitor` | Capacitor | +0.05 kill refund | 250 / 600 |
-| `lab_choice` | Wider Choice | 4 upgrade choices | 1,200 |
-| `lab_hull` | Hull Plating | +1 max shield | 1,500 |
+| `lab_sparks` | Spark Cache | +25 starting Sparks | 250 / 700 / 1,500 |
+| `lab_reroll` | Reroll Chip | +1 free reroll per sector | 400 / 1,300 |
+| `lab_focus` | Focus Lens | +20% focus | 350 / 900 |
+| `lab_haggle` | Haggler | 10% off shop prices | 800 / 2,000 |
+| `lab_shards` | Shard Lens | +10% Shards | 500 / 1,300 / 2,800 |
+| `lab_capacitor` | Capacitor | +0.05 kill refund | 700 / 1,700 |
+| `lab_choice` | Wider Choice | 4 upgrade choices | 3,500 |
+| `lab_hull` | Hull Plating | +1 max shield | 4,500 |
 
-A full clear earns roughly 250-350 Shards, so the first comet comes after a run or two and
-the whole Lab takes a few dozen runs. Unlocking new upgrades into the pool comes with
+A full clear earns roughly 250-350 Shards, so the first comet comes after a few runs and
+everything (about 33,000 Shards: 9,800 in comets, 23,200 in the Lab) takes around a hundred.
+The biggest Shard pack (14,000) buys well under half of it, so paying speeds things up but
+never finishes the collection on its own. Unlocking new upgrades into the pool comes with
 achievements (7.3).
 
 ### 7.3 Unlocks Through Play
