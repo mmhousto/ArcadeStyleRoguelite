@@ -76,3 +76,6 @@ crashlytics-build.properties
 
 # Unity logs and bot playtest reports
 [Ll]ogs/
+
+# Python bytecode from the Tools scripts
+__pycache__/
