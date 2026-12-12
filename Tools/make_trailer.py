@@ -1,16 +1,21 @@
 """
-Builds Ricomet's release trailer from the clips in Marketing/ (Unity Recorder, 1920x1080 60 fps).
+Builds Ricomet's trailers from the clips in Marketing/ (Unity Recorder, 1920x1080 60 fps).
 
 Cuts land on the beat of a 120 BPM synthwave track made with the same synth as the game's
 music (Tools/generate_audio.py), with neon title cards in Orbitron and a few game sound
 effects on the hits. Clip audio is dropped so the music stays clean.
 
-To re-cut with new footage, record the clips again under the same names (or edit SHOTS below)
-and re-run.
+Three cuts:
+    full      Marketing/Ricomet_Trailer.mp4           64 s, 1920x1080 (release trailer)
+    short     Marketing/Ricomet_Trailer_30s.mp4       30 s, 1920x1080 (App Store, ads, X)
+    vertical  Marketing/Ricomet_Trailer_Vertical.mp4  30 s, 1080x1920 (TikTok, Shorts, Reels)
+
+To re-cut with new footage, record the clips again under the same names (or edit the shot
+lists below) and re-run.
 
 Usage (from the repository root; needs ffmpeg, numpy and Pillow):
-    python3 Tools/make_trailer.py
-Writes Marketing/Ricomet_Trailer.mp4.
+    python3 Tools/make_trailer.py              # every cut
+    python3 Tools/make_trailer.py vertical     # just one
 """
 import os
 import subprocess
@@ -26,11 +31,10 @@ import generate_audio as ga  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CLIPS = os.path.join(ROOT, "Marketing")
-OUTPUT = os.path.join(CLIPS, "Ricomet_Trailer.mp4")
 FONT = os.path.join(ROOT, "Assets", "Resources", "Fonts", "Orbitron-Bold.ttf")
 SFX = os.path.join(ROOT, "Assets", "Resources", "Audio", "Sfx")
 
-W, H, FPS = 1920, 1080, 60
+FPS = 60
 BPM = 120
 BAR = 4 * 60.0 / BPM  # 2 seconds: every cut is a whole or half bar.
 SR = 44100
@@ -41,18 +45,21 @@ MAGENTA = (255, 46, 196)
 YELLOW = (255, 230, 46)
 ORANGE = (255, 140, 26)
 VIOLET = (158, 128, 255)
+SOFT_WHITE = (190, 190, 210)
 BACKGROUND = (7, 6, 15)
 
-# The game window leaves margins around the arena; this crop fills the frame with it and
-# leaves out the HUD.
-GAMEPLAY_CROP = "crop=1480:832:220:144,scale=1920:1080:flags=lanczos"
-# Menus are shown smaller on the grid, with the title underneath.
-MENU_SCALE = 0.8
+TAGLINE = "DRAG.  RELEASE.  RICOCHET."
+CALL_TO_ACTION = "COMING SOON TO iOS"
 
-# (clip number, start seconds, length in bars, framing, title, title color, sound on the cut)
-# Framing: "crop" for gameplay, "full" for the whole screen, "menu" for menus with the title
-# below, "card" for a title card on the grid.
-SHOTS = [
+# The game window leaves margins around the arena; this crop fills a 16:9 frame with it and
+# leaves out the HUD. The vertical cut trims the sides a little more (3:2) so it reads bigger.
+ARENA_CROP = (220, 144, 1480, 832)
+ARENA_CROP_TALL = (336, 144, 1248, 832)
+
+# A shot: (clip number, start seconds, length in bars, framing, title, title color, sound).
+# Framing: "crop" gameplay, "full" whole screen, "menu" a menu with the title below it,
+# "card" a title card on the grid, "end" the end card.
+FULL_SHOTS = [
     # Hook: the biggest hits first.
     (13, 0.0, 1, "crop", None, None, "explosion"),
     (6, 8.8, 1, "crop", None, None, None),
@@ -97,6 +104,82 @@ SHOTS = [
     (None, 0.0, 2, "end", None, None, "explosion"),
 ]
 
+# (music, first bar, bars): one entry per section, lined up with the shots.
+FULL_MUSIC = [
+    ("game", 0, 2),     # hook
+    ("sparse", 2, 4),   # drag, release, ricochet
+    ("game", 6, 8),     # momentum and builds
+    ("riser", 0, 1),    # boss card
+    ("boss", 0, 10),    # bosses
+    ("game", 0, 5),     # meta
+    ("end", 0, 2),      # end card
+]
+
+SHORT_SHOTS = [
+    (13, 0.0, 1, "crop", None, None, "explosion"),
+    (6, 8.8, 1, "crop", None, None, None),
+    (2, 3.3, 0.5, "crop", "DRAG.", CYAN, "dash"),
+    (3, 2.3, 0.5, "crop", "RELEASE.", MAGENTA, "dash"),
+    (16, 1.2, 0.5, "crop", "RICOCHET", YELLOW, "dash"),
+    (15, 0.0, 1, "crop", "THROUGH EVERYTHING.", CYAN, "dash"),
+    (4, 0.0, 1, "crop", "EVERY KILL REFUNDS YOUR DASH", MAGENTA, "combo"),
+    (6, 2.0, 0.5, "crop", None, None, None),
+    (9, 0.3, 0.5, "crop", None, None, None),
+    (18, 0.0, 0.5, "menu", None, None, "shop_open"),
+    (15, 9.4, 1, "crop", "BUILD SOMETHING RIDICULOUS.", YELLOW, None),
+    (8, 40.3, 1, "crop", "3 BOSSES", ORANGE, "beam_fire"),
+    (14, 10.4, 1, "crop", None, None, "serpent_roar"),
+    (19, 3.4, 1, "crop", None, None, "core_pulse"),
+    (19, 32.0, 1, "crop", None, None, None),
+    (21, 6.2, 1, "menu", "SKINS AND TRAILS", VIOLET, "shop_buy"),
+    (None, 0.0, 2, "end", None, None, "explosion"),
+]
+
+SHORT_MUSIC = [
+    ("game", 0, 2),      # hook
+    ("sparse", 2, 2.5),  # drag, release, ricochet
+    ("game", 6, 3.5),    # momentum and builds
+    ("boss", 0, 4),      # bosses
+    ("game", 0, 1),      # style
+    ("end", 0, 2),       # end card
+]
+
+CUTS = {
+    "full": ("Ricomet_Trailer.mp4", FULL_SHOTS, FULL_MUSIC, "wide"),
+    "short": ("Ricomet_Trailer_30s.mp4", SHORT_SHOTS, SHORT_MUSIC, "wide"),
+    "vertical": ("Ricomet_Trailer_Vertical.mp4", SHORT_SHOTS, SHORT_MUSIC, "tall"),
+}
+
+
+# ---------------------------------------------------------------- layouts
+
+class Layout:
+    """Frame size and where things go: footage, titles and the end card."""
+
+    def __init__(self, tall):
+        self.tall = tall
+        self.w, self.h = (1080, 1920) if tall else (1920, 1080)
+        if tall:
+            # Footage in the middle; logo above, title and call to action below.
+            self.gameplay = (0, 600, 1080, 720)
+            self.menu = (0, 656, 1080, 608)
+            self.full = self.menu
+            self.title_y = 1490
+            self.menu_title_y = 1490
+            self.title_size = 96
+            self.max_width = 980
+        else:
+            self.gameplay = (0, 0, 1920, 1080)
+            self.menu = (192, 24, 1536, 864)
+            self.full = (0, 0, 1920, 1080)
+            self.title_y = 930
+            self.menu_title_y = 984
+            self.title_size = 104
+            self.max_width = 1760
+
+    def frame(self, framing):
+        return {"crop": self.gameplay, "menu": self.menu, "full": self.full}[framing]
+
 
 # ---------------------------------------------------------------- titles
 
@@ -104,70 +187,109 @@ def font(size):
     return ImageFont.truetype(FONT, size)
 
 
-def glow_text(image, text, size, color, center, glow=18):
-    """Neon text: a blurred colored halo, the colored letters, then a light core."""
-    layer = Image.new("RGBA", image.size, (0, 0, 0, 0))
-    draw = ImageDraw.Draw(layer)
+def fit(text, size, max_width):
+    """Largest font size up to size that keeps the text within max_width."""
+    draw = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
+    while size > 24:
+        box = draw.textbbox((0, 0), text, font=font(size))
+        if box[2] - box[0] <= max_width:
+            break
+        size -= 4
+    return size
+
+
+def glow_text(image, text, size, color, center, glow=18, max_width=None):
+    """Neon text: a blurred colored halo, a soft shadow, the colored letters, then a light core."""
+    if max_width:
+        size = fit(text, size, max_width)
     f = font(size)
+    draw = ImageDraw.Draw(image)
     box = draw.textbbox((0, 0), text, font=f)
     x = center[0] - (box[2] - box[0]) / 2 - box[0]
     y = center[1] - (box[3] - box[1]) / 2 - box[1]
 
-    halo = Image.new("RGBA", image.size, (0, 0, 0, 0))
-    ImageDraw.Draw(halo).text((x, y), text, font=f, fill=color + (255,))
-    halo = halo.filter(ImageFilter.GaussianBlur(glow))
+    def layer(offset=(0, 0), fill=color + (255,)):
+        out = Image.new("RGBA", image.size, (0, 0, 0, 0))
+        ImageDraw.Draw(out).text((x + offset[0], y + offset[1]), text, font=f, fill=fill)
+        return out
+
+    halo = layer().filter(ImageFilter.GaussianBlur(glow))
     image.alpha_composite(halo)
     image.alpha_composite(halo)
-
-    # A dark shadow keeps titles readable over busy gameplay.
-    shadow = Image.new("RGBA", image.size, (0, 0, 0, 0))
-    ImageDraw.Draw(shadow).text((x + 4, y + 5), text, font=f, fill=(0, 0, 0, 200))
-    image.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(3)))
-
-    draw.text((x, y), text, font=f, fill=color + (255,))
-    image.alpha_composite(layer)
+    # The shadow keeps titles readable over busy gameplay.
+    image.alpha_composite(layer((4, 5), (0, 0, 0, 200)).filter(ImageFilter.GaussianBlur(3)))
+    image.alpha_composite(layer())
     core = tuple(int(c + (255 - c) * 0.55) for c in color)
-    inner = Image.new("RGBA", image.size, (0, 0, 0, 0))
-    ImageDraw.Draw(inner).text((x, y), text, font=f, fill=core + (255,), stroke_width=0)
-    inner = inner.filter(ImageFilter.GaussianBlur(1.2))
-    image.alpha_composite(inner)
+    image.alpha_composite(layer(fill=core + (255,)).filter(ImageFilter.GaussianBlur(1.2)))
 
 
-def grid_background():
-    image = Image.new("RGBA", (W, H), BACKGROUND + (255,))
+def wrap(text, limit):
+    """Splits a long title into lines of about limit characters."""
+    lines, line = [], ""
+    for word in text.split():
+        if line and len(line) + 1 + len(word) > limit:
+            lines.append(line)
+            line = word
+        else:
+            line = (line + " " + word).strip()
+    lines.append(line)
+    return lines
+
+
+def title_lines(image, layout, text, color, center_y, size):
+    lines = wrap(text, 14) if layout.tall else [text]
+    step = size * 1.15
+    top = center_y - step * (len(lines) - 1) / 2
+    for i, line in enumerate(lines):
+        glow_text(image, line, size, color, (layout.w / 2, top + i * step), max_width=layout.max_width)
+
+
+def grid_background(layout):
+    w, h = layout.w, layout.h
+    image = Image.new("RGBA", (w, h), BACKGROUND + (255,))
     draw = ImageDraw.Draw(image)
-    for x in range(0, W, 80):
-        draw.line([(x, 0), (x, H)], fill=(40, 30, 80, 255), width=1)
-    for y in range(0, H, 80):
-        draw.line([(0, y), (W, y)], fill=(40, 30, 80, 255), width=1)
-    vignette = Image.new("L", (W, H), 0)
-    ImageDraw.Draw(vignette).ellipse([-300, -250, W + 300, H + 250], fill=255)
+    for x in range(0, w, 80):
+        draw.line([(x, 0), (x, h)], fill=(40, 30, 80, 255), width=1)
+    for y in range(0, h, 80):
+        draw.line([(0, y), (w, y)], fill=(40, 30, 80, 255), width=1)
+    vignette = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(vignette).ellipse([-300, -250, w + 300, h + 250], fill=255)
     vignette = vignette.filter(ImageFilter.GaussianBlur(160))
-    dark = Image.new("RGBA", (W, H), BACKGROUND + (255,))
+    dark = Image.new("RGBA", (w, h), BACKGROUND + (255,))
     return Image.composite(image, dark, vignette)
 
 
-def title_overlay(text, color, path, menu=False):
-    image = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    if menu:
-        glow_text(image, text, 84, color, (W / 2, H - (H * (1 - MENU_SCALE) - 24) / 2))
-    else:
-        glow_text(image, text, 104, color, (W / 2, H - 150))
+def backdrop(layout):
+    """What sits behind the footage: the grid, plus the logo and call to action when tall."""
+    image = grid_background(layout)
+    if layout.tall:
+        glow_text(image, "RICOMET", 170, CYAN, (layout.w / 2, 300), glow=26)
+        glow_text(image, TAGLINE, 40, MAGENTA, (layout.w / 2, 440), glow=10)
+        glow_text(image, CALL_TO_ACTION, 54, YELLOW, (layout.w / 2, 1720), glow=12)
+    return image
+
+
+def title_overlay(layout, text, color, framing, path):
+    image = Image.new("RGBA", (layout.w, layout.h), (0, 0, 0, 0))
+    center_y = layout.menu_title_y if framing == "menu" else layout.title_y
+    size = 84 if framing == "menu" and not layout.tall else layout.title_size
+    title_lines(image, layout, text, color, center_y, size)
     image.save(path)
 
 
-def title_card(text, color, path):
-    image = grid_background()
-    glow_text(image, text, 110, color, (W / 2, H / 2), glow=24)
+def title_card(layout, text, color, path):
+    image = grid_background(layout)
+    title_lines(image, layout, text, color, layout.h / 2, 110)
     image.save(path)
 
 
-def end_card(path):
-    image = grid_background()
-    glow_text(image, "RICOMET", 230, CYAN, (W / 2, 410), glow=30)
-    glow_text(image, "DRAG.  RELEASE.  RICOCHET.", 52, MAGENTA, (W / 2, 590), glow=12)
-    glow_text(image, "COMING SOON TO iOS", 64, YELLOW, (W / 2, 730), glow=14)
-    glow_text(image, "MM'S GAMING CO", 34, (190, 190, 210), (W / 2, 960), glow=6)
+def end_card(layout, path):
+    image = grid_background(layout)
+    cx, cy = layout.w / 2, layout.h / 2
+    glow_text(image, "RICOMET", 230, CYAN, (cx, cy - 130), glow=30, max_width=layout.w - 100)
+    glow_text(image, TAGLINE, 52, MAGENTA, (cx, cy + 50), glow=12, max_width=layout.w - 120)
+    glow_text(image, CALL_TO_ACTION, 64, YELLOW, (cx, cy + 190), glow=14, max_width=layout.w - 120)
+    glow_text(image, "MM'S GAMING CO", 34, SOFT_WHITE, (cx, layout.h - 120), glow=6)
     image.save(path)
 
 
@@ -182,42 +304,51 @@ def encode_args(path):
             "-pix_fmt", "yuv420p", path]
 
 
-def render_shot(index, shot, work):
+def footage_filter(layout, framing):
+    """Crops and scales a clip into its spot in the frame."""
+    x, y, w, h = layout.frame(framing)
+    if framing == "crop":
+        cx, cy, cw, ch = ARENA_CROP_TALL if layout.tall else ARENA_CROP
+        return f"crop={cw}:{ch}:{cx}:{cy},scale={w}:{h}:flags=lanczos", (x, y, w, h)
+    return f"scale={w}:{h}:flags=lanczos", (x, y, w, h)
+
+
+def render_shot(layout, index, shot, work):
     clip, start, bars, framing, text, color, _ = shot
     length = bars * BAR
     out = os.path.join(work, f"shot_{index:02d}.mp4")
-    fade = f"fade=in:st=0:d=0.25,fade=out:st={length - 0.35:.3f}:d=0.35"
+    loop = ["-loop", "1", "-t", f"{length:.3f}", "-i"]
 
     if framing in ("card", "end"):
         still = os.path.join(work, f"card_{index:02d}.png")
         if framing == "end":
-            end_card(still)
+            end_card(layout, still)
             fade = "fade=in:st=0:d=0.15"
         else:
-            title_card(text, color, still)
-        run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-t", f"{length:.3f}", "-i", still,
-             "-vf", f"format=yuv420p,{fade}"] + encode_args(out))
+            title_card(layout, text, color, still)
+            fade = f"fade=in:st=0:d=0.25,fade=out:st={length - 0.35:.3f}:d=0.35"
+        run(["ffmpeg", "-v", "error", "-y"] + loop + [still, "-vf", f"format=yuv420p,{fade}"] + encode_args(out))
         return out
 
     source = os.path.join(CLIPS, f"Movie_{clip:03d}.mp4")
+    scale, (x, y, w, h) = footage_filter(layout, framing)
     inputs = ["-ss", f"{start:.3f}", "-t", f"{length:.3f}", "-i", source]
-    if framing == "menu":
-        background = os.path.join(work, "grid.png")
-        if not os.path.exists(background):
-            grid_background().save(background)
-        mw, mh = int(W * MENU_SCALE), int(H * MENU_SCALE)
-        inputs += ["-loop", "1", "-t", f"{length:.3f}", "-i", background]
-        graph = (f"[0:v]scale={mw}:{mh}:flags=lanczos,fps={FPS},setsar=1[m];"
-                 f"[1:v]format=yuv420p,fps={FPS}[bg];[bg][m]overlay=(W-w)/2:24:shortest=1[v]")
+
+    if (w, h) == (layout.w, layout.h):
+        graph = f"[0:v]{scale},fps={FPS},setsar=1[v]"
     else:
-        frame = GAMEPLAY_CROP if framing == "crop" else "scale=1920:1080"
-        graph = f"[0:v]{frame},fps={FPS},setsar=1[v]"
+        background = os.path.join(work, "backdrop.png")
+        if not os.path.exists(background):
+            backdrop(layout).save(background)
+        inputs += loop + [background]
+        graph = (f"[0:v]{scale},fps={FPS},setsar=1[m];[1:v]format=yuv420p,fps={FPS}[bg];"
+                 f"[bg][m]overlay={x}:{y}:shortest=1[v]")
 
     if text:
         overlay = os.path.join(work, f"title_{index:02d}.png")
-        title_overlay(text, color, overlay, framing == "menu")
-        n = len([a for a in inputs if a == "-i"])
-        inputs += ["-loop", "1", "-t", f"{length:.3f}", "-i", overlay]
+        title_overlay(layout, text, color, framing, overlay)
+        n = inputs.count("-i")
+        inputs += loop + [overlay]
         graph += (f";[{n}:v]format=rgba,fade=in:st=0:d=0.12:alpha=1,"
                   f"fade=out:st={length - 0.2:.3f}:d=0.2:alpha=1[t];[v][t]overlay=0:0[v]")
 
@@ -229,9 +360,12 @@ def render_shot(index, shot, work):
 # ---------------------------------------------------------------- music
 
 def bars_of(loop, first, count):
+    """count bars (halves allowed) of a loop, starting at bar first and wrapping around."""
     size = int(BAR * SR)
     total = len(loop) // size
-    return np.concatenate([loop[((first + i) % total) * size:((first + i) % total + 1) * size] for i in range(count)])
+    whole = int(np.ceil(count))
+    out = np.concatenate([loop[((first + i) % total) * size:((first + i) % total + 1) * size] for i in range(whole)])
+    return out[:int(count * size)]
 
 
 def read_sfx(name):
@@ -258,22 +392,23 @@ def end_hit(seconds):
     return out
 
 
-def music(shots):
+def music(shots, plan):
     am, f, c, g = (57, 60, 64), (53, 57, 60), (48, 52, 55), (55, 59, 62)
     dm, bb, gm, a = (62, 65, 69), (58, 62, 65), (55, 58, 62), (57, 61, 64)
-    game = ga.track(BPM, [am, f, c, g], 2, [0, 2, 1, 3, 2, 4, 1, 2], "saw", 4, sr=SR)
-    sparse = ga.track(BPM, [am, f, c, g], 2, [0, 2, 1, 3, 2, 4, 1, 2], "saw", 8, hats=False, sr=SR)
-    boss = ga.track(BPM, [dm, bb, gm, a], 1, [0, 1, 2, 3, 0, 2, 4, 2], "square", 4, sr=SR)
+    loops = {
+        "game": ga.track(BPM, [am, f, c, g], 2, [0, 2, 1, 3, 2, 4, 1, 2], "saw", 4, sr=SR),
+        "sparse": ga.track(BPM, [am, f, c, g], 2, [0, 2, 1, 3, 2, 4, 1, 2], "saw", 8, hats=False, sr=SR),
+        "boss": ga.track(BPM, [dm, bb, gm, a], 1, [0, 1, 2, 3, 0, 2, 4, 2], "square", 4, sr=SR),
+    }
 
-    parts = [
-        bars_of(game, 0, 2),     # hook
-        bars_of(sparse, 2, 4),   # drag, release, ricochet
-        bars_of(game, 6, 8),     # momentum and builds
-        riser(BAR),              # boss card
-        bars_of(boss, 0, 10),    # bosses
-        bars_of(game, 0, 5),     # meta
-        end_hit(2 * BAR),        # end card
-    ]
+    parts = []
+    for name, first, count in plan:
+        if name == "riser":
+            parts.append(riser(count * BAR))
+        elif name == "end":
+            parts.append(end_hit(count * BAR))
+        else:
+            parts.append(bars_of(loops[name], first, count))
     song = np.concatenate(parts)
     total = int(sum(s[2] for s in shots) * BAR * SR)
     song = np.pad(song, (0, max(0, total - len(song))))[:total]
@@ -294,12 +429,15 @@ def music(shots):
 
 # ---------------------------------------------------------------- main
 
-def main():
+def build(name):
+    filename, shots, plan, shape = CUTS[name]
+    layout = Layout(shape == "tall")
+    output = os.path.join(CLIPS, filename)
     with tempfile.TemporaryDirectory() as work:
         parts = []
-        for i, shot in enumerate(SHOTS):
-            print(f"Shot {i + 1}/{len(SHOTS)}")
-            parts.append(render_shot(i, shot, work))
+        for i, shot in enumerate(shots):
+            print(f"{name}: shot {i + 1}/{len(shots)}")
+            parts.append(render_shot(layout, i, shot, work))
 
         listing = os.path.join(work, "shots.txt")
         with open(listing, "w") as f:
@@ -308,11 +446,19 @@ def main():
         run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", listing, "-c", "copy", video])
 
         audio = os.path.join(work, "music.wav")
-        ga.write(audio, music(SHOTS), SR, 0.89)
+        ga.write(audio, music(shots, plan), SR, 0.89)
 
         run(["ffmpeg", "-v", "error", "-y", "-i", video, "-i", audio, "-map", "0:v", "-map", "1:a",
-             "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", OUTPUT])
-    print("Wrote " + os.path.relpath(OUTPUT, ROOT))
+             "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", output])
+    print("Wrote " + os.path.relpath(output, ROOT))
+
+
+def main():
+    names = sys.argv[1:] or list(CUTS)
+    for name in names:
+        if name not in CUTS:
+            sys.exit(f"Unknown cut '{name}'. Choose from: {', '.join(CUTS)}")
+        build(name)
 
 
 if __name__ == "__main__":

@@ -20,8 +20,9 @@ Unity 6 (6000.3) URP project, iOS first, landscape, Steam port later. Arcade-sty
   `Assets/Resources/Art/` (white, tinted in game). Edit the generator, then re-run it.
 - `Tools/generate_audio.py`: placeholder sound effects and music, written to
   `Assets/Resources/Audio/`. Replace a WAV with a real sound of the same name.
-- `Tools/make_trailer.py`: cuts `Marketing/Movie_*.mp4` clips into `Marketing/Ricomet_Trailer.mp4`
-  on the beat of generated music. Edit its shot list, then re-run.
+- `Tools/make_trailer.py`: cuts `Marketing/Movie_*.mp4` clips into the trailers in `Marketing/`
+  (64 s, 30 s, and 30 s vertical) on the beat of generated music. Edit its shot lists, then re-run.
+- `Tools/generate_icon.py`: the 1024x1024 app icon, written to `Assets/Icons/AppIcon.png`.
 - `Assets/Resources/Fonts/`: Orbitron (SIL OFL, license file alongside).
 
 ## Runtime-built scenes
