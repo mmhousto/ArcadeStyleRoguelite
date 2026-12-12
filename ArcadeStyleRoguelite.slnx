@@ -1,4 +1,5 @@
 ﻿<Solution>
+  <Project Path="Apple.GameKit.csproj" />
   <Project Path="Ricomet.csproj" />
   <Project Path="Ricomet.Services.Iap.csproj" />
   <Project Path="Apple.Core.Editor.csproj" />
@@ -11,6 +12,7 @@
   <Project Path="Ricomet.Services.Cloud.csproj" />
   <Project Path="Ricomet.Editor.csproj" />
   <Project Path="MMsGamingCo.Core.Services.csproj" />
+  <Project Path="Apple.GameKit.Editor.csproj" />
   <Project Path="Ricomet.Services.GameCenter.csproj" />
   <Project Path="Assembly-CSharp.csproj" />
   <Project Path="Ricomet.PlayTests.csproj" />
