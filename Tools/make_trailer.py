@@ -5,17 +5,23 @@ Cuts land on the beat of a 120 BPM synthwave track made with the same synth as t
 music (Tools/generate_audio.py), with neon title cards in Orbitron and a few game sound
 effects on the hits. Clip audio is dropped so the music stays clean.
 
-Three cuts:
-    full      Marketing/Ricomet_Trailer.mp4           64 s, 1920x1080 (release trailer)
-    short     Marketing/Ricomet_Trailer_30s.mp4       30 s, 1920x1080 (App Store, ads, X)
-    vertical  Marketing/Ricomet_Trailer_Vertical.mp4  30 s, 1080x1920 (TikTok, Shorts, Reels)
+Cuts:
+    full            Marketing/Ricomet_Trailer.mp4             64 s, 1920x1080 (release trailer)
+    short           Marketing/Ricomet_Trailer_30s.mp4         30 s, 1920x1080 (ads, X)
+    vertical        Marketing/Ricomet_Trailer_Vertical.mp4    30 s, 1080x1920 (TikTok, Shorts, Reels)
+    preview-iphone  Marketing/AppStore/Preview_iPhone.mp4     29.5 s, 1920x886 30 fps (App Preview)
+    preview-ipad    Marketing/AppStore/Preview_iPad.mp4       29.5 s, 1600x1200 30 fps (App Preview)
+    clips           Marketing/X/*.mp4  short gameplay clips with the game's own audio, for posts
+
+App Previews may only show the app itself, so they have titles over footage but no title
+cards or end card.
 
 To re-cut with new footage, record the clips again under the same names (or edit the shot
 lists below) and re-run.
 
 Usage (from the repository root; needs ffmpeg, numpy and Pillow):
     python3 Tools/make_trailer.py              # every cut
-    python3 Tools/make_trailer.py vertical     # just one
+    python3 Tools/make_trailer.py vertical     # just one (or several)
 """
 import os
 import subprocess
@@ -144,11 +150,34 @@ SHORT_MUSIC = [
     ("end", 0, 2),       # end card
 ]
 
+# The 30 s cut without the end card (previews must be screen captures), ending on comets and
+# the main menu. Just under 30 s so the file never runs over Apple's limit.
+PREVIEW_SHOTS = SHORT_SHOTS[:-1] + [
+    (23, 0.0, 1, "menu", "6 COMETS", CYAN, "shop_buy"),
+    (25, 0.5, 0.75, "full", None, None, None),
+]
+PREVIEW_MUSIC = SHORT_MUSIC[:-1] + [("game", 1, 1.75)]
+
 CUTS = {
     "full": ("Ricomet_Trailer.mp4", FULL_SHOTS, FULL_MUSIC, "wide"),
     "short": ("Ricomet_Trailer_30s.mp4", SHORT_SHOTS, SHORT_MUSIC, "wide"),
     "vertical": ("Ricomet_Trailer_Vertical.mp4", SHORT_SHOTS, SHORT_MUSIC, "tall"),
+    "preview-iphone": (os.path.join("AppStore", "Preview_iPhone.mp4"), PREVIEW_SHOTS, PREVIEW_MUSIC, "preview-iphone"),
+    "preview-ipad": (os.path.join("AppStore", "Preview_iPad.mp4"), PREVIEW_SHOTS, PREVIEW_MUSIC, "preview-ipad"),
 }
+
+# Gameplay clips for posts: (file name, clip, start, seconds, framing). Continuous footage
+# with the game's own music and sound, so they feel like real play.
+X_CLIPS = [
+    ("01_mega_kill", 13, 0.0, 6.0, "crop"),
+    ("02_bounce_chain", 15, 0.0, 12.5, "crop"),
+    ("03_aim_and_dash", 2, 2.5, 6.5, "crop"),
+    ("04_prism_boss", 8, 38.0, 10.0, "crop"),
+    ("05_serpent_boss", 14, 8.0, 12.0, "crop"),
+    ("06_the_core", 19, 0.0, 12.0, "crop"),
+    ("07_run_clear", 19, 30.0, 13.4, "full"),
+    ("08_style", 21, 0.0, 16.0, "full"),
+]
 
 
 # ---------------------------------------------------------------- layouts
@@ -156,10 +185,37 @@ CUTS = {
 class Layout:
     """Frame size and where things go: footage, titles and the end card."""
 
-    def __init__(self, tall):
-        self.tall = tall
-        self.w, self.h = (1080, 1920) if tall else (1920, 1080)
-        if tall:
+    def __init__(self, shape):
+        self.shape = shape
+        self.tall = shape == "tall"
+        self.fps = FPS
+        self.crop = ARENA_CROP_TALL if self.tall else ARENA_CROP
+        self.menu_title_size = 84
+        self.w, self.h = (1080, 1920) if self.tall else (1920, 1080)
+        if shape == "preview-iphone":
+            # 2.17:1, like the phone: a wider slice of the arena fills it.
+            self.w, self.h, self.fps = 1920, 886, 30
+            self.crop = (80, 154, 1760, 812)
+            self.gameplay = (0, 0, 1920, 886)
+            self.menu = (330, 10, 1260, 709)
+            self.full = (172, 0, 1575, 886)
+            self.title_y = 770
+            self.menu_title_y = 800
+            self.title_size = 88
+            self.menu_title_size = 72
+            self.max_width = 1760
+        elif shape == "preview-ipad":
+            # 4:3: footage on top, title underneath.
+            self.w, self.h, self.fps = 1600, 1200, 30
+            self.gameplay = (0, 110, 1600, 900)
+            self.menu = self.gameplay
+            self.full = self.gameplay
+            self.title_y = 1105
+            self.menu_title_y = 1105
+            self.title_size = 84
+            self.menu_title_size = 84
+            self.max_width = 1500
+        elif self.tall:
             # Footage in the middle; logo above, title and call to action below.
             self.gameplay = (0, 600, 1080, 720)
             self.menu = (0, 656, 1080, 608)
@@ -272,7 +328,7 @@ def backdrop(layout):
 def title_overlay(layout, text, color, framing, path):
     image = Image.new("RGBA", (layout.w, layout.h), (0, 0, 0, 0))
     center_y = layout.menu_title_y if framing == "menu" else layout.title_y
-    size = 84 if framing == "menu" and not layout.tall else layout.title_size
+    size = layout.menu_title_size if framing == "menu" and not layout.tall else layout.title_size
     title_lines(image, layout, text, color, center_y, size)
     image.save(path)
 
@@ -299,16 +355,21 @@ def run(args):
     subprocess.run(args, check=True)
 
 
-def encode_args(path):
-    return ["-an", "-r", str(FPS), "-c:v", "libx264", "-preset", "medium", "-crf", "18",
-            "-pix_fmt", "yuv420p", path]
+def encode_args(path, layout):
+    if layout.fps != FPS:
+        # App Previews: Apple asks for H.264 High at level 4.0, about 10-12 Mbps.
+        quality = ["-b:v", "11M", "-maxrate", "12M", "-bufsize", "24M", "-profile:v", "high", "-level", "4.0"]
+    else:
+        quality = ["-crf", "18"]
+    return ["-an", "-r", str(layout.fps), "-c:v", "libx264", "-preset", "medium"] + quality + [
+        "-pix_fmt", "yuv420p", path]
 
 
 def footage_filter(layout, framing):
     """Crops and scales a clip into its spot in the frame."""
     x, y, w, h = layout.frame(framing)
     if framing == "crop":
-        cx, cy, cw, ch = ARENA_CROP_TALL if layout.tall else ARENA_CROP
+        cx, cy, cw, ch = layout.crop
         return f"crop={cw}:{ch}:{cx}:{cy},scale={w}:{h}:flags=lanczos", (x, y, w, h)
     return f"scale={w}:{h}:flags=lanczos", (x, y, w, h)
 
@@ -327,7 +388,7 @@ def render_shot(layout, index, shot, work):
         else:
             title_card(layout, text, color, still)
             fade = f"fade=in:st=0:d=0.25,fade=out:st={length - 0.35:.3f}:d=0.35"
-        run(["ffmpeg", "-v", "error", "-y"] + loop + [still, "-vf", f"format=yuv420p,{fade}"] + encode_args(out))
+        run(["ffmpeg", "-v", "error", "-y"] + loop + [still, "-vf", f"format=yuv420p,{fade}"] + encode_args(out, layout))
         return out
 
     source = os.path.join(CLIPS, f"Movie_{clip:03d}.mp4")
@@ -335,13 +396,13 @@ def render_shot(layout, index, shot, work):
     inputs = ["-ss", f"{start:.3f}", "-t", f"{length:.3f}", "-i", source]
 
     if (w, h) == (layout.w, layout.h):
-        graph = f"[0:v]{scale},fps={FPS},setsar=1[v]"
+        graph = f"[0:v]{scale},fps={layout.fps},setsar=1[v]"
     else:
         background = os.path.join(work, "backdrop.png")
         if not os.path.exists(background):
             backdrop(layout).save(background)
         inputs += loop + [background]
-        graph = (f"[0:v]{scale},fps={FPS},setsar=1[m];[1:v]format=yuv420p,fps={FPS}[bg];"
+        graph = (f"[0:v]{scale},fps={layout.fps},setsar=1[m];[1:v]format=yuv420p,fps={layout.fps}[bg];"
                  f"[bg][m]overlay={x}:{y}:shortest=1[v]")
 
     if text:
@@ -353,7 +414,7 @@ def render_shot(layout, index, shot, work):
                   f"fade=out:st={length - 0.2:.3f}:d=0.2:alpha=1[t];[v][t]overlay=0:0[v]")
 
     run(["ffmpeg", "-v", "error", "-y"] + inputs + ["-filter_complex", graph, "-map", "[v]",
-         "-frames:v", str(int(round(length * FPS)))] + encode_args(out))
+         "-frames:v", str(int(round(length * layout.fps)))] + encode_args(out, layout))
     return out
 
 
@@ -431,8 +492,9 @@ def music(shots, plan):
 
 def build(name):
     filename, shots, plan, shape = CUTS[name]
-    layout = Layout(shape == "tall")
+    layout = Layout(shape)
     output = os.path.join(CLIPS, filename)
+    os.makedirs(os.path.dirname(output), exist_ok=True)
     with tempfile.TemporaryDirectory() as work:
         parts = []
         for i, shot in enumerate(shots):
@@ -449,16 +511,45 @@ def build(name):
         ga.write(audio, music(shots, plan), SR, 0.89)
 
         run(["ffmpeg", "-v", "error", "-y", "-i", video, "-i", audio, "-map", "0:v", "-map", "1:a",
-             "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", output])
+             "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-ac", "2", "-shortest", "-movflags", "+faststart",
+             output])
     print("Wrote " + os.path.relpath(output, ROOT))
 
 
+def build_clips():
+    """Short gameplay clips for posts, keeping the game's music and sound, with a small logo."""
+    layout = Layout("wide")
+    folder = os.path.join(CLIPS, "X")
+    os.makedirs(folder, exist_ok=True)
+    with tempfile.TemporaryDirectory() as work:
+        badge = os.path.join(work, "badge.png")
+        image = Image.new("RGBA", (layout.w, layout.h), (0, 0, 0, 0))
+        glow_text(image, "RICOMET", 46, CYAN, (layout.w - 170, layout.h - 52), glow=10)
+        image.save(badge)
+
+        for name, clip, start, seconds, framing in X_CLIPS:
+            source = os.path.join(CLIPS, f"Movie_{clip:03d}.mp4")
+            scale, _ = footage_filter(layout, framing)
+            fade = f"fade=in:st=0:d=0.2,fade=out:st={seconds - 0.4:.3f}:d=0.4"
+            audio_fade = f"afade=in:st=0:d=0.2,afade=out:st={seconds - 0.4:.3f}:d=0.4"
+            output = os.path.join(folder, name + ".mp4")
+            run(["ffmpeg", "-v", "error", "-y", "-ss", f"{start:.3f}", "-t", f"{seconds:.3f}", "-i", source,
+                 "-loop", "1", "-t", f"{seconds:.3f}", "-i", badge, "-filter_complex",
+                 f"[0:v]{scale},fps={FPS},setsar=1[g];[g][1:v]overlay=0:0,{fade}[v];[0:a]{audio_fade}[a]",
+                 "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "medium", "-crf", "19",
+                 "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", output])
+            print("Wrote " + os.path.relpath(output, ROOT))
+
+
 def main():
-    names = sys.argv[1:] or list(CUTS)
+    names = sys.argv[1:] or list(CUTS) + ["clips"]
     for name in names:
-        if name not in CUTS:
-            sys.exit(f"Unknown cut '{name}'. Choose from: {', '.join(CUTS)}")
-        build(name)
+        if name == "clips":
+            build_clips()
+        elif name in CUTS:
+            build(name)
+        else:
+            sys.exit(f"Unknown cut '{name}'. Choose from: {', '.join(list(CUTS) + ['clips'])}")
 
 
 if __name__ == "__main__":

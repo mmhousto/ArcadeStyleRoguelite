@@ -23,6 +23,10 @@ Unity 6 (6000.3) URP project, iOS first, landscape, Steam port later. Arcade-sty
 - `Tools/make_trailer.py`: cuts `Marketing/Movie_*.mp4` clips into the trailers in `Marketing/`
   (64 s, 30 s, and 30 s vertical) on the beat of generated music. Edit its shot lists, then re-run.
 - `Tools/generate_icon.py`: the 1024x1024 app icon, written to `Assets/Icons/AppIcon.png`.
+- `Tools/make_screenshots.py`: App Store screenshots (iPhone 6.9", iPad 13") in
+  `Marketing/AppStore/Screenshots/`. `make_trailer.py` also builds the App Previews and the X clips.
+- `Docs/AppStoreListing.md`: App Store text (name, subtitle, keywords, description) and checklist.
+- `Docs/XLaunchPosts.md`: scheduled X posts for launch.
 - `Assets/Resources/Fonts/`: Orbitron (SIL OFL, license file alongside).
 
 ## Runtime-built scenes
