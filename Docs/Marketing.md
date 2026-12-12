@@ -90,6 +90,7 @@ Bots before 0.9 don't show their aim line; play those yourself if you want it in
 |---|---|---|
 | Logo and key art | Neon comet + wordmark, works small (icon) and wide (banner) | Phase 1 |
 | App icon A/B options | Test 2-3 with Product Page Optimization after launch | Phase 1 |
+| Release trailer | `Marketing/Ricomet_Trailer.mp4` (64 s, from the 0.9 clips), built by `python3 Tools/make_trailer.py`. Edit `SHOTS` to re-cut; change the end card to "Pre-order on the App Store" when that's live | Done (0.9) |
 | 30 s trailer | Hook in 2 s, gameplay only, end card "Pre-order on the App Store" | Phase 3 |
 | App Store preview video | Up to 30 s, real in-game footage, landscape | Phase 3 |
 | App Store screenshots | 6-8, each with one short caption: "One finger. Total chaos." | Phase 3 |
