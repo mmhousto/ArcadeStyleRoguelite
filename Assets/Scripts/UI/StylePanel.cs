@@ -15,7 +15,7 @@ namespace Com.MMsGamingCo.Ricomet
         #region Fields/Variables
 
         private System.Action onBack;
-        private TextMeshProUGUI balanceTxt;
+        private BalanceDisplay balance;
         private readonly List<Card> cards = new List<Card>();
         private Button backButton;
 
@@ -90,7 +90,7 @@ namespace Com.MMsGamingCo.Ricomet
 
             TextMeshProUGUI title = UIFactory.CreateText(frame.transform, "STYLE", 64, UITheme.Violet, TextAnchor.MiddleLeft);
             UIFactory.Place(title.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(60f, -24f), new Vector2(600f, 84f));
-            balanceTxt = MetaMenuText.CreateShards(frame.transform);
+            balance = MetaMenuText.CreateBalance(frame.transform);
 
             AddRow(frame.transform, "SKINS", CosmeticSlot.Skin, -112f);
             AddRow(frame.transform, "TRAILS", CosmeticSlot.Trail, -480f);
@@ -155,7 +155,7 @@ namespace Com.MMsGamingCo.Ricomet
         private void Refresh()
         {
             PlayerProfile profile = ProfileService.Current;
-            if (balanceTxt != null) balanceTxt.text = MetaMenuText.Balance(profile);
+            if (balance != null) balance.Set(profile);
 
             foreach (Card card in cards)
             {

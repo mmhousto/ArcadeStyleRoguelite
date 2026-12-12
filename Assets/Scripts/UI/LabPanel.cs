@@ -14,7 +14,7 @@ namespace Com.MMsGamingCo.Ricomet
         #region Fields/Variables
 
         private System.Action onBack;
-        private TextMeshProUGUI shardsTxt;
+        private BalanceDisplay balance;
         private readonly List<Row> rows = new List<Row>();
         private Button backButton;
 
@@ -81,7 +81,7 @@ namespace Com.MMsGamingCo.Ricomet
 
             TextMeshProUGUI title = UIFactory.CreateText(frame.transform, "LAB", 64, UITheme.Yellow, TextAnchor.MiddleLeft);
             UIFactory.Place(title.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(60f, -24f), new Vector2(800f, 84f));
-            shardsTxt = MetaMenuText.CreateShards(frame.transform);
+            balance = MetaMenuText.CreateBalance(frame.transform);
 
             // Two columns of four.
             const float RowWidth = 800f, RowHeight = 170f;
@@ -122,7 +122,7 @@ namespace Com.MMsGamingCo.Ricomet
         private void Refresh()
         {
             PlayerProfile profile = ProfileService.Current;
-            if (shardsTxt != null) shardsTxt.text = MetaMenuText.Balance(profile);
+            if (balance != null) balance.Set(profile);
 
             foreach (Row row in rows)
             {

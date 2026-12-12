@@ -71,38 +71,46 @@ namespace Com.MMsGamingCo.Ricomet
         private void Build(RectTransform root)
         {
             Image frame = UIFactory.CreatePanel(root, UITheme.Yellow, UITheme.PanelFill, true);
-            UIFactory.Place(frame.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1260f, 640f));
+            UIFactory.Place(frame.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1520f, 740f));
 
             TextMeshProUGUI title = UIFactory.CreateText(frame.transform, "DAILY REWARD", 64, UITheme.Yellow, TextAnchor.MiddleCenter);
-            UIFactory.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(1100f, 84f));
+            UIFactory.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(1300f, 84f));
 
             subtitleTxt = UIFactory.CreateText(frame.transform, "", 28, UITheme.White, TextAnchor.MiddleCenter, false, false);
-            UIFactory.Place(subtitleTxt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -116f), new Vector2(1100f, 44f));
+            UIFactory.Place(subtitleTxt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -130f), new Vector2(1300f, 44f));
             UIFactory.FitText(subtitleTxt, 20f);
 
-            const float Width = 150f, Height = 200f, Gap = 14f;
+            // Cards keep their text well inside the frame and its glow.
+            const float Width = 184f, Height = 270f, Gap = 20f, Inset = 30f;
             float startX = -(LoginStreak.CycleLength - 1) * (Width + Gap) * 0.5f;
             for (int i = 0; i < LoginStreak.CycleLength; i++)
             {
                 StreakReward reward = LoginStreak.RewardFor(i + 1);
                 Image day = UIFactory.CreatePanel(frame.transform, UITheme.Dim, UITheme.PanelFill);
-                UIFactory.Place(day.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(startX + i * (Width + Gap), -190f), new Vector2(Width, Height));
+                UIFactory.Place(day.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(startX + i * (Width + Gap), -206f), new Vector2(Width, Height));
 
                 TextMeshProUGUI dayTxt = UIFactory.CreateText(day.transform, "DAY " + reward.day, 26, UITheme.White, TextAnchor.MiddleCenter, true, false);
-                UIFactory.Place(dayTxt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -24f), new Vector2(Width - 30f, 40f));
+                UIFactory.Place(dayTxt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -Inset), new Vector2(Width - Inset * 2f, 40f));
                 UIFactory.FitText(dayTxt, 18f);
 
-                string amount = reward.shards + "\nSHARDS" + (reward.prisms > 0 ? "\n<color=#" + ColorUtility.ToHtmlStringRGB(UITheme.Violet) + ">+" + reward.prisms + " PRISMS</color>" : "");
-                TextMeshProUGUI amountTxt = UIFactory.CreateText(day.transform, amount, 24, UITheme.Yellow, TextAnchor.MiddleCenter, false, false);
-                UIFactory.Place(amountTxt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(Width - 24f, 110f));
+                TextMeshProUGUI amountTxt = UIFactory.CreateText(day.transform, reward.shards + "\nSHARDS", 26, UITheme.Yellow, TextAnchor.MiddleCenter, false, false);
+                UIFactory.Place(amountTxt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -Inset - 56f), new Vector2(Width - Inset * 2f, 80f));
                 UIFactory.FitText(amountTxt, 16f);
+
+                if (reward.prisms > 0)
+                {
+                    TextMeshProUGUI prismsTxt = UIFactory.CreateText(day.transform, "+" + reward.prisms + "\nPRISMS", 26, UITheme.Violet, TextAnchor.MiddleCenter, false, false);
+                    UIFactory.Place(prismsTxt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -Inset - 146f), new Vector2(Width - Inset * 2f, 60f));
+                    UIFactory.FitText(prismsTxt, 16f);
+                }
 
                 dayFrames.Add(day);
                 dayTexts.Add(dayTxt);
             }
 
             claimButton = UIFactory.CreateButton(frame.transform, "CLAIM", UITheme.Yellow, Claim, 46);
-            UIFactory.Place((RectTransform)claimButton.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(420f, 110f));
+            UIFactory.Place((RectTransform)claimButton.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 44f), new Vector2(440f, 116f));
+            UIFactory.SetButtonPadding(claimButton, 48f, 22f);
         }
 
         private void Claim()

@@ -18,6 +18,9 @@ namespace Com.MMsGamingCo.Ricomet
         [SerializeField]
         private float MenuArenaScale = 0.9f;
 
+        /// <summary>Space between a menu button's frame and its label.</summary>
+        private const float MenuButtonPadding = 40f;
+
         private RectTransform menuRoot;
         private RectTransform footerRoot;
         private RectTransform creditsRoot;
@@ -30,7 +33,7 @@ namespace Com.MMsGamingCo.Ricomet
         private DailyRewardPopup dailyReward;
         private Button dailyButton;
         private TextMeshProUGUI dailyTxt;
-        private TextMeshProUGUI shardsTxt;
+        private BalanceDisplay balance;
         private TextMeshProUGUI cometTxt;
         private Button playButton;
 
@@ -101,7 +104,7 @@ namespace Com.MMsGamingCo.Ricomet
             UIFactory.Place(tagline.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -310f), new Vector2(1600f, 50f));
 
             RectTransform buttons = UIFactory.CreateRect("Buttons", menuRoot);
-            UIFactory.Place(buttons, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), new Vector2(0f, 170f), new Vector2(900f, 640f));
+            UIFactory.Place(buttons, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), new Vector2(0f, 170f), new Vector2(1000f, 640f));
             UIFactory.AddVerticalLayout(buttons, 18f);
 
             // Play and the Daily Run share the top row.
@@ -109,13 +112,13 @@ namespace Com.MMsGamingCo.Ricomet
             UIFactory.AddHorizontalLayout(playRow, 18f);
             UIFactory.SetLayoutHeight(playRow, 136f);
             playButton = UIFactory.CreateButton(playRow, "PLAY", UITheme.Cyan, Play, 66);
-            SetSize(playButton, 560f, 136f);
+            SetSize(playButton, 620f, 136f);
             dailyButton = UIFactory.CreateButton(playRow, "DAILY", UITheme.Yellow, PlayDaily, 44);
-            SetSize(dailyButton, 322f, 136f);
+            SetSize(dailyButton, 362f, 136f);
             dailyTxt = dailyButton.GetComponentInChildren<TextMeshProUGUI>();
 
             // Comets, Style, Lab and Store under Play.
-            const float RowWidth = 211f;
+            const float RowWidth = 236f;
             RectTransform metaRow = UIFactory.CreateRect("Meta Row", buttons);
             UIFactory.AddHorizontalLayout(metaRow, 18f);
             UIFactory.SetLayoutHeight(metaRow, 110f);
@@ -143,7 +146,7 @@ namespace Com.MMsGamingCo.Ricomet
             cometTxt = UIFactory.CreateText(buttons, "", 28, UITheme.Dim, TextAnchor.MiddleCenter, false, false);
             UIFactory.SetLayoutHeight(cometTxt, 40f);
 
-            shardsTxt = MetaMenuText.CreateShards(menuRoot);
+            balance = MetaMenuText.CreateBalance(menuRoot);
             RefreshProfile();
 
             PrototypeSave save = SaveSystem.Load<PrototypeSave>(PrototypeSave.Slot);
@@ -257,7 +260,7 @@ namespace Com.MMsGamingCo.Ricomet
         private void RefreshProfile()
         {
             PlayerProfile profile = ProfileService.Current;
-            shardsTxt.text = MetaMenuText.Balance(profile);
+            balance.Set(profile);
             cometTxt.text = "FLYING " + CometCatalog.GetOrDefault(profile.selectedComet).displayName.ToUpperInvariant();
 
             int today = DailyCalendar.Today();
@@ -304,9 +307,11 @@ namespace Com.MMsGamingCo.Ricomet
 
         #endregion
 
+        /// <summary>Sizes a menu button and gives its label extra room from the frame and glow.</summary>
         private static void SetSize(Button button, float width, float height)
         {
             ((RectTransform)button.transform).sizeDelta = new Vector2(width, height);
+            UIFactory.SetButtonPadding(button, MenuButtonPadding, height * 0.2f);
         }
 
         private void SetupCamera(Vector2 arenaSize)

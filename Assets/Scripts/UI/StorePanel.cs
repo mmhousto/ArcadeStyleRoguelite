@@ -15,7 +15,7 @@ namespace Com.MMsGamingCo.Ricomet
         #region Fields/Variables
 
         private System.Action onBack;
-        private TextMeshProUGUI shardsTxt;
+        private BalanceDisplay balance;
         private TextMeshProUGUI statusTxt;
         private readonly List<Card> cards = new List<Card>();
         private Button backButton;
@@ -93,7 +93,7 @@ namespace Com.MMsGamingCo.Ricomet
 
             TextMeshProUGUI title = UIFactory.CreateText(frame.transform, "STORE", 64, UITheme.Magenta, TextAnchor.MiddleLeft);
             UIFactory.Place(title.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(60f, -24f), new Vector2(800f, 84f));
-            shardsTxt = MetaMenuText.CreateShards(frame.transform);
+            balance = MetaMenuText.CreateBalance(frame.transform);
 
             // Bundles across the top, then Shard packs, then Prism packs.
             var bundles = new List<StoreProduct>();
@@ -153,7 +153,7 @@ namespace Com.MMsGamingCo.Ricomet
         private void Refresh()
         {
             PlayerProfile profile = ProfileService.Current;
-            if (shardsTxt != null) shardsTxt.text = MetaMenuText.Balance(profile);
+            if (balance != null) balance.Set(profile);
 
             foreach (Card card in cards)
             {

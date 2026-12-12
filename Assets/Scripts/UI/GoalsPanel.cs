@@ -14,9 +14,12 @@ namespace Com.MMsGamingCo.Ricomet
     {
         #region Fields/Variables
 
+        /// <summary>Space above and below the text inside each row.</summary>
+        private const float RowInset = 24f;
+
         private Action onBack;
         private Action onPlayDaily;
-        private TextMeshProUGUI balanceTxt;
+        private BalanceDisplay balance;
         private TextMeshProUGUI resetTxt;
         private TextMeshProUGUI dailyTxt;
         private Button dailyButton;
@@ -106,35 +109,37 @@ namespace Com.MMsGamingCo.Ricomet
 
             TextMeshProUGUI title = UIFactory.CreateText(frame.transform, "GOALS", 64, UITheme.Cyan, TextAnchor.MiddleLeft);
             UIFactory.Place(title.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(60f, -24f), new Vector2(600f, 84f));
-            balanceTxt = MetaMenuText.CreateShards(frame.transform);
+            balance = MetaMenuText.CreateBalance(frame.transform);
 
             const float ColumnWidth = 790f;
             const float LeftX = -415f, RightX = 415f;
 
             // Left: today's missions, then the Daily Run.
-            Header(frame.transform, "DAILY MISSIONS", LeftX, -116f, ColumnWidth);
+            // Rows leave RowInset above and below their text so it clears the frame and glow.
+            Header(frame.transform, "DAILY MISSIONS", LeftX, -110f, ColumnWidth);
             resetTxt = UIFactory.CreateText(frame.transform, "", 26, UITheme.Dim, TextAnchor.MiddleRight, false, false);
-            UIFactory.Place(resetTxt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(LeftX, -116f), new Vector2(ColumnWidth - 20f, 44f));
+            UIFactory.Place(resetTxt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(LeftX, -110f), new Vector2(ColumnWidth - 20f, 44f));
             for (int i = 0; i < MissionCatalog.PerDay; i++)
-                missionRows.Add(BuildMissionRow(frame.transform, new Vector2(LeftX, -168f - i * 124f), new Vector2(ColumnWidth, 112f)));
+                missionRows.Add(BuildMissionRow(frame.transform, new Vector2(LeftX, -160f - i * 134f), new Vector2(ColumnWidth, 124f)));
 
-            Header(frame.transform, "DAILY RUN", LeftX, -548f, ColumnWidth);
+            Header(frame.transform, "DAILY RUN", LeftX, -566f, ColumnWidth);
             Image dailyBox = UIFactory.CreatePanel(frame.transform, UITheme.Dim, UITheme.PanelFill);
-            UIFactory.Place(dailyBox.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(LeftX, -600f), new Vector2(ColumnWidth, 250f));
+            UIFactory.Place(dailyBox.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(LeftX, -614f), new Vector2(ColumnWidth, 240f));
             dailyTxt = UIFactory.CreateText(dailyBox.transform, "", 26, UITheme.White, TextAnchor.UpperLeft, false, false);
-            UIFactory.Place(dailyTxt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -26f), new Vector2(ColumnWidth - UIFactory.CardPadding * 2f, 110f));
+            UIFactory.Place(dailyTxt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -RowInset), new Vector2(ColumnWidth - UIFactory.CardPadding * 2f, 94f));
             UIFactory.FitText(dailyTxt, 18f);
             dailyButton = UIFactory.CreateButton(dailyBox.transform, "PLAY DAILY", UITheme.Cyan, () => onPlayDaily?.Invoke(), 34);
             UIFactory.Place((RectTransform)dailyButton.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 22f), new Vector2(ColumnWidth - 80f, 84f));
             dailyButtonTxt = dailyButton.GetComponentInChildren<TextMeshProUGUI>();
 
             // Right: feats that unlock upgrades.
-            Header(frame.transform, "UNLOCKS", RightX, -116f, ColumnWidth);
+            Header(frame.transform, "UNLOCKS", RightX, -110f, ColumnWidth);
             for (int i = 0; i < FeatCatalog.All.Length; i++)
-                featRows.Add(BuildFeatRow(frame.transform, FeatCatalog.All[i], new Vector2(RightX, -168f - i * 114f), new Vector2(ColumnWidth, 104f)));
+                featRows.Add(BuildFeatRow(frame.transform, FeatCatalog.All[i], new Vector2(RightX, -160f - i * 130f), new Vector2(ColumnWidth, 120f)));
 
+            // Back sits under the left column so the unlocks can run to the bottom.
             backButton = UIFactory.CreateButton(frame.transform, "Back", UITheme.White, Back, 38);
-            UIFactory.Place((RectTransform)backButton.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 24f), new Vector2(400f, 84f));
+            UIFactory.Place((RectTransform)backButton.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(LeftX, 24f), new Vector2(400f, 84f));
         }
 
         private static void Header(Transform parent, string label, float x, float top, float width)
@@ -151,11 +156,11 @@ namespace Com.MMsGamingCo.Ricomet
 
             float textWidth = size.x - UIFactory.CardPadding * 2f;
             row.descriptionTxt = UIFactory.CreateText(row.frame.transform, "", 30, UITheme.White, TextAnchor.MiddleLeft, true, false);
-            UIFactory.Place(row.descriptionTxt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -14f), new Vector2(textWidth, 44f));
+            UIFactory.Place(row.descriptionTxt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -RowInset), new Vector2(textWidth, 40f));
             UIFactory.FitText(row.descriptionTxt, 20f);
 
             row.progressTxt = UIFactory.CreateText(row.frame.transform, "", 26, UITheme.Yellow, TextAnchor.MiddleLeft, false, false);
-            UIFactory.Place(row.progressTxt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -58f), new Vector2(textWidth, 40f));
+            UIFactory.Place(row.progressTxt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -RowInset - 44f), new Vector2(textWidth, 34f));
             return row;
         }
 
@@ -170,11 +175,11 @@ namespace Com.MMsGamingCo.Ricomet
             string unlocks = upgrade != null ? upgrade.displayName.ToUpperInvariant() : feat.unlocksUpgrade;
 
             row.nameTxt = UIFactory.CreateText(row.frame.transform, feat.displayName.ToUpperInvariant() + ":  " + feat.description, 26, UITheme.White, TextAnchor.MiddleLeft, true, false);
-            UIFactory.Place(row.nameTxt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -12f), new Vector2(textWidth, 40f));
+            UIFactory.Place(row.nameTxt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -RowInset), new Vector2(textWidth, 36f));
             UIFactory.FitText(row.nameTxt, 18f);
 
             row.rewardTxt = UIFactory.CreateText(row.frame.transform, "UNLOCKS " + unlocks + "   +" + feat.prisms + " PRISMS", 24, UITheme.Violet, TextAnchor.MiddleLeft, false, false);
-            UIFactory.Place(row.rewardTxt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -54f), new Vector2(textWidth, 36f));
+            UIFactory.Place(row.rewardTxt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -RowInset - 40f), new Vector2(textWidth, 32f));
             UIFactory.FitText(row.rewardTxt, 18f);
             return row;
         }
@@ -182,7 +187,7 @@ namespace Com.MMsGamingCo.Ricomet
         private void Refresh()
         {
             PlayerProfile profile = ProfileService.Current;
-            if (balanceTxt != null) balanceTxt.text = MetaMenuText.Balance(profile);
+            if (balance != null) balance.Set(profile);
 
             for (int i = 0; i < missionRows.Count; i++)
             {

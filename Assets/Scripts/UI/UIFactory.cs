@@ -288,6 +288,13 @@ namespace Com.MMsGamingCo.Ricomet
             return button;
         }
 
+        /// <summary>Space between a button's frame and its label, for buttons that need more than the default.</summary>
+        public static void SetButtonPadding(Button button, float horizontal, float vertical)
+        {
+            TextMeshProUGUI text = button.GetComponentInChildren<TextMeshProUGUI>();
+            if (text != null) text.margin = new Vector4(horizontal, vertical, horizontal, vertical);
+        }
+
         /// <summary>A labeled 0-1 slider.</summary>
         public static Slider CreateSlider(Transform parent, string label, float value, UnityAction<float> onChanged)
         {

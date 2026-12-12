@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Com.MMsGamingCo.Ricomet
 {
@@ -14,22 +15,30 @@ namespace Com.MMsGamingCo.Ricomet
             return shards.ToString("N0") + " SHARDS";
         }
 
-        /// <summary>Shards, plus Prisms in violet once the player has any.</summary>
-        public static string Balance(PlayerProfile profile)
+        public static string Prisms(int prisms)
         {
-            string text = Shards(profile.shards);
-            if (profile.prisms > 0 || profile.totalPrismsEarned > 0)
-                text += "   <color=#" + ColorUtility.ToHtmlStringRGB(UITheme.Violet) + ">" + profile.prisms.ToString("N0") + " PRISMS</color>";
-            return text;
+            return prisms.ToString("N0") + " PRISMS";
         }
 
-        /// <summary>The balance in the top right corner of a panel.</summary>
-        public static TextMeshProUGUI CreateShards(Transform parent)
+        /// <summary>The balance in the top right corner of a panel: Shards in yellow, Prisms in violet.</summary>
+        public static BalanceDisplay CreateBalance(Transform parent)
         {
-            TextMeshProUGUI text = UIFactory.CreateText(parent, "", 44, UITheme.Yellow, TextAnchor.MiddleRight);
-            UIFactory.Place(text.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-28f, -10f), new Vector2(900f, 84f));
-            UIFactory.FitText(text, 28f);
-            return text;
+            RectTransform row = UIFactory.CreateRect("Balance", parent);
+            UIFactory.Place(row, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-28f, -10f), new Vector2(1100f, 84f));
+            HorizontalLayoutGroup layout = UIFactory.AddHorizontalLayout(row, 36f, TextAnchor.MiddleRight);
+            // Each text takes its preferred width, so the pair hugs the right edge.
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+
+            var balance = new BalanceDisplay
+            {
+                shardsTxt = UIFactory.CreateText(row, "", 44, UITheme.Yellow, TextAnchor.MiddleRight),
+                prismsTxt = UIFactory.CreateText(row, "", 44, UITheme.Violet, TextAnchor.MiddleRight),
+            };
+            balance.shardsTxt.textWrappingMode = TextWrappingModes.NoWrap;
+            balance.prismsTxt.textWrappingMode = TextWrappingModes.NoWrap;
+            balance.prismsTxt.gameObject.SetActive(false);
+            return balance;
         }
     }
 

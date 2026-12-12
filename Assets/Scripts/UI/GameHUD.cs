@@ -40,7 +40,7 @@ namespace Com.MMsGamingCo.Ricomet
 
         // End screen
         private RectTransform endScreen;
-        private TextMeshProUGUI endTitle, endStats, endBuild, endShards;
+        private TextMeshProUGUI endTitle, endStats, endBuild, endShards, endGoals;
         private Button endRevive, endDouble;
         private Button endPrimary, endSecondary, endMenu;
         private float endTimer;
@@ -204,9 +204,13 @@ namespace Com.MMsGamingCo.Ricomet
             UIFactory.Place(endBuild.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -460f), new Vector2(1500f, 110f));
 
             endShards = UIFactory.CreateText(endScreen, "", 32, UITheme.Yellow, TextAnchor.MiddleCenter, false);
-            UIFactory.Place(endShards.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -570f), new Vector2(1700f, 130f));
-            // Up to three lines: total, where it came from, missions and unlocks.
+            UIFactory.Place(endShards.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -565f), new Vector2(1700f, 96f));
             UIFactory.FitText(endShards, 20f);
+
+            // Missions (cyan) and unlocks (violet) on their own line, without the yellow glow.
+            endGoals = UIFactory.CreateText(endScreen, "", 28, UITheme.Cyan, TextAnchor.MiddleCenter, false, false);
+            UIFactory.Place(endGoals.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -658f), new Vector2(1700f, 42f));
+            UIFactory.FitText(endGoals, 18f);
 
             // Rewarded ads: the player chooses to watch. Free with Remove Ads.
             endRevive = UIFactory.CreateButton(endScreen, "REVIVE", UITheme.Magenta, OnRevive, 34);
@@ -405,10 +409,8 @@ namespace Com.MMsGamingCo.Ricomet
                 parts.Add("LAB x" + run.Meta.shardMultiplier.ToString("0.0#"));
 
             if (run.BonusShards > 0) parts.Add("AD BONUS " + run.BonusShards);
-            string goals = GoalsText(run.Goals);
             return "+" + (run.ShardsEarned + run.BonusShards).ToString("N0") + " SHARDS    (" + ProfileService.Current.shards.ToString("N0") + " TOTAL)" +
-                (parts.Count > 0 ? "\n" + string.Join("   ", parts) : "") +
-                (goals.Length > 0 ? "\n" + goals : "");
+                (parts.Count > 0 ? "\n" + string.Join("   ", parts) : "");
         }
 
         /// <summary>"MISSION DONE ... UNLOCKED ..." for missions and feats finished this run.</summary>
@@ -449,6 +451,7 @@ namespace Com.MMsGamingCo.Ricomet
             }
             endBuild.text = names.Count > 0 ? "BUILD: " + string.Join(", ", names) : "NO UPGRADES TAKEN";
             endShards.text = ShardsText(run);
+            endGoals.text = GoalsText(run.Goals);
 
             // Victory: Keep Going / New Run / Menu. Defeat: Play Again / Menu.
             // A Daily Run is never replayed: its retry starts a standard run.
