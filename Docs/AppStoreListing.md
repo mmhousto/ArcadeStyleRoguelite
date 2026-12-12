@@ -88,7 +88,7 @@ Built by `python3 Tools/make_screenshots.py` into `Marketing/AppStore/Screenshot
 
 | Device slot in App Store Connect | Folder | Size |
 |---|---|---|
-| iPhone 6.9" display | `iPhone/` | 2868 x 1320 (landscape) |
+| iPhone display | `iPhone/` | 2622 x 1206 (landscape) |
 | iPad 13" display | `iPad/` | 2752 x 2064 (landscape) |
 
 Upload all 8 in order (01 to 08). App Store Connect scales them down for smaller devices. The

@@ -2,7 +2,7 @@
 Builds Ricomet's App Store screenshots from frames of the clips in Marketing/.
 
 Each screenshot is a caption plus a game frame in a neon border, on the arena grid:
-    iPhone 6.9" landscape  2868x1320  caption on the left
+    iPhone 6.3" landscape  2622x1206  caption on the left
     iPad 13" landscape     2752x2064  caption on top
 App Store Connect scales these down for smaller devices. PNG, no transparency.
 
@@ -59,7 +59,7 @@ class Canvas:
         self.tall = False
 
 
-IPHONE = Canvas("iPhone", 2868, 1320, (856, 110, 1956), (440, 600), 740, 118, True)
+IPHONE = Canvas("iPhone", 2622, 1206, (783, 100, 1788), (402, 549), 676, 108, True)
 IPAD = Canvas("iPad", 2752, 2064, (100, 520, 2552), (1376, 250), 2400, 136, False)
 
 
