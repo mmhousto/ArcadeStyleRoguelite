@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using Com.MMsGamingCo.Ricomet;
 
-// Checks Prisms, buying and equipping cosmetics, and the Prism packs in the store.
+// Checks Prisms, cosmetic pricing rules, buying and equipping cosmetics, and the Prism packs in the store.
 public class CosmeticsTests
 {
     private static PlayerProfile NewProfile(int shards = 0, int prisms = 0)
@@ -36,12 +36,39 @@ public class CosmeticsTests
     [Test]
     public void BuyingWithShardsSpendsAndEquips()
     {
-        CosmeticDefinition lime = CosmeticCatalog.Get("skin_lime");
-        PlayerProfile profile = NewProfile(lime.shards + 10);
-        Assert.IsTrue(MetaShop.BuyCosmetic(profile, lime));
+        CosmeticDefinition red = CosmeticCatalog.Get("skin_red");
+        PlayerProfile profile = NewProfile(red.shards + 10);
+        Assert.IsTrue(MetaShop.BuyCosmetic(profile, red));
         Assert.AreEqual(10, profile.shards);
-        Assert.AreEqual("skin_lime", profile.selectedSkin);
-        Assert.IsFalse(MetaShop.BuyCosmetic(profile, lime), "Can't buy twice.");
+        Assert.AreEqual("skin_red", profile.selectedSkin);
+        Assert.IsFalse(MetaShop.BuyCosmetic(profile, red), "Can't buy twice.");
+    }
+
+    [Test]
+    public void ShardItemsAreOneColorAndMultiColorItemsCostPrisms()
+    {
+        foreach (CosmeticDefinition item in CosmeticCatalog.All)
+        {
+            if (item.shards > 0) Assert.AreEqual(1, item.colors.Length, item.id);
+            if (item.colors.Length > 1) Assert.Greater(item.prisms, 0, item.id);
+        }
+    }
+
+    [Test]
+    public void StyleRowsListFreeThenShardsThenPrismsByPrice()
+    {
+        foreach (CosmeticSlot slot in new[] { CosmeticSlot.Skin, CosmeticSlot.Trail })
+        {
+            var items = CosmeticCatalog.InSlot(slot);
+            Assert.IsTrue(items[0].IsFree, slot.ToString());
+            for (int i = 1; i < items.Count; i++)
+            {
+                CosmeticDefinition a = items[i - 1], b = items[i];
+                Assert.AreEqual(slot, b.slot);
+                if (a.prisms > 0) Assert.Greater(b.prisms, 0, "Prism items come last: " + b.id);
+                if (a.prisms > 0 && b.prisms > 0) Assert.LessOrEqual(a.prisms, b.prisms, b.id);
+            }
+        }
     }
 
     [Test]

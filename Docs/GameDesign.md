@@ -298,12 +298,21 @@ full pool. Players from before 0.9 get the feats their best records already show
 Pure visual, no gameplay effect: comet skins, trail styles, impact effects, kill explosions,
 arena color themes, music tracks, profile banners. This is where most IAP lives (see 8).
 
-**Built in 0.9** (`CosmeticCatalog`, STYLE screen): comet skins and dash trails, bought with
-Shards or Prisms. Skins stay in cool colors (cyan, ice, lime, violet) so the comet never reads as
-an enemy, danger or pickup; two-color premium skins pulse. Abilities (Arc, Shockwave) stay cyan.
+**Built in 0.9** (`CosmeticCatalog`, STYLE screen): comet skins and dash trails. Each row scrolls
+sideways and lists free items, then Shard items, then Prism items, cheapest first. Abilities
+(Arc, Shockwave) stay cyan whatever the skin.
 
-| Skins | Price | Trails | Price |
-|---|---|---|---|
+- **Basic (1,000 Shards each, one color):** Red, Orange, Yellow, Green, Blue, Purple, Pink and
+  White, as both skins and trails.
+- **Unique skins (Prisms):** Ice, Lime, Violet, Mint (40), Gold, Rose Gold (50), and pulsing
+  Aurora, Fire, Toxic (80), Plasma (100), Nebula (120).
+- **Multi-color trails (Prisms):** Lime, Violet (40), Comet Tail (50), Sunset, Fire, Ice, Toxic
+  (60), Plasma, Gold Rush (80), Spectrum (120).
+
+Warm skins (red, orange, yellow, pink) are the player's choice but sit close to the enemy,
+danger and pickup colors; watch readability in playtests.
+
+---|---|---|---|
 | Cyan | Free | Cyan | Free |
 | Ice | 1,500 Shards | Lime | 1,500 Shards |
 | Lime | 2,500 Shards | Violet | 2,500 Shards |

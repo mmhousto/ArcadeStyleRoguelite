@@ -37,6 +37,10 @@ public class GoalsTests
         {
             "skin_cyan", "skin_ice", "skin_lime", "skin_violet", "skin_aurora", "skin_nebula",
             "trail_cyan", "trail_lime", "trail_violet", "trail_white", "trail_sunset", "trail_rainbow",
+            "skin_red", "skin_orange", "skin_yellow", "skin_green", "skin_blue", "skin_purple", "skin_pink", "skin_white",
+            "trail_red", "trail_orange", "trail_yellow", "trail_green", "trail_blue", "trail_purple", "trail_pink", "trail_white_basic",
+            "skin_fire", "skin_gold", "skin_rose", "skin_mint", "skin_plasma", "skin_toxic",
+            "trail_fire", "trail_ice", "trail_toxic", "trail_plasma", "trail_gold",
         };
         for (int i = 0; i < cosmetics.Length; i++) Assert.AreEqual(cosmetics[i], CosmeticCatalog.All[i].id);
     }

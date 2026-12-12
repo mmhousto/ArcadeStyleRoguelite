@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Com.MMsGamingCo.Ricomet
@@ -8,7 +9,8 @@ namespace Com.MMsGamingCo.Ricomet
 
     /// <summary>
     /// Main menu screen for comet skins and dash trails, bought with Shards or Prisms.
-    /// Purely visual. The menu comet behind the panel previews what's equipped.
+    /// Purely visual. Each row scrolls sideways (drag, mouse wheel, or move the selection with a
+    /// gamepad). The menu comet behind the panel previews what's equipped.
     /// </summary>
     public class StylePanel : MonoBehaviour
     {
@@ -19,9 +21,13 @@ namespace Com.MMsGamingCo.Ricomet
         private readonly List<Card> cards = new List<Card>();
         private Button backButton;
 
+        private const float CardWidth = 250f, CardHeight = 300f, CardGap = 20f, RowWidth = 1600f;
+
         private class Card
         {
             public CosmeticDefinition item;
+            public ScrollRect row;
+            public float x;
             public Image frame;
             public Image preview;
             public Button button;
@@ -46,6 +52,7 @@ namespace Com.MMsGamingCo.Ricomet
         private void Update()
         {
             if (GameInput.BackPressed()) Back();
+            KeepSelectionInView();
 
             // Two-color skins pulse in their previews like they do in game.
             foreach (Card card in cards)
@@ -101,21 +108,67 @@ namespace Com.MMsGamingCo.Ricomet
 
         private void AddRow(Transform parent, string label, CosmeticSlot slot, float top)
         {
-            TextMeshProUGUI header = UIFactory.CreateText(parent, label, 34, UITheme.Dim, TextAnchor.MiddleLeft, true, false);
-            UIFactory.Place(header.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(64f, top), new Vector2(600f, 44f));
-
-            const float Width = 250f, Height = 300f, Gap = 20f;
             List<CosmeticDefinition> items = CosmeticCatalog.InSlot(slot);
-            float startX = -(items.Count - 1) * (Width + Gap) * 0.5f;
+            TextMeshProUGUI header = UIFactory.CreateText(parent, label + "   <size=70%>DRAG TO SEE ALL " + items.Count + "</size>", 34, UITheme.Dim, TextAnchor.MiddleLeft, true, false);
+            UIFactory.Place(header.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(64f, top), new Vector2(900f, 44f));
+
+            // Viewport: clips the cards and catches drags in the gaps between them.
+            RectTransform viewport = UIFactory.CreateRect(label + " Row", parent);
+            UIFactory.Place(viewport, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, top - 52f), new Vector2(RowWidth, CardHeight));
+            Image dragArea = viewport.gameObject.AddComponent<Image>();
+            dragArea.color = Color.clear;
+            viewport.gameObject.AddComponent<RectMask2D>();
+
+            RectTransform content = UIFactory.CreateRect("Cards", viewport);
+            content.anchorMin = content.anchorMax = new Vector2(0f, 1f);
+            content.pivot = new Vector2(0f, 1f);
+            content.sizeDelta = new Vector2(items.Count * (CardWidth + CardGap) - CardGap, CardHeight);
+            content.anchoredPosition = Vector2.zero;
+
+            ScrollRect scroll = viewport.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport = viewport;
+            scroll.content = content;
+            scroll.horizontal = true;
+            scroll.vertical = false;
+            scroll.movementType = ScrollRect.MovementType.Elastic;
+            scroll.scrollSensitivity = 40f;
+
             for (int i = 0; i < items.Count; i++)
-                cards.Add(BuildCard(parent, items[i], new Vector2(startX + i * (Width + Gap), top - 52f), new Vector2(Width, Height)));
+            {
+                Card card = BuildCard(content, items[i], new Vector2(i * (CardWidth + CardGap), 0f), new Vector2(CardWidth, CardHeight));
+                card.row = scroll;
+                card.x = i * (CardWidth + CardGap);
+                cards.Add(card);
+            }
+        }
+
+        /// <summary>Scrolls a row so the card a gamepad or keyboard selected is fully visible.</summary>
+        private void KeepSelectionInView()
+        {
+            EventSystem events = EventSystem.current;
+            GameObject selected = events != null ? events.currentSelectedGameObject : null;
+            if (selected == null) return;
+
+            foreach (Card card in cards)
+            {
+                if (card.button.gameObject != selected) continue;
+
+                RectTransform content = card.row.content;
+                float offset = -content.anchoredPosition.x;
+                float target = offset;
+                if (card.x < offset) target = card.x;
+                else if (card.x + CardWidth > offset + RowWidth) target = card.x + CardWidth - RowWidth;
+                if (!Mathf.Approximately(target, offset))
+                    content.anchoredPosition = new Vector2(-target, content.anchoredPosition.y);
+                return;
+            }
         }
 
         private Card BuildCard(Transform parent, CosmeticDefinition item, Vector2 position, Vector2 size)
         {
             var card = new Card { item = item };
             card.frame = UIFactory.CreatePanel(parent, UITheme.Dim, UITheme.PanelFill);
-            UIFactory.Place(card.frame.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), position, size);
+            UIFactory.Place(card.frame.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), position, size);
 
             if (item.slot == CosmeticSlot.Skin)
             {

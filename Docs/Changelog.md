@@ -18,8 +18,10 @@ Versions are 0.x during development; 1.0 is launch. Each version has its own `v<
   get the feats their records already show.
 - **Prisms**: premium currency, shown in violet next to Shards. From feats, the day 7 reward and
   three new Prism packs (100 / 300 / 650 at $1.99 / $4.99 / $9.99).
-- **Style** (main menu STYLE): six comet skins and six dash trails for Shards or Prisms. The menu
-  comet previews what's equipped.
+- **Style** (main menu STYLE): 20 comet skins and 19 dash trails in rows that scroll sideways.
+  Basic one-color items (red, orange, yellow, green, blue, purple, pink, white) cost 1,000
+  Shards; unique colors, pulsing skins and multi-color trails cost 40-120 Prisms. The menu comet
+  previews what's equipped.
 - **Main menu**: PLAY and DAILY on top; COMETS / STYLE / LAB / STORE; GOALS / SETTINGS / CREDITS
   / RANKS. The store adds a Prism pack row.
 - **Profile schema 3**: Prisms, feats, cosmetics, missions, streak and Daily Run state. Cloud
