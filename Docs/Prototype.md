@@ -170,7 +170,7 @@ To try comets quickly, give yourself Shards in a debug build by editing `profile
 - The **DAILY REWARD** popup appears on the first menu visit each UTC day.
 
 Testing without waiting a day: **Ricomet > Saves > Reset Today's Daily Run and Reward**, **Unlock
-Daily Run** and **Add 100 Prisms**.
+Daily Run**, **Add 10,000 Shards** and **Add 100 Prisms**.
 
 ## Store and ads
 

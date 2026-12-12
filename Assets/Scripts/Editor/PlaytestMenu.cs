@@ -96,7 +96,13 @@ namespace Com.MMsGamingCo.Ricomet.Editor
             ProfileService.Save();
         }
 
-        [MenuItem("Ricomet/Saves/Add 100 Prisms", false, 44)]
+        [MenuItem("Ricomet/Saves/Add 10,000 Shards", false, 44)]
+        public static void AddShards()
+        {
+            ProfileService.EarnShards(10000);
+        }
+
+        [MenuItem("Ricomet/Saves/Add 100 Prisms", false, 45)]
         public static void AddPrisms()
         {
             ProfileService.EarnPrisms(100);

@@ -118,7 +118,7 @@ already has an account (another device), the game switches to it and merges the 
 - Editor: Store buys are free; each grants once. Test ads show a 2 s card; Skip gives no reward.
 - Delete `profile.json` to test the first-3-runs and first-day interstitial rules (or edit
   `runsFinished`, `firstPlayTicks` in it).
-- Editor menu **Ricomet > Saves**: Reset Today's Daily Run and Reward, Unlock Daily Run, Add 100
-  Prisms, for testing daily content without waiting a day.
+- Editor menu **Ricomet > Saves**: Reset Today's Daily Run and Reward, Unlock Daily Run, Add 10,000
+  Shards, Add 100 Prisms, for testing daily content without waiting a day.
 - Device (sandbox): buy each product, kill the app during a purchase, relaunch: granted once.
   Restore on a fresh install: non-consumables come back, Shard packs don't.
