@@ -10,8 +10,17 @@ namespace Com.MMsGamingCo.Ricomet
     /// </summary>
     public static class PlayerLook
     {
-        /// <summary>Same HDR boost as NeonColors.Player, so every skin glows like the default.</summary>
-        private const float Glow = 1.6f;
+        /// <summary>
+        /// Brightness boost for bloom. Kept low because renderers clamp each channel at 1: a big
+        /// boost raises the weak channels instead and washes colors toward white.
+        /// </summary>
+        private const float Glow = 1.3f;
+
+        /// <summary>Minimum saturation for colored skins and trails, so they read as color, not white.</summary>
+        private const float MinSaturation = 0.85f;
+
+        /// <summary>Colors this pale are meant to be white or ice and keep their tint.</summary>
+        private const float WhiteSaturation = 0.25f;
 
         /// <summary>Seconds for a two-color skin to pulse there and back.</summary>
         private const float PulseSeconds = 2.4f;
@@ -43,11 +52,11 @@ namespace Com.MMsGamingCo.Ricomet
         public static Color SkinColor(CosmeticDefinition skin, float time)
         {
             if (skin == null || skin.colors.Length == 0) return UITheme.Cyan;
-            Color first = Parse(skin.colors[0]);
+            Color first = Pop(Parse(skin.colors[0]));
             if (skin.colors.Length == 1) return first;
 
             float t = Mathf.PingPong(time * 2f / PulseSeconds, 1f);
-            return Color.Lerp(first, Parse(skin.colors[1]), Mathf.SmoothStep(0f, 1f, t));
+            return LerpHue(first, Pop(Parse(skin.colors[1])), Mathf.SmoothStep(0f, 1f, t));
         }
 
         /// <summary>Times per second a multi-color trail runs through all of its colors.</summary>
@@ -85,7 +94,7 @@ namespace Com.MMsGamingCo.Ricomet
         {
             if (!Cycles(trail))
             {
-                Color color = TrailColor(trail, 0) * Glow;
+                Color color = Pop(TrailColor(trail, 0)) * Glow;
                 gradient.SetKeys(new[] { new GradientColorKey(color, 0f), new GradientColorKey(color, 1f) }, trailAlpha);
                 return;
             }
@@ -99,13 +108,38 @@ namespace Com.MMsGamingCo.Ricomet
             gradient.SetKeys(cycleColors, trailAlpha);
         }
 
-        /// <summary>A point on a trail's colors as a loop (0-1 wraps back to the first color).</summary>
+        /// <summary>
+        /// A point on a trail's colors as a loop (0-1 wraps back to the first color). Each color
+        /// holds for a while before a quick blend to the next, so the pure colors show.
+        /// </summary>
         private static Color SamplePalette(CosmeticDefinition trail, float position)
         {
             int count = trail.colors.Length;
             float scaled = Mathf.Repeat(position, 1f) * count;
             int index = Mathf.FloorToInt(scaled) % count;
-            return Color.Lerp(Parse(trail.colors[index]), Parse(trail.colors[(index + 1) % count]), scaled - Mathf.Floor(scaled));
+            float blend = Mathf.InverseLerp(0.55f, 1f, scaled - Mathf.Floor(scaled));
+            return LerpHue(Pop(Parse(trail.colors[index])), Pop(Parse(trail.colors[(index + 1) % count])), Mathf.SmoothStep(0f, 1f, blend));
+        }
+
+        /// <summary>Full brightness and strong saturation, except for colors meant to be white or pale.</summary>
+        public static Color Pop(Color color)
+        {
+            Color.RGBToHSV(color, out float h, out float s, out float v);
+            if (s < WhiteSaturation) return Color.HSVToRGB(h, s, 1f);
+            // Pastels (rose gold) get stronger without turning into a different, fully saturated color.
+            return Color.HSVToRGB(h, Mathf.Max(s, Mathf.Min(MinSaturation, s * 1.6f)), 1f);
+        }
+
+        /// <summary>Blends around the color wheel, so red to blue passes magenta instead of grey.</summary>
+        private static Color LerpHue(Color a, Color b, float t)
+        {
+            Color.RGBToHSV(a, out float ha, out float sa, out float va);
+            Color.RGBToHSV(b, out float hb, out float sb, out float vb);
+            // A white end has no real hue: borrow the other's so it fades in saturation only.
+            if (sa < 0.05f) ha = hb;
+            if (sb < 0.05f) hb = ha;
+            float delta = Mathf.Repeat(hb - ha + 0.5f, 1f) - 0.5f;
+            return Color.HSVToRGB(Mathf.Repeat(ha + delta * t, 1f), Mathf.Lerp(sa, sb, t), Mathf.Lerp(va, vb, t));
         }
 
         /// <summary>A trail's first color, for UI.</summary>

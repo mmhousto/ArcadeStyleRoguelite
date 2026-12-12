@@ -199,7 +199,7 @@ namespace Com.MMsGamingCo.Ricomet
             float segment = StripWidth / count;
             for (int i = 0; i < count; i++)
             {
-                Image piece = UIFactory.CreateImage(parent, null, PlayerLook.TrailColor(item, i));
+                Image piece = UIFactory.CreateImage(parent, null, PlayerLook.Pop(PlayerLook.TrailColor(item, i)));
                 UIFactory.Place(piece.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 1f),
                     new Vector2(-StripWidth * 0.5f + i * segment, -68f), new Vector2(segment, StripHeight));
             }
