@@ -304,10 +304,10 @@ sideways and lists free items, then Shard items, then Prism items, cheapest firs
 
 - **Basic (1,000 Shards each, one color):** Red, Orange, Yellow, Green, Blue, Purple, Pink and
   White, as both skins and trails.
-- **Unique skins (Prisms):** Ice, Lime, Violet, Mint (40), Gold, Rose Gold (50), and pulsing
-  Aurora, Fire, Toxic (80), Plasma (100), Nebula (120).
-- **Multi-color trails (Prisms):** Lime, Violet (40), Comet Tail (50), Sunset, Fire, Ice, Toxic
-  (60), Plasma, Gold Rush (80), Spectrum (120).
+- **Unique skins (Prisms):** Ice, Lime, Mint (60), Violet (80), Gold, Rose Gold (120), and
+  pulsing Aurora, Toxic (200), Fire (250), Plasma (350), Nebula (500).
+- **Multi-color trails (Prisms):** Lime (60), Violet (80), Comet Tail (100), Sunset, Ice, Toxic
+  (150), Fire (200), Gold Rush (250), Plasma (300), Spectrum (500).
 
 Warm skins (red, orange, yellow, pink) are the player's choice but sit close to the enemy,
 danger and pickup colors; watch readability in playtests.

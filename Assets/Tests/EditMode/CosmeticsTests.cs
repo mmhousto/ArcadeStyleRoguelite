@@ -51,6 +51,11 @@ public class CosmeticsTests
         {
             if (item.shards > 0) Assert.AreEqual(1, item.colors.Length, item.id);
             if (item.colors.Length > 1) Assert.Greater(item.prisms, 0, item.id);
+            if (item.prisms > 0)
+            {
+                Assert.GreaterOrEqual(item.prisms, CosmeticCatalog.MinPrisms, item.id);
+                Assert.LessOrEqual(item.prisms, CosmeticCatalog.MaxPrisms, item.id);
+            }
         }
     }
 

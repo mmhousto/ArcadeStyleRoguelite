@@ -20,7 +20,7 @@ Versions are 0.x during development; 1.0 is launch. Each version has its own `v<
   three new Prism packs (100 / 300 / 650 at $1.99 / $4.99 / $9.99).
 - **Style** (main menu STYLE): 20 comet skins and 19 dash trails in rows that scroll sideways.
   Basic one-color items (red, orange, yellow, green, blue, purple, pink, white) cost 1,000
-  Shards; unique colors, pulsing skins and multi-color trails cost 40-120 Prisms. The menu comet
+  Shards; unique colors, pulsing skins and multi-color trails cost 60-500 Prisms. The menu comet
   previews what's equipped.
 - **Main menu**: PLAY and DAILY on top; COMETS / STYLE / LAB / STORE; GOALS / SETTINGS / CREDITS
   / RANKS. The store adds a Prism pack row.
