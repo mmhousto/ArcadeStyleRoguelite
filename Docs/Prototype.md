@@ -190,6 +190,10 @@ they're relevant. Reset with **T** or Ricomet > Saves > Reset Tutorial.
 
 - **Watch it:** Ricomet > Playtest > Watch Bot Play. It plays run after run (restarting 3
   seconds after each). Or press **P** any time during play to hand over / take back control.
+  When watched, it aims like a player before each dash (0.45s real time, 0.2s for escapes), so
+  the aim line, focus ring and slow motion show. Automated playtests dash instantly.
+- **Record it:** Ricomet > Playtest > Record Bot Gameplay is Watch Bot Play with the debug line
+  hidden. **H** hides or shows the debug line in any run. See `Docs/Marketing.md` for capture.
 - **How it plays:** every 0.04s it simulates 216 dashes (72 directions x 3 powers, including
   wall bounces and shield ricochets), scores kills and boss hits against how dangerous each
   landing spot is, and keeps a charge in reserve for escapes.

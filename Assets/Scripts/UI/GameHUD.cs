@@ -21,6 +21,9 @@ namespace Com.MMsGamingCo.Ricomet
         private const float PopupTime = 1.2f;
         private const float EndButtonDelay = 0.8f;
 
+        /// <summary>Hides the debug key line, for recording. Set before the HUD is built; [H] toggles it in play.</summary>
+        public static bool hideDebugLine = false;
+
         private RectTransform safe;
         private readonly List<Image> shieldIcons = new List<Image>();
         private RectTransform shieldRow;
@@ -183,7 +186,7 @@ namespace Com.MMsGamingCo.Ricomet
             // Debug keys (editor and development builds only).
             debugText = UIFactory.CreateText(safe, "", 18, UITheme.Dim, TextAnchor.LowerCenter, false, false);
             UIFactory.Place(debugText.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-60f, 2f), new Vector2(900f, 24f));
-            debugText.gameObject.SetActive(Debug.isDebugBuild);
+            debugText.gameObject.SetActive(Debug.isDebugBuild && !hideDebugLine);
 
             BuildEndScreen(canvas.transform);
         }
@@ -574,7 +577,7 @@ namespace Com.MMsGamingCo.Ricomet
             if (debugText.gameObject.activeSelf)
             {
                 debugText.text = "[B] WALL BOUNCE " + (tuning.bounceOffWalls ? "ON" : "OFF") + "   [F] LIMIT FOCUS " + (tuning.limitFocus ? "ON" : "OFF") +
-                    "   [P] BOT " + (BotDirector.Instance != null && BotDirector.Instance.IsActive ? "ON" : "OFF") + "   [T] RESET TUTORIAL";
+                    "   [P] BOT " + (BotDirector.Instance != null && BotDirector.Instance.IsActive ? "ON" : "OFF") + "   [T] RESET TUTORIAL   [H] HIDE";
             }
 
             if (keyboard == null) return;
@@ -584,6 +587,11 @@ namespace Com.MMsGamingCo.Ricomet
             if (keyboard.fKey.wasPressedThisFrame) tuning.limitFocus = !tuning.limitFocus;
             if (keyboard.pKey.wasPressedThisFrame && BotDirector.Instance != null) BotDirector.Instance.Toggle();
             if (keyboard.tKey.wasPressedThisFrame && TutorialManager.Instance != null) TutorialManager.Instance.ResetTutorial();
+            if (keyboard.hKey.wasPressedThisFrame && Debug.isDebugBuild)
+            {
+                hideDebugLine = !hideDebugLine;
+                debugText.gameObject.SetActive(!hideDebugLine);
+            }
 
             if (changed && RunManager.Instance != null)
                 RunManager.Instance.RebuildStats();
