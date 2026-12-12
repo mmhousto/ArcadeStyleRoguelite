@@ -26,6 +26,7 @@ namespace Com.MMsGamingCo.Ricomet
         private readonly List<Floater> floaters = new List<Floater>();
         private NeonShape comet;
         private TrailRenderer trail;
+        private readonly Gradient trailGradient = new Gradient();
         private Vector2 cometDirection;
         private float dashLeft;
         private float restTimer = 1f;
@@ -73,6 +74,11 @@ namespace Com.MMsGamingCo.Ricomet
         {
             float dt = Time.deltaTime;
             if (comet != null) comet.SetColor(PlayerLook.Body(Time.time));
+            if (trail != null && PlayerLook.Cycles(PlayerLook.Trail))
+            {
+                PlayerLook.SetTrailGradient(trailGradient, PlayerLook.Trail, Time.time);
+                trail.colorGradient = trailGradient;
+            }
 
             foreach (Floater floater in floaters)
             {

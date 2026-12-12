@@ -50,18 +50,62 @@ namespace Com.MMsGamingCo.Ricomet
             return Color.Lerp(first, Parse(skin.colors[1]), Mathf.SmoothStep(0f, 1f, t));
         }
 
-        /// <summary>Gradient for a trail: its colors from head to tail, fading out at the end.</summary>
-        public static Gradient TrailGradient(CosmeticDefinition trail)
-        {
-            string[] colors = trail != null && trail.colors.Length > 0 ? trail.colors : new[] { "#00F0FF" };
-            int count = Mathf.Min(colors.Length, 7);
-            var colorKeys = new GradientColorKey[count];
-            for (int i = 0; i < count; i++)
-                colorKeys[i] = new GradientColorKey(Parse(colors[i]) * Glow, count == 1 ? 0f : i / (float)(count - 1));
+        /// <summary>Times per second a multi-color trail runs through all of its colors.</summary>
+        public const float TrailCycleSpeed = 1.6f;
 
+        /// <summary>Gradient keys along a multi-color trail (Unity allows 8).</summary>
+        private const int TrailKeys = 6;
+
+        private static readonly GradientColorKey[] cycleColors = new GradientColorKey[TrailKeys];
+        private static readonly GradientAlphaKey[] trailAlpha =
+        {
+            // Stays bright for most of its length so every color shows, then fades.
+            new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0.9f, 0.6f), new GradientAlphaKey(0f, 1f),
+        };
+
+        /// <summary>True when a trail has more than one color and should cycle every frame.</summary>
+        public static bool Cycles(CosmeticDefinition trail)
+        {
+            return trail != null && trail.colors.Length > 1;
+        }
+
+        /// <summary>Gradient for a trail at a time. Multi-color trails cycle through all their colors.</summary>
+        public static Gradient TrailGradient(CosmeticDefinition trail, float time = 0f)
+        {
             var gradient = new Gradient();
-            gradient.SetKeys(colorKeys, new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0f, 1f) });
+            SetTrailGradient(gradient, trail, time);
             return gradient;
+        }
+
+        /// <summary>
+        /// Fills a gradient in place (no garbage, so it can run every frame). Colors scroll from
+        /// head to tail, and the whole palette fits along one trail, so every color is visible.
+        /// </summary>
+        public static void SetTrailGradient(Gradient gradient, CosmeticDefinition trail, float time)
+        {
+            if (!Cycles(trail))
+            {
+                Color color = TrailColor(trail, 0) * Glow;
+                gradient.SetKeys(new[] { new GradientColorKey(color, 0f), new GradientColorKey(color, 1f) }, trailAlpha);
+                return;
+            }
+
+            float phase = time * TrailCycleSpeed;
+            for (int i = 0; i < TrailKeys; i++)
+            {
+                float along = i / (float)(TrailKeys - 1);
+                cycleColors[i] = new GradientColorKey(SamplePalette(trail, along - phase) * Glow, along);
+            }
+            gradient.SetKeys(cycleColors, trailAlpha);
+        }
+
+        /// <summary>A point on a trail's colors as a loop (0-1 wraps back to the first color).</summary>
+        private static Color SamplePalette(CosmeticDefinition trail, float position)
+        {
+            int count = trail.colors.Length;
+            float scaled = Mathf.Repeat(position, 1f) * count;
+            int index = Mathf.FloorToInt(scaled) % count;
+            return Color.Lerp(Parse(trail.colors[index]), Parse(trail.colors[(index + 1) % count]), scaled - Mathf.Floor(scaled));
         }
 
         /// <summary>A trail's first color, for UI.</summary>

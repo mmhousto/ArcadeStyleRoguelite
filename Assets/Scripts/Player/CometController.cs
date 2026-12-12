@@ -86,6 +86,8 @@ namespace Com.MMsGamingCo.Ricomet
         // Visuals
         private NeonShape body;
         private CosmeticDefinition skin;
+        private CosmeticDefinition trailStyle;
+        private readonly Gradient trailGradient = new Gradient();
         private NeonShape barrier;
         private LineRenderer aimLine;
         private LineRenderer focusRing;
@@ -543,7 +545,9 @@ namespace Com.MMsGamingCo.Ricomet
             trail.time = 0.25f;
             trail.startWidth = tuning.cometRadius * 1.6f;
             trail.endWidth = 0f;
-            trail.colorGradient = PlayerLook.TrailGradient(PlayerLook.Trail);
+            trailStyle = PlayerLook.Trail;
+            PlayerLook.SetTrailGradient(trailGradient, trailStyle, 0f);
+            trail.colorGradient = trailGradient;
             trail.sortingOrder = 8;
             trail.emitting = false;
         }
@@ -560,6 +564,16 @@ namespace Com.MMsGamingCo.Ricomet
 
         private void UpdateVisuals()
         {
+            // Multi-color trails cycle so every color shows during a dash.
+            if (trail.emitting || trail.positionCount > 0)
+            {
+                if (PlayerLook.Cycles(trailStyle))
+                {
+                    PlayerLook.SetTrailGradient(trailGradient, trailStyle, Time.time);
+                    trail.colorGradient = trailGradient;
+                }
+            }
+
             bool showAim = State == CometState.Aiming && !Input.InDeadZone;
             SetAimVisuals(showAim);
             if (showAim) DrawAimPreview();
