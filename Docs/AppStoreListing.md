@@ -107,6 +107,22 @@ first one is the hook: it's what shows in search results.
 
 To change a caption or frame, edit `SCREENSHOTS` in `Tools/make_screenshots.py` and re-run.
 
+## Header and Search Result
+
+Built by `python3 Tools/make_key_art.py` into `Marketing/AppStore/KeyArt/` (PNG, no transparency).
+The comet, logo and tagline sit inside Apple's art safe area for each size; the rest is
+decoration that may be cropped. Run with `--safe` to draw the safe area as a yellow box for checking.
+
+| Slot | File | Size | Safe area |
+|---|---|---|---|
+| Product page header | `Header_3840x1646.png` | 3840 x 1646 (21:9) | 1646 x 661 at (1097, 493) |
+| Search result | `SearchResult_3840x2560.png` | 3840 x 2560 (3:2) | 2168 x 1030 at (836, 765) |
+| Either (one universal asset) | `Universal_5244x2950.png` | 5244 x 2950 (16:9) | 1402 x 962 at (1921, 660) |
+
+Use the two separate files: the universal one has a smaller safe area, so its logo is smaller.
+Check both in App Store Connect's preview before submitting. If you leave the search result
+empty, the App Store shows your previews and screenshots there instead.
+
 ## App Previews
 
 Built by `python3 Tools/make_trailer.py preview-iphone preview-ipad` into `Marketing/AppStore/`:
