@@ -12,6 +12,7 @@ Unity 6 (6000.3) URP project, iOS first, landscape, Steam port later. Arcade-sty
 - `Docs/GameDesign.md`: game design document. Check it before building features.
 - `Docs/Prototype.md`: how to run and tune the current prototype.
 - `Docs/Monetization.md`: store, ads, cloud save and Game Center setup.
+- `Docs/Marketing.md`: marketing plan, footage capture and launch timeline.
 - `Assets/Scripts/Services/`: optional SDK adapters (Unity IAP, LevelPlay, Cloud Save, GameKit), one
   assembly each, compiled only when the package is installed. Game code talks to `StoreService`,
   `AdsService` and `ProfileService`, never to an SDK.

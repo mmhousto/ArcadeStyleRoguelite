@@ -28,6 +28,8 @@ namespace Com.MMsGamingCo.Ricomet
 
         /// <summary>Editor menu flag (Ricomet > Playtest > Watch Bot).</summary>
         public const string WatchBotKey = "Ricomet.WatchBot";
+        /// <summary>Editor menu flag (Ricomet > Playtest > Record Bot Gameplay): hides the debug line too.</summary>
+        public const string RecordKey = "Ricomet.RecordBot";
 
         private void Awake()
         {
@@ -41,6 +43,7 @@ namespace Com.MMsGamingCo.Ricomet
             bool bot = botOverride ?? botPlays;
 #if UNITY_EDITOR
             if (UnityEditor.SessionState.GetBool(WatchBotKey, false)) bot = true;
+            GameHUD.hideDebugLine = UnityEditor.SessionState.GetBool(RecordKey, false);
 #endif
 
             Application.targetFrameRate = PreferencesManager.GetTargetFrameRate();
@@ -79,6 +82,8 @@ namespace Com.MMsGamingCo.Ricomet
 
             if (bot)
             {
+                // Watching from the editor menu shows the bot's aim; automated playtests skip it.
+                botDirector.showAim = botOverride == null;
                 botDirector.SetBotActive(true);
                 // Watching from the editor menu: loop runs so you can leave it going.
                 botDirector.autoRestart = botOverride == null;

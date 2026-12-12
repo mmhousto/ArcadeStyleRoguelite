@@ -28,7 +28,10 @@ Versions are 0.x during development; 1.0 is launch. Each version has its own `v<
   merge keeps feats and cosmetics from both devices, and a reward or Daily Run used on either
   stays used.
 - Editor menu **Ricomet > Saves**: reset today's Daily Run and reward, unlock the Daily Run, add
-  Prisms.
+  10,000 Shards, add Prisms.
+- **Ricomet > Playtest > Record Bot Gameplay**: the bot aims visibly before each dash (aim line,
+  focus ring, slow motion) and the debug line is hidden, for capturing clips. Watch Bot Play
+  shows the aim too; [H] hides the debug line in any run. Automated playtests are unchanged.
 - Since 0.8: Comet and Lab prices raised about 3x (everything costs about 33,000 Shards, so the
   14,000 pack no longer buys it all); menu footer under the home bar inset; tighter Shards
   padding; larger main menu buttons; no seam lines on button frames; recolored text gets a

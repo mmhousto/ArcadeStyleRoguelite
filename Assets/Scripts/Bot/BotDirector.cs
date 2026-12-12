@@ -23,6 +23,8 @@ namespace Com.MMsGamingCo.Ricomet
         public bool autoRestart = false;
         [Tooltip("Real seconds before the bot takes an upgrade, so you can see the offer.")]
         public float pickDelay = 0.6f;
+        [Tooltip("Aim visibly before each dash (aim line, focus ring, slow-motion), for watching and recording.")]
+        public bool showAim = false;
 
         public bool IsActive { get; private set; }
         public BotPilot Pilot { get; private set; }
@@ -100,7 +102,7 @@ namespace Com.MMsGamingCo.Ricomet
             CometController comet = CometController.Instance;
             if (comet == null) return;
 
-            Pilot = active ? new BotPilot() : null;
+            Pilot = active ? new BotPilot { ShowAim = showAim } : null;
             comet.SetInputSource(Pilot);
 
             // Take over an offer that's already waiting.

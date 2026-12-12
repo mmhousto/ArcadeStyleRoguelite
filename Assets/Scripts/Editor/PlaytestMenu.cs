@@ -21,7 +21,10 @@ namespace Com.MMsGamingCo.Ricomet.Editor
             EditorApplication.playModeStateChanged += state =>
             {
                 if (state == PlayModeStateChange.EnteredEditMode)
+                {
                     SessionState.SetBool(PrototypeBootstrap.WatchBotKey, false);
+                    SessionState.SetBool(PrototypeBootstrap.RecordKey, false);
+                }
             };
         }
 
@@ -31,13 +34,20 @@ namespace Com.MMsGamingCo.Ricomet.Editor
             Play(true);
         }
 
-        [MenuItem("Ricomet/Playtest/Play Run Scene", false, 2)]
+        /// <summary>Watch Bot Play without the debug line, for capturing trailers and clips.</summary>
+        [MenuItem("Ricomet/Playtest/Record Bot Gameplay", false, 2)]
+        public static void RecordBot()
+        {
+            Play(true, true);
+        }
+
+        [MenuItem("Ricomet/Playtest/Play Run Scene", false, 3)]
         public static void PlayMyself()
         {
             Play(false);
         }
 
-        [MenuItem("Ricomet/Playtest/Play From Main Menu", false, 3)]
+        [MenuItem("Ricomet/Playtest/Play From Main Menu", false, 4)]
         public static void PlayFromMenu()
         {
             if (EditorApplication.isPlaying) return;
@@ -108,12 +118,13 @@ namespace Com.MMsGamingCo.Ricomet.Editor
             ProfileService.EarnPrisms(100);
         }
 
-                private static void Play(bool bot)
+        private static void Play(bool bot, bool record = false)
         {
             if (EditorApplication.isPlaying) return;
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
 
             SessionState.SetBool(PrototypeBootstrap.WatchBotKey, bot);
+            SessionState.SetBool(PrototypeBootstrap.RecordKey, record);
             EditorSceneManager.OpenScene(PrototypeScene);
             EditorApplication.EnterPlaymode();
         }

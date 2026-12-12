@@ -10,6 +10,7 @@ namespace Com.MMsGamingCo.Ricomet
     /// how dangerous the landing spot is, and fires the best one. It predicts its
     /// energy after each dash and only attacks if it will still have a full charge
     /// to escape with; it spends its last charge only when staying put means a hit.
+    /// With ShowAim on it aims like a player first (aim line, focus slow-motion), for recording.
     /// </summary>
     public class BotPilot : IAimSource
     {
@@ -24,8 +25,16 @@ namespace Com.MMsGamingCo.Ricomet
         private const float DangerWeight = 12f;
         private const float EscapeDanger = 1f;
         private const float LookAhead = 1.2f;
+        // Real seconds the aim is held before a shown dash, and how fast the line swings onto target.
+        private const float AimHold = 0.45f;
+        private const float EscapeAimHold = 0.2f;
+        private const float AimTurnSpeed = 14f;
+        private const float AimThinkInterval = 0.1f;
 
-        public bool IsAiming { get { return false; } }
+        /// <summary>Aims visibly before each dash (aim line, focus ring, slow-motion). Off for automated playtests.</summary>
+        public bool ShowAim { get; set; }
+
+        public bool IsAiming { get; private set; }
         public bool InDeadZone { get { return false; } }
         public Vector2 Direction { get; private set; } = Vector2.right;
         public float Power { get; private set; } = 1f;
@@ -35,6 +44,8 @@ namespace Com.MMsGamingCo.Ricomet
         public string LastDecision { get; private set; } = "wait";
 
         private float thinkTimer = 0f;
+        private float aimTimer = 0f;
+        private Vector2 targetDirection = Vector2.right;
         private readonly List<Vector2> path = new List<Vector2>();
         private readonly HashSet<Enemy> pathKills = new HashSet<Enemy>();
         // Set by SimulatePath when the dash would ricochet off a boss core (a hit).
@@ -62,7 +73,17 @@ namespace Com.MMsGamingCo.Ricomet
             DashRequested = false;
 
             CometController comet = CometController.Instance;
-            if (comet == null || comet.Health.IsDead || comet.IsDashing || comet.InputLocked) return;
+            if (comet == null || comet.Health.IsDead || comet.IsDashing || comet.InputLocked)
+            {
+                IsAiming = false;
+                return;
+            }
+
+            if (IsAiming)
+            {
+                TickAim(comet);
+                return;
+            }
 
             thinkTimer -= Time.deltaTime;
             if (thinkTimer > 0f) return;
@@ -80,6 +101,7 @@ namespace Com.MMsGamingCo.Ricomet
         public void Cancel()
         {
             DashRequested = false;
+            IsAiming = false;
         }
 
         #endregion
@@ -136,20 +158,73 @@ namespace Com.MMsGamingCo.Ricomet
                 else if (safest.landingDanger < hereDanger)
                     Fire(safest, "escape");
                 else
-                    LastDecision = "trapped";
+                    StopAiming("trapped");
             }
             else
             {
-                LastDecision = "wait";
+                StopAiming("wait");
             }
         }
 
         private void Fire(Plan plan, string decision)
         {
-            Direction = plan.direction;
-            Power = plan.power;
-            DashRequested = true;
             LastDecision = decision;
+            Power = plan.power;
+
+            if (ShowAim)
+            {
+                // Start (or keep) aiming; the dash goes when the hold ends.
+                targetDirection = plan.direction;
+                if (!IsAiming)
+                {
+                    IsAiming = true;
+                    aimTimer = decision.StartsWith("escape") ? EscapeAimHold : AimHold;
+                    thinkTimer = AimThinkInterval;
+                }
+                return;
+            }
+
+            Direction = plan.direction;
+            DashRequested = true;
+        }
+
+        /// <summary>Swings the aim line onto the target, re-checks the plan as things move, then dashes.</summary>
+        private void TickAim(CometController comet)
+        {
+            // Aiming slows time, so count in real seconds.
+            float delta = Time.unscaledDeltaTime;
+
+            if (!comet.Energy.CanDash)
+            {
+                IsAiming = false;
+                return;
+            }
+
+            thinkTimer -= delta;
+            if (thinkTimer <= 0f)
+            {
+                thinkTimer = AimThinkInterval;
+                Decide(comet);
+                if (!IsAiming) return;
+            }
+
+            float current = Mathf.Atan2(Direction.y, Direction.x) * Mathf.Rad2Deg;
+            float target = Mathf.Atan2(targetDirection.y, targetDirection.x) * Mathf.Rad2Deg;
+            float angle = Mathf.MoveTowardsAngle(current, target, AimTurnSpeed * 60f * delta) * Mathf.Deg2Rad;
+            Direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+
+            aimTimer -= delta;
+            if (aimTimer > 0f) return;
+
+            Direction = targetDirection;
+            IsAiming = false;
+            DashRequested = true;
+        }
+
+        private void StopAiming(string decision)
+        {
+            LastDecision = decision;
+            IsAiming = false;
         }
 
         private Plan Evaluate(CometController comet, Vector2 direction, float power)
