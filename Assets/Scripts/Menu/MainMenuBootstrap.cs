@@ -193,9 +193,9 @@ namespace Com.MMsGamingCo.Ricomet
 
             TextMeshProUGUI body = UIFactory.CreateText(panel.transform,
                 "A game by MM's Gaming Co\n\n" +
+                "Game Designer\nMorgan Houston\n\n" +
                 "Made with Unity\n\n" +
-                "Orbitron font by The Orbitron Project Authors\nSIL Open Font License 1.1\n\n" +
-                "Placeholder art and audio generated for development",
+                "Orbitron font by The Orbitron Project Authors\nSIL Open Font License 1.1",
                 32, UITheme.White, TextAnchor.UpperCenter, false, false);
             UIFactory.Place(body.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -160f), new Vector2(980f, 420f));
 
