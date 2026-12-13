@@ -174,7 +174,11 @@ namespace Com.MMsGamingCo.Core.Services
 
             try
             {
-                await CloudSaveData.DeleteEverything();
+                if (!await CloudSaveData.DeleteEverything())
+                {
+                    signInFailed?.Invoke("Error: Could not delete your cloud data. Try again later.");
+                    return false;
+                }
                 await AuthenticationService.Instance.DeleteAccountAsync();
             }
             catch (Exception e)

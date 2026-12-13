@@ -11,8 +11,9 @@ namespace Com.MMsGamingCo.Ricomet.Services
     /// <summary>
     /// LevelPlay (Ads Mediation package) rewarded and interstitial ads. Only compiles when the
     /// package is installed, and only takes over once MonetizationConfig has an App Key, so
-    /// test ads keep working until the dashboard is set up. Asks for App Tracking
-    /// Transparency on iOS before starting LevelPlay.
+    /// test ads keep working until the dashboard is set up. Waits for the player's ad consent
+    /// (AdConsent, asked in the EEA and UK), passes it to LevelPlay, then asks for App Tracking
+    /// Transparency on iOS (only if personalized ads are allowed) before starting LevelPlay.
     /// </summary>
     public class LevelPlayAdsBackend : MonoBehaviour, IAdsBackend
     {
@@ -92,14 +93,26 @@ namespace Com.MMsGamingCo.Ricomet.Services
 
         private IEnumerator InitializeRoutine()
         {
+            // Privacy settings must be set before LevelPlay starts; the main menu asks first.
+            yield return new WaitUntil(() => !AdConsent.NeedsPrompt);
+            ApplyPrivacy();
 #if UNITY_IOS && !UNITY_EDITOR
-            yield return RequestTrackingAuthorization();
-#else
-            yield return null;
+            // Declining personalized ads means there's no reason to ask to track.
+            if (AdConsent.PersonalizedAds) yield return RequestTrackingAuthorization();
 #endif
             LevelPlay.OnInitSuccess += OnInitSuccess;
             LevelPlay.OnInitFailed += OnInitFailed;
             LevelPlay.Init(config.AppKey);
+        }
+
+        private void OnEnable()
+        {
+            AdConsent.consentChanged += OnConsentChanged;
+        }
+
+        private void OnDisable()
+        {
+            AdConsent.consentChanged -= OnConsentChanged;
         }
 
         private void OnDestroy()
@@ -148,6 +161,27 @@ namespace Com.MMsGamingCo.Ricomet.Services
         {
             yield return new WaitForSecondsRealtime(RetrySeconds);
             LevelPlay.Init(config.AppKey);
+        }
+
+        #endregion
+
+        #region Privacy
+
+        /// <summary>GDPR consent for players in the consent regions; "do not sell or share" for anyone who declined.</summary>
+        private static void ApplyPrivacy()
+        {
+            bool personalized = AdConsent.PersonalizedAds;
+            if (AdConsent.IsRequired) LevelPlayPrivacySettings.SetGDPRConsent(personalized);
+            LevelPlayPrivacySettings.SetCCPA(!personalized);
+        }
+
+        private void OnConsentChanged(bool personalized)
+        {
+            // Changes after start apply to the ads loaded from now on.
+            ApplyPrivacy();
+#if UNITY_IOS && !UNITY_EDITOR
+            if (personalized) StartCoroutine(RequestTrackingAuthorization());
+#endif
         }
 
         #endregion

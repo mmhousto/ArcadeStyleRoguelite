@@ -197,13 +197,30 @@ namespace Com.MMsGamingCo.Core.Services
 
         /// <summary>
         /// Deletes every key saved for this player. Used by "Delete Account", which
-        /// Apple requires for any app that lets players create an account.
+        /// Apple requires for any app that lets players create an account. Returns false
+        /// if any key couldn't be listed or deleted, so the account isn't deleted with data left behind.
         /// </summary>
-        public static async Task DeleteEverything()
+        public static async Task<bool> DeleteEverything()
         {
-            List<string> keys = await ListAllKeys();
-            foreach (string key in keys)
-                await DeleteSpecificData(key);
+            if (!CanUseCloud) return false;
+
+            List<ItemKey> keys;
+            try
+            {
+                keys = await CloudSaveService.Instance.Data.Player.ListAllKeysAsync();
+            }
+            catch (CloudSaveException e)
+            {
+                Debug.LogError(e);
+                return false;
+            }
+
+            bool allDeleted = true;
+            foreach (ItemKey itemKey in keys)
+            {
+                if (!await DeleteSpecificData(itemKey.Key)) allDeleted = false;
+            }
+            return allDeleted;
         }
 
         #endregion

@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.0] - 2026-12-13
+
+- `CloudSaveData.DeleteEverything` returns false if any key couldn't be listed or deleted.
+- `AuthenticationManager.DeleteAccount` stops before deleting the account when cloud data is left,
+  so a player is never left with orphaned cloud data.
+
 ## [1.1.0] - 2026-11-24
 
 - `AudioManager` works without an AudioMixer: volumes are applied to its sources directly.

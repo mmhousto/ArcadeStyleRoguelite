@@ -72,7 +72,19 @@ Where ads appear (rewarded ones are always the player's choice):
   the first 3 runs or first day, at most one per 3 runs and 3 minutes, never after any purchase.
 - With **Remove Ads**, rewarded placements give the reward with no video.
 
-Privacy consent (GDPR/CCPA) is not set up yet; add it before launch in Europe.
+Privacy consent (`AdConsent`, `ConsentPrompt`):
+
+- Players in the EEA, UK and Switzerland are asked on the main menu, before ads start, whether
+  ad partners may personalize ads. The region comes from the device's region setting or the App
+  Store country (`Plugins/iOS/RicometRegion.mm`); if neither is known, the player is asked.
+- LevelPlay waits for the answer, then gets `LevelPlayPrivacySettings.SetGDPRConsent` (consent
+  regions) and `SetCCPA(true)` (anyone who declined, as "do not sell or share"). The tracking
+  prompt only shows if personalized ads are allowed.
+- Everyone can change the choice in Settings > Ad privacy. Changes apply to ads loaded afterwards.
+- Test in the Editor with Ricomet > Privacy > Simulate EU Player and Reset Ad Consent.
+- Settings > Delete my data deletes the cloud save and Unity account
+  (`AuthenticationManager.DeleteAccount`), then the saves on the device, and reloads the menu.
+  Nothing local is deleted if the cloud can't be reached.
 
 ## 3. Cloud save (Unity Gaming Services)
 

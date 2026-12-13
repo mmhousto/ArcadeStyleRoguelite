@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using Com.MMsGamingCo.Core;
 using Com.MMsGamingCo.Core.Services;
 using UnityEngine;
@@ -68,6 +69,20 @@ namespace Com.MMsGamingCo.Ricomet.Services
         {
             if (!uploadQueued) uploadTimer = UploadDelay;
             uploadQueued = true;
+        }
+
+        public async Task<bool> DeleteCloudData()
+        {
+            AuthenticationManager auth = AuthenticationManager.Instance;
+            if (auth == null || !auth.IsSignedIn) return false;
+
+            // Stop uploads so the profile isn't written back while it's being deleted.
+            uploadQueued = false;
+            synced = false;
+            bool deleted = await auth.DeleteAccount();
+            // The next launch signs in as a new anonymous player with an empty cloud save.
+            if (!deleted) synced = true;
+            return deleted;
         }
 
         #endregion

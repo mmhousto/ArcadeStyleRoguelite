@@ -66,8 +66,7 @@ Other Usage Data, Other Diagnostic Data, Body.
       [LevelPlay iOS questionnaire](https://docs.unity.com/en-us/grow/levelplay/sdk/ios/apple-privacy-questionnaire),
       [Unity Ads survey](https://docs.unity.com/en-us/grow/ads/privacy/apple-privacy-survey),
       [UGS data disclosures](https://docs.unity.com/en-us/services/data-safety-requirements).
-- [ ] GDPR consent (EU/UK) is still not set up (see `Docs/Monetization.md`). Ads in the EU need a
-      consent prompt before personalized ads, for example Google UMP or LevelPlay's consent API.
-- [ ] Players currently can't delete their cloud data from inside the game; requests go by email.
-      A "Delete cloud data" button in Settings would make those requests easy to handle, using
-      `AuthenticationManager.DeleteAccount()` in the Core package.
+- [x] EEA/UK ad consent prompt (Settings > Ad privacy to change it). See `Docs/Monetization.md`.
+- [x] Settings > Delete my data deletes the cloud save, the Unity account and the local saves.
+- [ ] If an ad network that serves Google ads (AdMob) is added to LevelPlay, Google requires a
+      Google-certified consent platform (for example UMP) in the EEA/UK instead of our own prompt.

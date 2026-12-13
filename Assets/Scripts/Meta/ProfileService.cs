@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Com.MMsGamingCo.Core;
 
 namespace Com.MMsGamingCo.Ricomet
@@ -13,6 +14,9 @@ namespace Com.MMsGamingCo.Ricomet
     {
         private static PlayerProfile current;
         private static ICloudProfileBackend cloud;
+
+        // Every save slot that holds player data, for DeleteAllData.
+        private static readonly string[] LocalSlots = { PlayerProfile.Slot, PrototypeSave.Slot, TutorialSave.Slot };
 
         /// <summary>Off in tests (the bot playtest) so they never touch the player's cloud profile.</summary>
         public static bool cloudEnabled = true;
@@ -65,6 +69,23 @@ namespace Com.MMsGamingCo.Ricomet
             }
             current = PlayerProfile.Merge(Current, cloudProfile);
             Save();
+        }
+
+        /// <summary>
+        /// Deletes the player's data: the cloud save and cloud account first, then the saves on
+        /// this device. Returns null when done, or an error message for the player. Settings
+        /// (volume, haptics, ad choice) stay.
+        /// </summary>
+        public static async Task<string> DeleteAllData()
+        {
+            if (cloud != null && cloudEnabled && !await cloud.DeleteCloudData())
+                return "Error: Could not reach the cloud to delete your data. Check your connection and try again.";
+
+            foreach (string slot in LocalSlots)
+                SaveSystem.Delete(slot);
+            current = null;
+            profileChanged?.Invoke(Current);
+            return null;
         }
 
         /// <summary>Counts a finished run (for the ad rules).</summary>

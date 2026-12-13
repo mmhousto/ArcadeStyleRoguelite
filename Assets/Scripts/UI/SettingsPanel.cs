@@ -8,7 +8,8 @@ namespace Com.MMsGamingCo.Ricomet
 
     /// <summary>
     /// Settings: volumes (through the Core AudioPlayerSettings), haptics, reduce screen
-    /// shake, reduce flashing, and replaying the tutorial. Used by the pause and main menus.
+    /// shake, reduce flashing, replaying the tutorial, ad privacy and deleting the player's
+    /// data. Used by the pause and main menus.
     /// </summary>
     public class SettingsPanel : MonoBehaviour
     {
@@ -17,6 +18,15 @@ namespace Com.MMsGamingCo.Ricomet
 
         private System.Action onBack;
         private Selectable firstControl;
+        private ConsentPrompt consentPrompt;
+        private DeleteDataDialog deleteDialog;
+        private int shownFrame = -1;
+
+        /// <summary>True while the panel or one of its dialogs (ad privacy, delete data) is up.</summary>
+        public bool IsShowingAnything
+        {
+            get { return gameObject.activeSelf || consentPrompt.gameObject.activeSelf || deleteDialog.gameObject.activeSelf; }
+        }
 
         /// <summary>Builds the panel under a canvas. Starts hidden; call Show().</summary>
         public static SettingsPanel Create(Transform canvas, System.Action onBack)
@@ -28,6 +38,9 @@ namespace Com.MMsGamingCo.Ricomet
             SettingsPanel panel = root.gameObject.AddComponent<SettingsPanel>();
             panel.onBack = onBack;
             panel.Build(root);
+            // Created after the panel so they draw on top of it.
+            panel.consentPrompt = ConsentPrompt.Create(canvas, panel.Show);
+            panel.deleteDialog = DeleteDataDialog.Create(canvas, panel.Show);
             root.gameObject.SetActive(false);
             return panel;
         }
@@ -35,6 +48,7 @@ namespace Com.MMsGamingCo.Ricomet
         public void Show()
         {
             gameObject.SetActive(true);
+            shownFrame = Time.frameCount;
             UIFactory.Select(firstControl);
         }
 
@@ -48,7 +62,7 @@ namespace Com.MMsGamingCo.Ricomet
         private void Build(RectTransform root)
         {
             Image frame = UIFactory.CreatePanel(root, UITheme.Cyan, UITheme.PanelFill, true);
-            UIFactory.Place(frame.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1000f, 860f));
+            UIFactory.Place(frame.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1000f, 980f));
 
             TextMeshProUGUI title = UIFactory.CreateText(frame.transform, "SETTINGS", 64, UITheme.Cyan, TextAnchor.MiddleCenter);
             UIFactory.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -28f), new Vector2(900f, 84f));
@@ -77,6 +91,12 @@ namespace Com.MMsGamingCo.Ricomet
             UIFactory.CreateToggle(list, "Reduce screen shake", GameSettings.ReduceShake, on => GameSettings.ReduceShake = on);
             UIFactory.CreateToggle(list, "Reduce flashing", GameSettings.ReduceFlashing, on => GameSettings.ReduceFlashing = on);
 
+            // Privacy row above the bottom row.
+            Button privacy = UIFactory.CreateButton(frame.transform, "Ad privacy", UITheme.Cyan, OpenConsent, 30);
+            UIFactory.Place((RectTransform)privacy.transform, new Vector2(0.5f, 0f), new Vector2(1f, 0f), new Vector2(-15f, 156f), new Vector2(400f, 84f));
+            Button delete = UIFactory.CreateButton(frame.transform, "Delete my data", UITheme.Orange, OpenDeleteData, 30);
+            UIFactory.Place((RectTransform)delete.transform, new Vector2(0.5f, 0f), new Vector2(0f, 0f), new Vector2(15f, 156f), new Vector2(400f, 84f));
+
             // Bottom row, side by side.
             Button tutorial = UIFactory.CreateButton(frame.transform, "Replay tutorial", UITheme.Yellow, ReplayTutorial, 30);
             UIFactory.Place((RectTransform)tutorial.transform, new Vector2(0.5f, 0f), new Vector2(1f, 0f), new Vector2(-15f, 40f), new Vector2(400f, 96f));
@@ -92,6 +112,18 @@ namespace Com.MMsGamingCo.Ricomet
                 SaveSystem.Delete(TutorialSave.Slot);
         }
 
+        private void OpenConsent()
+        {
+            Hide();
+            consentPrompt.Show();
+        }
+
+        private void OpenDeleteData()
+        {
+            Hide();
+            deleteDialog.Show();
+        }
+
         private void Back()
         {
             Hide();
@@ -100,7 +132,8 @@ namespace Com.MMsGamingCo.Ricomet
 
         private void Update()
         {
-            if (GameInput.BackPressed()) Back();
+            // A dialog closed with Back this frame and reopened the panel; don't close it too.
+            if (Time.frameCount != shownFrame && GameInput.BackPressed()) Back();
         }
     }
 

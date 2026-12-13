@@ -31,6 +31,7 @@ namespace Com.MMsGamingCo.Ricomet
         private StylePanel style;
         private GoalsPanel goals;
         private DailyRewardPopup dailyReward;
+        private ConsentPrompt consentPrompt;
         private Button dailyButton;
         private TextMeshProUGUI dailyTxt;
         private BalanceDisplay balance;
@@ -61,10 +62,16 @@ namespace Com.MMsGamingCo.Ricomet
         {
             GameAudio.PlayMusic(GameAudio.MenuMusic, 1f);
             ProfileService.RefreshMissions();
-            if (dailyReward.ShowIfClaimable())
+            // EEA/UK players answer the ad consent question once, before ads start.
+            if (AdConsent.NeedsPrompt)
+            {
                 SetMenuVisible(false);
+                consentPrompt.Show();
+            }
             else
-                UIFactory.Select(playButton);
+            {
+                ShowDailyRewardOrMenu();
+            }
         }
 
         private void OnEnable()
@@ -169,6 +176,7 @@ namespace Com.MMsGamingCo.Ricomet
             style = StylePanel.Create(canvas.transform, ShowMenu);
             goals = GoalsPanel.Create(canvas.transform, ShowMenu, PlayDaily);
             dailyReward = DailyRewardPopup.Create(canvas.transform, ShowMenu);
+            consentPrompt = ConsentPrompt.Create(canvas.transform, ShowDailyRewardOrMenu);
         }
 
         private void BuildCredits(Transform canvas)
@@ -284,6 +292,14 @@ namespace Com.MMsGamingCo.Ricomet
         {
             menuRoot.gameObject.SetActive(visible);
             footerRoot.gameObject.SetActive(visible);
+        }
+
+        private void ShowDailyRewardOrMenu()
+        {
+            if (dailyReward.ShowIfClaimable())
+                SetMenuVisible(false);
+            else
+                ShowMenu();
         }
 
         private void ShowMenu()

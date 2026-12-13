@@ -37,7 +37,7 @@ namespace Com.MMsGamingCo.Ricomet
 
         private void Update()
         {
-            if (settings.gameObject.activeSelf || SettingsPanel.ClosedFrame == Time.frameCount) return;
+            if (settings.IsShowingAnything || SettingsPanel.ClosedFrame == Time.frameCount) return;
 
             if (GameInput.PausePressed())
             {

@@ -2,6 +2,15 @@
 
 Versions are 0.x during development; 1.0 is launch. Each version has its own `v<version>` branch.
 
+## 1.0: Launch (in progress)
+
+- **Ad privacy**: players in the EEA, UK and Switzerland choose on the main menu, before ads
+  start, whether ads may be personalized. Everyone can change it in Settings > Ad privacy.
+  LevelPlay gets GDPR consent and "do not sell" from the choice, and the tracking prompt only
+  shows if personalized ads are allowed.
+- **Delete my data** (Settings): deletes the cloud save and cloud account, then the saves on the
+  device, and restarts at the main menu. Settings are kept.
+
 ## 0.9: Modes, retention, unlocks and cosmetics
 
 - **Daily Run** (main menu DAILY): one attempt per UTC day on a seed shared by everyone, flying

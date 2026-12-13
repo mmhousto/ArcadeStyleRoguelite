@@ -118,6 +118,34 @@ namespace Com.MMsGamingCo.Ricomet.Editor
             ProfileService.EarnPrisms(100);
         }
 
+        private const string SimulateEuMenu = "Ricomet/Privacy/Simulate EU Player";
+
+        /// <summary>Pretends the device is in Germany, so the ad consent prompt shows in the Editor.</summary>
+        [MenuItem(SimulateEuMenu, false, 60)]
+        public static void ToggleSimulateEu()
+        {
+            if (UnityEngine.PlayerPrefs.HasKey(AdConsent.RegionOverrideKey))
+                UnityEngine.PlayerPrefs.DeleteKey(AdConsent.RegionOverrideKey);
+            else
+                UnityEngine.PlayerPrefs.SetString(AdConsent.RegionOverrideKey, "DE");
+            UnityEngine.PlayerPrefs.Save();
+            AdConsent.Reset();
+        }
+
+        [MenuItem(SimulateEuMenu, true)]
+        public static bool ToggleSimulateEuValidate()
+        {
+            Menu.SetChecked(SimulateEuMenu, UnityEngine.PlayerPrefs.HasKey(AdConsent.RegionOverrideKey));
+            return true;
+        }
+
+        [MenuItem("Ricomet/Privacy/Reset Ad Consent", false, 61)]
+        public static void ResetAdConsent()
+        {
+            AdConsent.Reset();
+            EditorUtility.DisplayDialog("Ricomet", "Ad consent reset. EU/UK players (or Simulate EU Player) are asked again on the main menu.", "OK");
+        }
+
         private static void Play(bool bot, bool record = false)
         {
             if (EditorApplication.isPlaying) return;

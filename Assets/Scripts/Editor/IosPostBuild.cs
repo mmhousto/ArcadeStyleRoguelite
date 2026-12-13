@@ -11,7 +11,8 @@ namespace Com.MMsGamingCo.Ricomet.Editor
 
     /// <summary>
     /// iOS build settings Unity's Player Settings can't set: the App Tracking Transparency
-    /// prompt text (asked before ads start) and the framework the prompt needs.
+    /// prompt text (asked before ads start), the framework the prompt needs, and StoreKit for
+    /// the App Store country check in AdConsent.
     /// </summary>
     public static class IosPostBuild
     {
@@ -34,9 +35,10 @@ namespace Com.MMsGamingCo.Ricomet.Editor
             project.ReadFromFile(projectPath);
             // Weak link so devices before iOS 14 still launch.
             project.AddFrameworkToProject(project.GetUnityFrameworkTargetGuid(), "AppTrackingTransparency.framework", true);
+            project.AddFrameworkToProject(project.GetUnityFrameworkTargetGuid(), "StoreKit.framework", false);
             project.WriteToFile(projectPath);
 
-            Debug.Log("IosPostBuild: added tracking description and AppTrackingTransparency.framework.");
+            Debug.Log("IosPostBuild: added tracking description, AppTrackingTransparency and StoreKit.");
         }
 #endif
     }
