@@ -151,7 +151,7 @@ Built by `python3 Tools/make_trailer.py preview-iphone preview-ipad` into `Marke
 - [ ] **URLs**: Support URL and Privacy Policy URL (`https://mms-gaming.com/PrivacyPolicy.html`,
       from `Marketing/Website/PrivacyPolicy.html`).
       A Marketing URL is optional.
-- [ ] **Copyright**: `2026 MM's Gaming Co`.
+- [ ] **Copyright**: `2026 MM's Gaming Community LLC` (the legal owner; MM's Gaming Co is the brand).
 - [ ] **App Review notes**: say runs are short, ads are rewarded or between runs, and Game
       Center sign-in is optional.
 - [ ] **Release option**: "Manually release this version", so you choose the launch moment
