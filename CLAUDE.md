@@ -25,6 +25,8 @@ Unity 6 (6000.3) URP project, iOS first, landscape, Steam port later. Arcade-sty
 - `Tools/generate_icon.py`: the 1024x1024 app icon, written to `Assets/Icons/AppIcon.png`.
 - `Tools/make_screenshots.py`: App Store screenshots (iPhone 6.3", iPad 13") in
   `Marketing/AppStore/Screenshots/`. `make_trailer.py` also builds the App Previews and the X clips.
+- `Tools/analyze_playtests.py`: reads a 50-run bot balance sweep (`BotBalanceSweep` PlayMode test,
+  `Logs/Playtests/sweep-*.csv`) and reports whether the base game is too easy, too hard or about right.
 - `Tools/make_key_art.py`: App Store header and search result images in `Marketing/AppStore/KeyArt/`.
 - `Docs/AppStoreListing.md`: App Store text (name, subtitle, keywords, description) and checklist.
 - `Docs/XLaunchPosts.md`: scheduled X posts for launch.

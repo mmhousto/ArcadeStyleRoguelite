@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Text;
 using UnityEngine;
@@ -30,6 +31,16 @@ namespace Com.MMsGamingCo.Ricomet
         public int shieldDeflects;
         public string[] picks = new string[0];
         public string[] hits = new string[0];
+        public int bossesDefeated;
+        public int shopPurchases;
+        public float[] bossArrivalTimes = new float[0];
+        public float[] bossDefeatTimes = new float[0];
+        public int[] hitsBySector = new int[0];
+
+        /// <summary>Header for the balance sweep CSV (one row per run, see ToSweepCsvRow).</summary>
+        public const string SweepCsvHeader =
+            "seed,victory,outcome,sector_reached,sectors_cleared,wave,boss,boss_phase,run_seconds,boss_arrivals,boss_defeats," +
+            "hits,hits_by_sector,shields_at_boss,shield_ricochets,sparks,shop_purchases,score,kills,best_combo,upgrades,hit_log";
 
         public static PlaytestReport Build(int seed)
         {
@@ -65,6 +76,11 @@ namespace Com.MMsGamingCo.Ricomet
                 report.shieldDeflects = bot.ShieldDeflects;
                 report.picks = bot.Picks.ToArray();
                 report.hits = bot.HitLog.ToArray();
+                report.bossesDefeated = bot.BossesDefeated;
+                report.shopPurchases = bot.ShopPurchases;
+                report.bossArrivalTimes = bot.BossArrivalTimes.ToArray();
+                report.bossDefeatTimes = bot.BossDefeatTimes.ToArray();
+                report.hitsBySector = bot.HitsBySector.ToArray();
             }
 
             return report;
@@ -113,10 +129,47 @@ namespace Com.MMsGamingCo.Ricomet
                 timeToBoss.ToString("0"), bossPhaseReached, score, kills, bestCombo, hitsTaken, "\"" + string.Join("; ", picks) + "\"");
         }
 
+        /// <summary>One row for the balance sweep CSV. Lists inside a cell are separated by ";".</summary>
+        public string ToSweepCsvRow()
+        {
+            return string.Join(",",
+                seed, victory ? 1 : 0, Quote(Outcome), sectorReached, sectorsCleared, wave, Quote(bossName), bossPhaseReached,
+                runTime.ToString("0.0", CultureInfo.InvariantCulture), Quote(JoinTimes(bossArrivalTimes)), Quote(JoinTimes(bossDefeatTimes)),
+                hitsTaken, Quote(string.Join(";", hitsBySector)), shieldsAtBoss, shieldDeflects, sparksEarned, shopPurchases,
+                score, kills, bestCombo, Quote(string.Join("; ", picks)), Quote(string.Join(" | ", hits)));
+        }
+
+        /// <summary>Appends this run to a balance sweep CSV, writing the header first if the file is new.</summary>
+        public void AppendToSweep(string path)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            if (!File.Exists(path)) File.WriteAllText(path, SweepCsvHeader + "\n");
+            File.AppendAllText(path, ToSweepCsvRow() + "\n");
+        }
+
+        /// <summary>Folder for reports: Logs/Playtests in the project.</summary>
+        public static string Folder
+        {
+            get { return Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Logs", "Playtests")); }
+        }
+
+        private static string Quote(string value)
+        {
+            return "\"" + (value ?? "").Replace("\"", "'") + "\"";
+        }
+
+        private static string JoinTimes(float[] times)
+        {
+            var parts = new string[times.Length];
+            for (int i = 0; i < times.Length; i++)
+                parts[i] = times[i].ToString("0.0", CultureInfo.InvariantCulture);
+            return string.Join(";", parts);
+        }
+
         /// <summary>Writes the report and appends to summary.csv. Returns the report's path.</summary>
         public string Write()
         {
-            string folder = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Logs", "Playtests"));
+            string folder = Folder;
             Directory.CreateDirectory(folder);
 
             string path = Path.Combine(folder, "playtest-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + "-seed" + seed + ".md");

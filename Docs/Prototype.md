@@ -202,6 +202,18 @@ they're relevant. Reset with **T** or Ricomet > Saves > Reset Tutorial.
 - **Automated runs:** Ricomet > Playtest > Run Bot Playtests opens the Test Runner. Under
   **PlayMode**, run `BotPlaytest`. It plays Sector 1 on seeds 101, 202 and 303 at 3x speed
   (a couple of minutes each) without touching your saves. A test fails if the bot dies.
+- **Balance sweep (50 runs):** in the Test Runner under **PlayMode**, select `BotBalanceSweep`
+  and click **Run Selected** (it's marked Explicit, so Run All skips it). The bot plays 50 full
+  runs on seeds 1001-1050 with a fresh profile and the base `PrototypeTuning`, at 3x speed, and
+  writes one row per run to `Logs/Playtests/sweep-<time>.csv`. Deaths don't fail it. Expect a few
+  hours. Or from a terminal with the Editor closed (Windows; change the path to your Unity):
+  ```
+  "C:\Program Files\Unity\Hub\Editor\6000.3.21f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform PlayMode -testFilter BotBalanceSweep -testResults Logs\Playtests\sweep-results.xml
+  ```
+  Then `python3 Tools/analyze_playtests.py` reads the newest sweep and writes
+  `sweep-<time>-analysis.md`: clear rate, where runs end, survival and hits per sector, boss
+  pacing, what hits the bot, upgrades in wins vs losses, a verdict (too easy, about right, too
+  hard) and suggestions. The targets are set for the bot, which plays far better than a person.
 - **Reports:** `Logs/Playtests/` (Ricomet > Playtest > Open Playtest Reports) gets a Markdown
   report per run (outcome, time to boss, boss phase reached, hits taken and where, upgrades) and
   a line in `summary.csv` for comparing balance changes over time.

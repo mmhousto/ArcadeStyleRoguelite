@@ -41,6 +41,11 @@ namespace Com.MMsGamingCo.Ricomet
         public int ShieldDeflects { get; private set; }
         public List<string> Picks { get; private set; } = new List<string>();
         public List<string> HitLog { get; private set; } = new List<string>();
+        /// <summary>Run time when each boss arrived and when each was beaten, for pacing.</summary>
+        public List<float> BossArrivalTimes { get; private set; } = new List<float>();
+        public List<float> BossDefeatTimes { get; private set; } = new List<float>();
+        /// <summary>Hits taken in each sector (index 0 is Sector 1).</summary>
+        public List<int> HitsBySector { get; private set; } = new List<int>();
 
         private Coroutine restartCoroutine;
 
@@ -173,6 +178,7 @@ namespace Com.MMsGamingCo.Ricomet
         private void OnBossDefeated()
         {
             BossesDefeated++;
+            BossDefeatTimes.Add(RunManager.Instance != null ? RunManager.Instance.RunTime : 0f);
         }
 
         private IEnumerator RestartSoon()
@@ -188,6 +194,7 @@ namespace Com.MMsGamingCo.Ricomet
             TimeToBoss = RunManager.Instance != null ? RunManager.Instance.RunTime : 0f;
             BossPhaseReached = 1;
             ShieldsAtBoss = CometController.Instance != null ? CometController.Instance.Health.Shields : 0;
+            BossArrivalTimes.Add(TimeToBoss);
         }
 
         private void OnPhaseChanged(int phase)
@@ -198,6 +205,9 @@ namespace Com.MMsGamingCo.Ricomet
         private void OnDamaged(int shieldsLeft)
         {
             HitsTaken++;
+            int sector = WaveDirector.Instance != null ? WaveDirector.Instance.SectorNumber : 1;
+            while (HitsBySector.Count < sector) HitsBySector.Add(0);
+            HitsBySector[sector - 1]++;
             string where = BossEvents.Current != null ? BossEvents.Current.DisplayName.ToLower() + " phase " + (BossEvents.Current.Phase + 1) :
                 WaveDirector.Instance != null ? "wave " + WaveDirector.Instance.WaveNumber : "?";
             CometController comet = CometController.Instance;
