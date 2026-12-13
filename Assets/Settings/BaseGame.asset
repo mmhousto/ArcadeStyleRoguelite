@@ -26,8 +26,8 @@ MonoBehaviour:
   maxCharges: 3
   killRefund: 0.05
   bossHitRefund: 0.25
-  secondsPerCharge: 2
-  emptyRegenMultiplier: 0.9
+  secondsPerCharge: 1.5
+  emptyRegenMultiplier: 0.99
   focusSeconds: 2.5
   focusRefillPerSecond: 0.6
   focusPerKill: 0.25
