@@ -28,6 +28,8 @@ Unity 6 (6000.3) URP project, iOS first, landscape, Steam port later. Arcade-sty
 - `Tools/make_key_art.py`: App Store header and search result images in `Marketing/AppStore/KeyArt/`.
 - `Docs/AppStoreListing.md`: App Store text (name, subtitle, keywords, description) and checklist.
 - `Docs/XLaunchPosts.md`: scheduled X posts for launch.
+- `Docs/AppPrivacy.md`: App Store privacy label answers. `Marketing/Website/PrivacyPolicy.html` is the
+  privacy policy for all MM's Gaming Co games; add each new game to its table and keep both in sync with the SDKs.
 - `Assets/Resources/Fonts/`: Orbitron (SIL OFL, license file alongside).
 
 ## Runtime-built scenes

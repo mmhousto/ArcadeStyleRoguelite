@@ -146,11 +146,10 @@ Built by `python3 Tools/make_trailer.py preview-iphone preview-ipad` into `Marke
       submission, each with a review screenshot. The Paid Apps Agreement must be active.
 - [ ] **Game Center**: enable it on the version and add the two leaderboards and six
       achievements to it.
-- [ ] **App Privacy**: LevelPlay (ads), Unity Cloud Save and Game Center collect data. Answer
-      the privacy questions from each SDK's own privacy guide. If ads use the advertising
-      identifier, the game needs the App Tracking Transparency prompt.
+- [ ] **App Privacy**: answers in `Docs/AppPrivacy.md`.
 - [ ] **Age rating** questionnaire (expect cartoon or fantasy violence, infrequent/mild).
-- [ ] **URLs**: Support URL and Privacy Policy URL (for example pages on mms-gaming.com).
+- [ ] **URLs**: Support URL and Privacy Policy URL (`https://mms-gaming.com/PrivacyPolicy.html`,
+      from `Marketing/Website/PrivacyPolicy.html`).
       A Marketing URL is optional.
 - [ ] **Copyright**: `2026 MM's Gaming Co`.
 - [ ] **App Review notes**: say runs are short, ads are rewarded or between runs, and Game
