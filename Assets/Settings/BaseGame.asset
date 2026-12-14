@@ -24,7 +24,7 @@ MonoBehaviour:
   bounceOffWalls: 1
   maxWallBounces: 1
   maxCharges: 3
-  killRefund: 0.05
+  killRefund: 0.1
   bossHitRefund: 0.25
   secondsPerCharge: 1.5
   emptyRegenMultiplier: 0.99
