@@ -204,9 +204,9 @@ they're relevant. Reset with **T** or Ricomet > Saves > Reset Tutorial.
   (a couple of minutes each) without touching your saves. A test fails if the bot dies.
 - **Balance sweep (50 runs):** in the Test Runner under **PlayMode**, select `BotBalanceSweep`
   and click **Run Selected** (it's marked Explicit, so Run All skips it). The bot plays 50 full
-  runs on seeds 1001-1050 with a fresh profile and the base `PrototypeTuning`, at 3x speed, and
-  writes one row per run to `Logs/Playtests/sweep-<time>.csv`. Deaths don't fail it. Expect a few
-  hours. Or from a terminal with the Editor closed (Windows; change the path to your Unity):
+  runs on seeds 1001-1050 with a fresh profile and the base `PrototypeTuning`, at 10x speed, and
+  writes one row per run to `Logs/Playtests/sweep-<time>.csv`. Deaths don't fail it. Expect about
+  an hour. Or from a terminal with the Editor closed (Windows; change the path to your Unity):
   ```
   "C:\Program Files\Unity\Hub\Editor\6000.3.21f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform PlayMode -testFilter BotBalanceSweep -testResults Logs\Playtests\sweep-results.xml
   ```

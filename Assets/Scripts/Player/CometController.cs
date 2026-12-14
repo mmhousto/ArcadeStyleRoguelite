@@ -236,12 +236,12 @@ namespace Com.MMsGamingCo.Ricomet
             {
                 State = CometState.Aiming;
                 if (canSlowDown && tuning.limitFocus)
-                    Focus.Drain(Time.unscaledDeltaTime);
+                    Focus.Drain(TimeController.PlayerDeltaTime);
             }
             else
             {
                 State = CometState.Idle;
-                Focus.Refill(Time.unscaledDeltaTime);
+                Focus.Refill(TimeController.PlayerDeltaTime);
             }
 
             SetAimScale(canSlowDown ? tuning.aimTimeScale : 1f);

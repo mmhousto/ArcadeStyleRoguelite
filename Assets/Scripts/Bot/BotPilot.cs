@@ -192,7 +192,7 @@ namespace Com.MMsGamingCo.Ricomet
         private void TickAim(CometController comet)
         {
             // Aiming slows time, so count in real seconds.
-            float delta = Time.unscaledDeltaTime;
+            float delta = TimeController.PlayerDeltaTime;
 
             if (!comet.Energy.CanDash)
             {

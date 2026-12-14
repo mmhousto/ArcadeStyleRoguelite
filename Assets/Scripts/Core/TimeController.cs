@@ -17,6 +17,12 @@ namespace Com.MMsGamingCo.Ricomet
 
         /// <summary>Multiplies game speed. Automated playtests run faster than real time.</summary>
         public static float speedMultiplier = 1f;
+
+        /// <summary>
+        /// Real seconds as the player feels them: unscaled time sped up by speedMultiplier, so
+        /// focus, hit stop and the bot's aim keep the same pace against the game at any test speed.
+        /// </summary>
+        public static float PlayerDeltaTime { get { return Time.unscaledDeltaTime * Mathf.Max(0.1f, speedMultiplier); } }
         private const float HitStopScale = 0.02f;
 
         private float aimScale = 1f;
@@ -48,7 +54,7 @@ namespace Com.MMsGamingCo.Ricomet
         {
             // Hit stop counts down in real time, since game time is nearly frozen.
             if (hitStopTimer > 0f)
-                hitStopTimer -= Time.unscaledDeltaTime;
+                hitStopTimer -= PlayerDeltaTime;
 
             Apply();
         }
@@ -78,11 +84,11 @@ namespace Com.MMsGamingCo.Ricomet
             float scale = aimScale;
             if (hitStopTimer > 0f) scale = Mathf.Min(scale, HitStopScale);
             if (paused) scale = 0f;
-            scale *= Mathf.Max(0.1f, speedMultiplier);
 
-            Time.timeScale = scale;
-            // Keep physics steps smooth in slow motion.
-            Time.fixedDeltaTime = BaseFixedDeltaTime * Mathf.Max(scale, 0.05f);
+            Time.timeScale = scale * Mathf.Max(0.1f, speedMultiplier);
+            // Keep physics steps smooth in slow motion. Sped-up tests keep the normal step,
+            // so collisions behave the same as at 1x.
+            Time.fixedDeltaTime = BaseFixedDeltaTime * Mathf.Clamp(scale, 0.05f, 1f);
         }
     }
 
