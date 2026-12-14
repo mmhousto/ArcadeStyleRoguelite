@@ -143,7 +143,8 @@ namespace Com.MMsGamingCo.Ricomet
 
             const float MinAttackScore = KillScore * 0.5f;
 
-            if (bestSafeAttack.score >= MinAttackScore && (bestSafeAttack.kills >= 1f || bestSafeAttack.bossHit))
+            // Any hit counts: tough enemies (Turret, Hive, Mender, Splitter) need a first hit that kills nothing.
+            if (bestSafeAttack.score >= MinAttackScore && (bestSafeAttack.kills > 0f || bestSafeAttack.bossHit))
             {
                 Fire(bestSafeAttack, bestSafeAttack.bossHit ? "boss" : "attack");
             }
@@ -251,10 +252,12 @@ namespace Com.MMsGamingCo.Ricomet
                 // A faded Phantom can't be hit; don't plan around killing it.
                 if (!enemy.IsHittable) continue;
 
-                // Splitters need two hits; a hit is still progress. Darts are the biggest
-                // threat, so killing one counts extra.
+                // Tough enemies need two or more hits; a hit is still progress. Darts and
+                // Turrets are the biggest threats, so hitting them counts extra.
                 bool dies = enemy.Health <= stats.dashDamage;
-                plan.kills += dies ? (enemy is DartEnemy ? 1.5f : 1f) : 0.6f;
+                bool threat = enemy is DartEnemy || enemy is TurretEnemy;
+                if (dies) plan.kills += threat ? 1.5f : 1f;
+                else plan.kills += threat ? 0.9f : 0.6f;
                 if (dies) pathKills.Add(enemy);
             }
 
