@@ -12,6 +12,7 @@ Cuts:
     preview-iphone  Marketing/AppStore/Preview_iPhone.mp4     29.5 s, 1920x886 30 fps (App Preview)
     preview-ipad    Marketing/AppStore/Preview_iPad.mp4       29.5 s, 1600x1200 30 fps (App Preview)
     clips           Marketing/X/*.mp4  short gameplay clips with the game's own audio, for posts
+    shorts          Marketing/Shorts/*.mp4  the same clips at 1080x1920 with hooks (TikTok, Shorts)
 
 App Previews may only show the app itself, so they have titles over footage but no title
 cards or end card.
@@ -541,15 +542,62 @@ def build_clips():
             print("Wrote " + os.path.relpath(output, ROOT))
 
 
+# On-screen hooks for the vertical clips (TikTok, YouTube Shorts, Reels), by clip name.
+SHORT_HOOKS = {
+    "01_mega_kill": ("ONE DASH.", "WHOLE WAVE.", YELLOW),
+    "02_bounce_chain": ("WALLS ARE", "YOUR FRIEND", CYAN),
+    "03_aim_and_dash": ("TIME SLOWS", "WHILE YOU AIM", MAGENTA),
+    "04_prism_boss": ("BOSS 1:", "THE PRISM", CYAN),
+    "05_serpent_boss": ("BOSS 2:", "THE SERPENT", MAGENTA),
+    "06_the_core": ("BOSS 3:", "THE CORE", ORANGE),
+    "07_run_clear": ("FULL RUN", "CLEAR", YELLOW),
+    "08_style": ("PICK YOUR", "STYLE", VIOLET),
+}
+
+
+def build_shorts():
+    """The post clips at 1080x1920: logo on top, footage in the middle, a hook and call to action
+    below. Text stays clear of the bottom and right edge, where TikTok and Shorts put their buttons."""
+    layout = Layout("tall")
+    folder = os.path.join(CLIPS, "Shorts")
+    os.makedirs(folder, exist_ok=True)
+    with tempfile.TemporaryDirectory() as work:
+        for name, clip, start, seconds, framing in X_CLIPS:
+            top, bottom, color = SHORT_HOOKS[name]
+            image = grid_background(layout)
+            glow_text(image, "RICOMET", 150, CYAN, (layout.w / 2, 330), glow=24)
+            glow_text(image, TAGLINE, 36, MAGENTA, (layout.w / 2, 455), glow=8, max_width=860)
+            glow_text(image, top, 84, color, (layout.w / 2, 1445), glow=14, max_width=860)
+            glow_text(image, bottom, 84, color, (layout.w / 2, 1545), glow=14, max_width=860)
+            glow_text(image, CALL_TO_ACTION, 44, SOFT_WHITE, (layout.w / 2, 1660), glow=8, max_width=860)
+            background = os.path.join(work, name + ".png")
+            image.save(background)
+
+            source = os.path.join(CLIPS, f"Movie_{clip:03d}.mp4")
+            scale, (x, y, w, h) = footage_filter(layout, "crop" if framing == "crop" else "full")
+            fade = f"fade=in:st=0:d=0.2,fade=out:st={seconds - 0.4:.3f}:d=0.4"
+            audio_fade = f"afade=in:st=0:d=0.2,afade=out:st={seconds - 0.4:.3f}:d=0.4"
+            output = os.path.join(folder, name + ".mp4")
+            run(["ffmpeg", "-v", "error", "-y", "-ss", f"{start:.3f}", "-t", f"{seconds:.3f}", "-i", source,
+                 "-loop", "1", "-t", f"{seconds:.3f}", "-i", background, "-filter_complex",
+                 f"[0:v]{scale},fps={FPS},setsar=1[g];[1:v]format=yuv420p,fps={FPS}[bg];"
+                 f"[bg][g]overlay={x}:{y}:shortest=1,{fade}[v];[0:a]{audio_fade}[a]",
+                 "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "medium", "-crf", "19",
+                 "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", output])
+            print("Wrote " + os.path.relpath(output, ROOT))
+
+
 def main():
-    names = sys.argv[1:] or list(CUTS) + ["clips"]
+    names = sys.argv[1:] or list(CUTS) + ["clips", "shorts"]
     for name in names:
         if name == "clips":
             build_clips()
+        elif name == "shorts":
+            build_shorts()
         elif name in CUTS:
             build(name)
         else:
-            sys.exit(f"Unknown cut '{name}'. Choose from: {', '.join(list(CUTS) + ['clips'])}")
+            sys.exit(f"Unknown cut '{name}'. Choose from: {', '.join(list(CUTS) + ['clips', 'shorts'])}")
 
 
 if __name__ == "__main__":

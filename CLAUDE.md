@@ -21,7 +21,9 @@ Unity 6 (6000.3) URP project, iOS first, landscape, Steam port later. Arcade-sty
 - `Tools/generate_audio.py`: placeholder sound effects and music, written to
   `Assets/Resources/Audio/`. Replace a WAV with a real sound of the same name.
 - `Tools/make_trailer.py`: cuts `Marketing/Movie_*.mp4` clips into the trailers in `Marketing/`
-  (64 s, 30 s, and 30 s vertical) on the beat of generated music. Edit its shot lists, then re-run.
+  (64 s, 30 s, and 30 s vertical) on the beat of generated music, plus post clips for X
+  (`Marketing/X/`) and vertical ones for TikTok and Shorts (`Marketing/Shorts/`). Edit its shot
+  lists, then re-run. Post text: `Docs/XLaunchPosts.md`, `Docs/ShortFormPosts.md`.
 - `Tools/generate_icon.py`: the 1024x1024 app icon, written to `Assets/Icons/AppIcon.png`.
 - `Tools/make_screenshots.py`: App Store screenshots (iPhone 6.3", iPad 13") in
   `Marketing/AppStore/Screenshots/`. `make_trailer.py` also builds the App Previews and the X clips.
