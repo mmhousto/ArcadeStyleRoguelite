@@ -28,17 +28,33 @@ Before the build is approved, end with "Beta coming soon on TestFlight". Once it
 
 ## Order and text
 
-| # | Video | YouTube title |
-|---|---|---|
-| 1 | `Ricomet_Trailer_Vertical.mp4` | Ricomet: a one-finger neon roguelite 🌠 (posted Dec 14) |
-| 2 | `Shorts/01_mega_kill.mp4` | One dash. Whole wave. 💥 |
-| 3 | `Shorts/03_aim_and_dash.mp4` | The whole game is one finger |
-| 4 | `Shorts/02_bounce_chain.mp4` | Walls turn one dash into a pinball run |
-| 5 | `Shorts/04_prism_boss.mp4` | Boss 1: The Prism |
-| 6 | `Shorts/05_serpent_boss.mp4` | Boss 2: The Serpent 🐍 |
-| 7 | `Shorts/06_the_core.mp4` | Boss 3: The Core |
-| 8 | `Shorts/08_style.mp4` | 20 skins, 19 trails, 6 comets 🌈 |
-| 9 | `Shorts/07_run_clear.mp4` | Can you clear all 3 sectors? 🏆 |
+Launch is Monday, January 4, 2027. Post at about 7 PM US Central, to TikTok and YouTube together.
+
+| # | When | Video | YouTube title |
+|---|---|---|---|
+| 1 | Mon Dec 14 | `Ricomet_Trailer_Vertical.mp4` | Ricomet: a one-finger neon roguelite 🌠 (posted) |
+| 2 | Tue Dec 15 | `Shorts/01_mega_kill.mp4` | One dash. Whole wave. 💥 |
+| 3 | Wed Dec 16 | `Shorts/03_aim_and_dash.mp4` | The whole game is one finger |
+| 4 | Fri Dec 18 | `Shorts/02_bounce_chain.mp4` | Walls turn one dash into a pinball run |
+| 5 | Sun Dec 20 | `Shorts/04_prism_boss.mp4` | Boss 1: The Prism |
+| 6 | Tue Dec 22 | `Shorts/05_serpent_boss.mp4` | Boss 2: The Serpent 🐍 |
+| 7 | Sat Dec 26 | `Shorts/06_the_core.mp4` | Boss 3: The Core |
+| 8 | Tue Dec 29 | `Shorts/08_style.mp4` | 20 skins, 19 trails, 6 comets 🌈 |
+| 9 | Sat Jan 2 | `Shorts/07_run_clear.mp4` | Can you clear all 3 sectors? 🏆 |
+| 10 | Mon Jan 4 | `Ricomet_Trailer_Vertical_Launch.mp4` | Ricomet is out now on iPhone and iPad 🌠 |
+| 11+ | Every other day | `Shorts/*_Launch.mp4` | Re-run the clips with "OUT NOW ON iOS" |
+
+Captions before launch end with "Launching January 4 on iPhone and iPad." (add "Free beta on
+TestFlight, link in bio" once the build is approved). From launch day, end with "Free on iPhone and
+iPad, link in bio."
+
+### 10. Launch
+
+```
+Ricomet is out now! 🌠 Drag, release, ricochet. Free on iPhone and iPad, link in bio.
+
+#indiegame #roguelite #mobilegame #iosgames #newgame
+```
 
 ### 1. Trailer
 

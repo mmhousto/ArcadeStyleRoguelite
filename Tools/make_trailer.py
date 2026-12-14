@@ -23,6 +23,7 @@ lists below) and re-run.
 Usage (from the repository root; needs ffmpeg, numpy and Pillow):
     python3 Tools/make_trailer.py              # every cut
     python3 Tools/make_trailer.py vertical     # just one (or several)
+    python3 Tools/make_trailer.py --launch short vertical shorts   # "OUT NOW" versions, *_Launch.mp4
 """
 import os
 import subprocess
@@ -57,6 +58,9 @@ BACKGROUND = (7, 6, 15)
 
 TAGLINE = "DRAG.  RELEASE.  RICOCHET."
 CALL_TO_ACTION = "COMING SOON TO iOS"
+# With --launch, cuts say this instead and are written with a _Launch suffix.
+LAUNCH_CALL_TO_ACTION = "OUT NOW ON iOS"
+output_suffix = ""
 
 # The game window leaves margins around the arena; this crop fills a 16:9 frame with it and
 # leaves out the HUD. The vertical cut trims the sides a little more (3:2) so it reads bigger.
@@ -494,7 +498,8 @@ def music(shots, plan):
 def build(name):
     filename, shots, plan, shape = CUTS[name]
     layout = Layout(shape)
-    output = os.path.join(CLIPS, filename)
+    stem, ext = os.path.splitext(filename)
+    output = os.path.join(CLIPS, stem + output_suffix + ext)
     os.makedirs(os.path.dirname(output), exist_ok=True)
     with tempfile.TemporaryDirectory() as work:
         parts = []
@@ -577,7 +582,7 @@ def build_shorts():
             scale, (x, y, w, h) = footage_filter(layout, "crop" if framing == "crop" else "full")
             fade = f"fade=in:st=0:d=0.2,fade=out:st={seconds - 0.4:.3f}:d=0.4"
             audio_fade = f"afade=in:st=0:d=0.2,afade=out:st={seconds - 0.4:.3f}:d=0.4"
-            output = os.path.join(folder, name + ".mp4")
+            output = os.path.join(folder, name + output_suffix + ".mp4")
             run(["ffmpeg", "-v", "error", "-y", "-ss", f"{start:.3f}", "-t", f"{seconds:.3f}", "-i", source,
                  "-loop", "1", "-t", f"{seconds:.3f}", "-i", background, "-filter_complex",
                  f"[0:v]{scale},fps={FPS},setsar=1[g];[1:v]format=yuv420p,fps={FPS}[bg];"
@@ -588,7 +593,13 @@ def build_shorts():
 
 
 def main():
-    names = sys.argv[1:] or list(CUTS) + ["clips", "shorts"]
+    global CALL_TO_ACTION, output_suffix
+    args = sys.argv[1:]
+    if "--launch" in args:
+        args.remove("--launch")
+        CALL_TO_ACTION = LAUNCH_CALL_TO_ACTION
+        output_suffix = "_Launch"
+    names = args or list(CUTS) + ["clips", "shorts"]
     for name in names:
         if name == "clips":
             build_clips()

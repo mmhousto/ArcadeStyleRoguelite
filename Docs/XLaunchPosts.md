@@ -1,32 +1,47 @@
 # Ricomet: X Launch Posts
 
-Ten posts for @MMs_Gaming_Co, from announcement to launch week, scheduled through Buffer (the
-free plan holds 10 scheduled posts at a time). Videos come from `Marketing/` (built by
-`Tools/make_trailer.py`). Times are US Central, at midday or early evening, when most people
-are scrolling.
+Posts for @MMs_Gaming_Co from announcement to launch week, scheduled through Buffer. Videos come
+from `Marketing/` (built by `Tools/make_trailer.py`; `_Launch` files say "OUT NOW" and come from
+`make_trailer.py --launch`). Times are US Central.
 
-`LAUNCH` is the release date; `APP_STORE_LINK` is the App Store URL
-(`https://apps.apple.com/app/id<Apple ID>`, which works once the app is live or on pre-order).
+**Launch: Monday, January 4, 2027.** App Store link: `https://apps.apple.com/app/id6839930359`
+(works once the app is live).
 
-Fill in the real score in post 10 before scheduling. Pin post 1 to the profile, then pin post 9 on launch day.
+Buffer's free plan holds 10 scheduled posts across all channels, shared with the community hashtag
+and partner posts, so queue each batch as earlier posts go out. Skip Thu Dec 17 (ZombCube's Roblox
+launch) and Dec 24-27, when hardly anyone is scrolling X.
 
-The free plan's 10 slots are shared with the community hashtag posts and partner posts, so queue
-the next posts as earlier ones go out. Skip Thu Dec 17 (ZombCube's Roblox launch).
+## Launch day checklist
 
-| # | When | Video | Status |
+1. The build is on manual release. Press **Release This Version** late on Jan 3 or first thing
+   Jan 4: it can take a few hours to show up in every storefront.
+2. Open the App Store link on a phone. Only once it works, let post 9 go out (it's set for
+   10:12 AM; move it to drafts in Buffer if the app isn't live yet).
+3. Pin post 9. Update the App Store promotional text, both bios (X, TikTok, YouTube) and the
+   website with the App Store link.
+4. Swap TikTok/Shorts captions to "Free on iPhone and iPad, link in bio".
+5. Reply to every comment that day.
+
+## Calendar
+
+| # | When | Media | Notes |
 |---|---|---|---|
 | 1 | Sat Dec 12 | `Ricomet_Trailer.mp4` | Posted |
 | 2 | Mon Dec 14, 5:42 PM | `X/01_mega_kill.mp4` | Scheduled (adds a TestFlight teaser line) |
 | 3 | Tue Dec 15, 5:23 PM | `X/03_aim_and_dash.mp4` | Scheduled |
 | 4 | Wed Dec 16, 5:37 PM | `X/02_bounce_chain.mp4` | Scheduled |
-| B1 | Build approved | `Ricomet_Trailer_30s.mp4` | Beta call, see below |
-| B2 | 3 days after B1 | `X/07_run_clear.mp4` | Beta reminder |
+| B1 | Build approved | `Ricomet_Trailer_30s.mp4` | Beta call; pin until launch |
 | 5 | Fri Dec 18, 11:08 AM | `X/04_prism_boss.mp4` | |
 | 6 | Sat Dec 19, 10:47 AM | `X/05_serpent_boss.mp4` | #screenshotsaturday |
+| B2 | 3 days after B1 | `X/07_run_clear.mp4` | Beta reminder |
 | 7 | Mon Dec 21, 5:33 PM | `X/06_the_core.mp4` | |
+| D1 | Tue Dec 22, 11:26 AM | `Ricomet_Trailer_30s.mp4` | Launch date (only once the build is approved) |
 | 8 | Wed Dec 23, 11:19 AM | `X/08_style.mp4` | |
-| 9 | LAUNCH, 10:12 AM | `Ricomet_Trailer_30s.mp4` | launch |
-| 10 | LAUNCH + 1, 5:46 PM | `X/07_run_clear.mp4` | |
+| D2 | Wed Dec 30, 5:38 PM | `AppStore/KeyArt` header image | 5 days to go |
+| D3 | Sun Jan 3, 5:44 PM | `X/01_mega_kill.mp4` | Tomorrow |
+| 9 | Mon Jan 4, 10:12 AM | `Ricomet_Trailer_30s_Launch.mp4` | Launch; pin |
+| 10 | Tue Jan 5, 5:46 PM | `X/07_run_clear.mp4` | |
+| 11 | Thu Jan 7, 11:17 AM | none | Thank-you and first-week ask for ratings |
 
 ## B1. Beta is open (post once the TestFlight build is approved)
 
@@ -53,6 +68,48 @@ Ricomet's TestFlight beta still has spots. Free on iPhone and iPad, feedback wel
 https://testflight.apple.com/join/Zy8x9raz
 
 #indiegame #roguelite
+```
+
+## D1. Launch date
+
+```
+Ricomet launches January 4 on iPhone and iPad. 🌠
+
+Drag. Release. Ricochet. Free to play. Beta testers get in early on TestFlight:
+
+https://testflight.apple.com/join/Zy8x9raz
+
+#indiedev #iOSgaming #roguelite
+```
+
+## D2. Five days
+
+```
+5 days until Ricomet. ⏳
+
+3 sectors. 3 bosses. One finger. See you January 4 on iPhone and iPad.
+
+#indiegame #gamedev
+```
+
+## D3. Tomorrow
+
+```
+Tomorrow. 🌠
+
+Ricomet hits the App Store January 4. Every kill refunds your dash, so don't stop moving.
+
+#indiedev #iOSgaming
+```
+
+## 11. Thank you
+
+```
+Ricomet has been out for 3 days and you've already cleared runs I didn't think were possible. Thank you. 🙏
+
+If you're enjoying it, a rating on the App Store helps a solo dev more than anything.
+
+https://apps.apple.com/app/id6839930359
 ```
 
 ## 1. Announcement
@@ -142,7 +199,7 @@ Ricomet is out now on iPhone and iPad! 🌠
 
 Drag. Release. Ricochet. Free to play.
 
-APP_STORE_LINK
+https://apps.apple.com/app/id6839930359
 
 #indiedev #iOSgaming #roguelite #newgame
 ```
@@ -154,7 +211,7 @@ Full run clear. 🏆
 
 Think you can beat it? The Daily Run is the same seed for everyone, every day.
 
-APP_STORE_LINK
+https://apps.apple.com/app/id6839930359
 
 #indiegame #roguelite
 ```

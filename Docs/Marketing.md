@@ -136,8 +136,10 @@ Rotate these so the feed isn't the same clip every day.
 
 ## 7. Timeline
 
-Launch date is a placeholder until soft launch numbers are in. Dates below assume a spring 2027
-iOS launch; slide them together if it moves.
+**Launch is set for Monday, January 4, 2027** (App Store featuring nomination submitted for Jan 4 -
+Feb 4). The day-by-day posts are in `Docs/XLaunchPosts.md` and `Docs/ShortFormPosts.md`. The phases
+below were written for a spring launch; the beta now runs on TestFlight until Jan 4, and pre-orders
+and soft launch are skipped.
 
 ### Phase 1: Foundations (now - mid January 2027)
 
