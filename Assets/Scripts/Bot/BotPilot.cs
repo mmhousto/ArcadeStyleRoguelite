@@ -10,6 +10,7 @@ namespace Com.MMsGamingCo.Ricomet
     /// how dangerous the landing spot is, and fires the best one. It predicts its
     /// energy after each dash and only attacks if it will still have a full charge
     /// to escape with; it spends its last charge only when staying put means a hit.
+    /// Turrets are the exception: it goes straight for any it can reach unless the landing is unsafe.
     /// With ShowAim on it aims like a player first (aim line, focus slow-motion), for recording.
     /// </summary>
     public class BotPilot : IAimSource
@@ -24,6 +25,8 @@ namespace Com.MMsGamingCo.Ricomet
         private const float BossHitScore = 40f;
         private const float DangerWeight = 12f;
         private const float EscapeDanger = 1f;
+        // Highest landing danger the bot accepts to go straight for a Turret.
+        private const float TurretRushDanger = 1.5f;
         private const float LookAhead = 1.2f;
         // Real seconds the aim is held before a shown dash, and how fast the line swings onto target.
         private const float AimHold = 0.45f;
@@ -40,7 +43,7 @@ namespace Com.MMsGamingCo.Ricomet
         public float Power { get; private set; } = 1f;
         public bool DashRequested { get; private set; }
 
-        /// <summary>Last decision, for reports: attack, boss, escape, escape+attack, trapped or wait.</summary>
+        /// <summary>Last decision, for reports: turret, attack, boss, escape, escape+attack, trapped or wait.</summary>
         public string LastDecision { get; private set; } = "wait";
 
         private float thinkTimer = 0f;
@@ -58,6 +61,8 @@ namespace Com.MMsGamingCo.Ricomet
             public float score;
             public float kills;
             public bool bossHit;
+            public int turretHits;
+            public Vector2 landing;
             public float landingDanger;
             /// <summary>Predicted energy after the dash: spend one, plus kill and boss-hit refunds.</summary>
             public float energyAfter;
@@ -117,7 +122,14 @@ namespace Com.MMsGamingCo.Ricomet
             Plan bestSafeAttack = default;
             Plan bestAnyAttack = default;
             Plan safest = default;
+            Plan bestTurret = default;
             bestSafeAttack.score = float.MinValue;
+            bestTurret.score = float.MinValue;
+
+            // No Turret in reach: the safe dash that lands closest to one, if it closes the gap.
+            TurretEnemy nearestTurret = NearestTurret(comet.Position);
+            Plan bestApproach = default;
+            float approachDistance = nearestTurret != null ? (nearestTurret.Position - comet.Position).magnitude - 2f : 0f;
             bestAnyAttack.score = float.MinValue;
             safest.landingDanger = float.MaxValue;
 
@@ -131,7 +143,19 @@ namespace Com.MMsGamingCo.Ricomet
                     Plan plan = Evaluate(comet, direction, power);
 
                     if (plan.score > bestAnyAttack.score) bestAnyAttack = plan;
+                    if (plan.turretHits > 0 && plan.landingDanger < TurretRushDanger && TurretScore(plan) > TurretScore(bestTurret))
+                        bestTurret = plan;
                     if (plan.energyAfter >= 1f && plan.score > bestSafeAttack.score) bestSafeAttack = plan;
+
+                    if (nearestTurret != null && plan.energyAfter >= 1f && plan.landingDanger < EscapeDanger)
+                    {
+                        float distance = (nearestTurret.Position - plan.landing).magnitude;
+                        if (distance < approachDistance)
+                        {
+                            approachDistance = distance;
+                            bestApproach = plan;
+                        }
+                    }
 
                     // Safest landing; ties go to the one that leaves more energy, then more score.
                     bool safer = plan.landingDanger < safest.landingDanger - 0.01f;
@@ -143,10 +167,21 @@ namespace Com.MMsGamingCo.Ricomet
 
             const float MinAttackScore = KillScore * 0.5f;
 
+            // Turrets punish dodging, so take them out first. The boss still comes first.
+            if (bestTurret.turretHits > 0 && !bestSafeAttack.bossHit)
+            {
+                Fire(bestTurret, "turret");
+                return;
+            }
+
             // Any hit counts: tough enemies (Turret, Hive, Mender, Splitter) need a first hit that kills nothing.
             if (bestSafeAttack.score >= MinAttackScore && (bestSafeAttack.kills > 0f || bestSafeAttack.bossHit))
             {
                 Fire(bestSafeAttack, bestSafeAttack.bossHit ? "boss" : "attack");
+            }
+            else if (bestApproach.power > 0f && hereDanger < EscapeDanger)
+            {
+                Fire(bestApproach, "approach turret");
             }
             else if (hereDanger >= EscapeDanger)
             {
@@ -256,6 +291,7 @@ namespace Com.MMsGamingCo.Ricomet
                 // Turrets are the biggest threats, so hitting them counts extra.
                 bool dies = enemy.Health <= stats.dashDamage;
                 bool threat = enemy is DartEnemy || enemy is TurretEnemy;
+                if (enemy is TurretEnemy) plan.turretHits++;
                 if (dies) plan.kills += threat ? 1.5f : 1f;
                 else plan.kills += threat ? 0.9f : 0.6f;
                 if (dies) pathKills.Add(enemy);
@@ -271,6 +307,7 @@ namespace Com.MMsGamingCo.Ricomet
                 plan.bossHit = true;
 
             Vector2 landing = path[path.Count - 1];
+            plan.landing = landing;
             plan.landingDanger = Danger(landing, comet.Radius, pathKills, true);
 
             // Shockwave clears the landing spot, so landings near groups are worth more.
@@ -382,7 +419,8 @@ namespace Com.MMsGamingCo.Ricomet
 
                 // Enemies keep moving toward us, so give them a buffer. Escapes start once an
                 // enemy is about 1.7 units away, early enough to react before contact.
-                float reach = enemy.Radius + radius + 2f;
+                // Turrets barely move, so only touching one is a threat.
+                float reach = enemy.Radius + radius + (enemy is TurretEnemy ? 0.5f : 2f);
                 float distance = (enemy.Position - point).magnitude;
                 if (distance < reach)
                     danger += (1f - distance / reach) * (enemy.IsStunned ? 0.6f : 2f);
@@ -430,6 +468,31 @@ namespace Com.MMsGamingCo.Ricomet
             }
 
             return danger;
+        }
+
+        private static TurretEnemy NearestTurret(Vector2 point)
+        {
+            TurretEnemy nearest = null;
+            float best = float.MaxValue;
+            foreach (Enemy enemy in Enemy.Active)
+            {
+                if (!(enemy is TurretEnemy turret) || !turret.IsAlive || !turret.IsHittable) continue;
+
+                float distance = (turret.Position - point).sqrMagnitude;
+                if (distance < best)
+                {
+                    best = distance;
+                    nearest = turret;
+                }
+            }
+            return nearest;
+        }
+
+        /// <summary>Ranks Turret dashes: more Turrets hit, then a safer landing, then more energy left.</summary>
+        private static float TurretScore(Plan plan)
+        {
+            if (plan.turretHits <= 0) return float.MinValue;
+            return plan.turretHits * 100f + plan.score - plan.landingDanger * 20f + plan.energyAfter * 3f;
         }
 
         /// <summary>The Core: don't stop on it, and don't stop where a ring is about to pass.</summary>
