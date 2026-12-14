@@ -163,3 +163,15 @@ Built by `python3 Tools/make_trailer.py preview-iphone preview-ipad` into `Marke
   and a rejection costs another round.
 - Leave a few days' buffer before the date you announce on X.
 - After approval, release manually on launch day and switch the posts to "out now".
+
+## Featuring nomination
+
+`Marketing/AppStore/Nominations.csv` is the App Launch nomination for App Store Connect > Apps >
+Featuring > Nominations > Import. It follows Apple's template layout (field names in row 1, hints in
+row 2, data from row 5). Before uploading:
+
+- Replace `APPLE_ID` with the app's Apple ID (App Information > General Information).
+- Set the publish dates to the real release window. Submit at least 3 weeks before the start date.
+- Download Apple's template from the import dialog and check its headers match row 1. If they
+  differ, paste row 5 into Apple's template instead, since any column change fails the import.
+- CSV nominations are submitted on upload, so check the text first; they can't be saved as drafts.
