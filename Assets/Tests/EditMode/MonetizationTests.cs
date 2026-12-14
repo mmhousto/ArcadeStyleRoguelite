@@ -21,7 +21,7 @@ public class MonetizationTests
     {
         PlayerProfile profile = NewProfile();
         profile.runsFinished = 10;
-        profile.runsSinceInterstitial = 5;
+        profile.runsSinceInterstitial = 10;
         profile.firstPlayTicks = Now - TimeSpan.FromDays(3).Ticks;
         return profile;
     }
@@ -173,13 +173,13 @@ public class MonetizationTests
     }
 
     [Test]
-    public void InterstitialsNeedThreeRunsAndThreeMinutesBetween()
+    public void InterstitialsNeedTenRunsAndThreeMinutesBetween()
     {
         PlayerProfile profile = VeteranProfile();
-        profile.runsSinceInterstitial = 2;
+        profile.runsSinceInterstitial = 9;
         Assert.IsFalse(AdRules.InterstitialAllowed(profile, Now));
 
-        profile.runsSinceInterstitial = 3;
+        profile.runsSinceInterstitial = 10;
         profile.lastInterstitialTicks = Now - TimeSpan.FromMinutes(2).Ticks;
         Assert.IsFalse(AdRules.InterstitialAllowed(profile, Now));
 

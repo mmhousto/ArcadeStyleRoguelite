@@ -5,13 +5,13 @@ namespace Com.MMsGamingCo.Ricomet
 
     /// <summary>
     /// When ads may be shown, from the design doc: interstitials only between runs, none in
-    /// the first 3 runs or first day, at most one every 3 runs and 3 minutes, and never after
+    /// the first 3 runs or first day, at most one every 10 runs and 3 minutes, and never after
     /// any purchase. Pure, so it's tested.
     /// </summary>
     public static class AdRules
     {
         public const int FreeRuns = 3;
-        public const int RunsBetweenInterstitials = 3;
+        public const int RunsBetweenInterstitials = 10;
         public static readonly TimeSpan TimeBetweenInterstitials = TimeSpan.FromMinutes(3);
         public static readonly TimeSpan FirstDay = TimeSpan.FromDays(1);
 

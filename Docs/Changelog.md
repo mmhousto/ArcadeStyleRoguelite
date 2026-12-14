@@ -10,6 +10,7 @@ Versions are 0.x during development; 1.0 is launch. Each version has its own `v<
   shows if personalized ads are allowed.
 - **Delete my data** (Settings): deletes the cloud save and cloud account, then the saves on the
   device, and restarts at the main menu. Settings are kept.
+- **Fewer interstitials**: at most one every 10 runs (was every 3).
 
 ## 0.9: Modes, retention, unlocks and cosmetics
 

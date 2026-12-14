@@ -347,7 +347,7 @@ so every IAP needs a Steam equivalent.
 **Interstitial:**
 - Only between runs, never mid-run.
 - None during the first 3 runs or first day.
-- At most one every 3 runs and 3 minutes.
+- At most one every 10 runs and 3 minutes.
 - **Any purchase removes interstitials** (rewarded ads stay available because players choose them).
 
 **Banner:** none. They clash with landscape gameplay and look cheap.
