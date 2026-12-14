@@ -5,7 +5,8 @@ into `Marketing/Shorts/` (plus the 30 s `Marketing/Ricomet_Trailer_Vertical.mp4`
 logo on top and a hook under the footage, and keeps text clear of the bottom and right edge, where
 the apps put their buttons.
 
-Upload these by hand (Buffer's free plan is full with X, Instagram and the Start Page). Post the
+TikTok and the YouTube channel are connected in Buffer, so these go out from there (YouTube type
+`short`, category Gaming, not made for kids; TikTok marked as promoting your own business). Post the
 same video to both; on YouTube it becomes a Short because it's vertical and under 3 minutes.
 
 ## How to post
@@ -29,7 +30,7 @@ Before the build is approved, end with "Beta coming soon on TestFlight". Once it
 
 | # | Video | YouTube title |
 |---|---|---|
-| 1 | `Ricomet_Trailer_Vertical.mp4` | Ricomet: a one-finger neon roguelite 🌠 |
+| 1 | `Ricomet_Trailer_Vertical.mp4` | Ricomet: a one-finger neon roguelite 🌠 (posted Dec 14) |
 | 2 | `Shorts/01_mega_kill.mp4` | One dash. Whole wave. 💥 |
 | 3 | `Shorts/03_aim_and_dash.mp4` | The whole game is one finger |
 | 4 | `Shorts/02_bounce_chain.mp4` | Walls turn one dash into a pinball run |
