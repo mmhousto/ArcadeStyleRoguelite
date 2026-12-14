@@ -167,11 +167,11 @@ Built by `python3 Tools/make_trailer.py preview-iphone preview-ipad` into `Marke
 ## Featuring nomination
 
 `Marketing/AppStore/Nominations.csv` is the App Launch nomination for App Store Connect > Apps >
-Featuring > Nominations > Import. It follows Apple's template layout (field names in row 1, hints in
-row 2, data from row 5). Before uploading:
+Featuring > Nominations > Import. It's Apple's downloaded template with the nomination in row 5;
+rows 1-4 (headers, hints, required/optional) and the empty rows are untouched, since any column
+change fails the import.
 
 - Apple ID 6839930359. Release window Mon Jan 4 to Thu Feb 4, 2027; Apple wants it at least 3
   weeks before the start date, so submit by Dec 14, 2026.
-- Download Apple's template from the import dialog and check its headers match row 1. If they
-  differ, paste row 5 into Apple's template instead, since any column change fails the import.
 - CSV nominations are submitted on upload, so check the text first; they can't be saved as drafts.
+- Nothing in a nomination is confidential (Apple's note in the template).

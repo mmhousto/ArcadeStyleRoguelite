@@ -1,5 +1,84 @@
-Nomination ID,Related Apps,Nomination Name,Nomination Type,Nomination Description,Publish Date (Start),Publish Date (End),Relevant Countries or Regions,Do you plan to launch in certain markets first?,Do you intend to submit a new In-App Event for this nomination?,Platforms,Related In-App Events,Localization,Supplemental Materials,Does this app or game include a pre-order?,Helpful Details
-Leave blank for a new nomination,"Apple ID of the app, then up to 9 more",Max 60 characters,"New Content, App Enhancements or App Launch","Max 1,000 characters",YYYY-MM-DD,YYYY-MM-DD,"3-letter ISO codes, comma-separated",Yes or No,Yes or No,"iOS (iPhone), iOS (iPad), macOS, tvOS, watchOS, visionOS",Up to 25 In-App Event IDs,"Locale shortcodes, comma-separated","Up to 5 URLs, comma-separated",Yes or No,Max 500 characters
+* Nomination ID,Related Apps,Nomination Name,Nomination Type,Nomination Description,Publish Date (Start),Publish Date (End),Relevant Countries or Regions,Do you plan to launch in certain markets first?,Do you intend to submit a new in-app event for this nomination?,Related In-App Events,Platforms,Localization,Supplemental Materials,Does this app or game include a pre-order?,Helpful Details
+"* Only required for nomination updates. If you are submitting a new 
+nomination, leave this blank.","Enter the Apple ID of the app this nomination is associated with. 
+You may also enter the Apple IDs of up to 9 additional apps related 
+to this nomination, separated by commas.","Enter a name to help you recognize this nomination later. 
+60 character maximum.","Enter the type of nomination exactly as it appears below:
+
+New Content
+App Enhancements
+App Launch
+","Enter a description for your nomination. 1,000 character maximum.","Enter either the date you plan to publish on the App Store or the 
+start date of a time frame in which you expect to publish. Use the 
+format YYYY-MM-DD. It's recommended you provide this date at least 
+3 weeks before your launch.","If providing a time frame for when you expect to publish on the 
+App Store, enter the last date of that time frame here. Use 
+the format YYYY-MM-DD.","Enter all relevant countries or regions, separated by commas and using 
+their 3-letter ISO code (https://developer.apple.com/help/app-store-connect/reference/app-store-localizations).",Enter Yes or No,Enter Yes or No,"Enter a maximum of 25 in-app event IDs, separated by commas.","Enter the name of all platforms supported in this nomination exactly 
+as they appear below. Separate each by a comma.
+
+iOS (iPhone)
+iOS (iPad)
+macOS
+tvOS
+watchOS
+visionOS
+","Enter all localized languages, separated by commas. 
+(https://developer.apple.com/documentation/appstoreconnectapi/
+app_store/app_metadata/app_info_localizations/managing_metadata_
+in_your_app_by_using_locale_shortcodes)","Enter up to 5 URL links to any additional materials you'd like to 
+include.",Enter Yes or No,"We want to know what makes you stand out from the crowd. For example, 
+a unique approach to helping users or a behind-the-scenes look at an 
+inclusive team. 500 character maximum."
+* Optional,Required,Required,Required,Required,Required,Optional,Optional,Optional,Optional,Optional,Optional,Optional,Optional,Optional,Optional
+"* Enter the details of your nominations below. Each nomination should have its own row. Keep in mind that any information you provide is not considered confidential. To learn more, go to https://developer.apple.com/help/app-store-connect/reference/nominations-template.",* ,* ,* ,* ,* ,* ,* ,* ,* ,* ,* ,* ,* ,* ,* 
+,6839930359,Ricomet: Ricochet Roguelite launch,App Launch,"Ricomet is the debut iPhone and iPad game from MM's Gaming Co, a one-person indie studio. It's a one-finger neon arcade roguelite: drag anywhere to aim while time slows, let go, and ricochet through swarms of enemies. Every kill refunds your dash, so a clean chain keeps you flying and a miss strands you in the middle of the fight. Each 3 to 8 minute run crosses three sectors and three bosses (the Prism, the Serpent and the Core), with an upgrade after every wave and legendary evolutions for the right pairs. A Daily Run gives everyone the same seed and one shot at a Game Center leaderboard. Built for touch first, with haptics, landscape play on iPhone and iPad, offline play, cloud saves across devices, and settings to reduce screen shake and flashing. Free to play, with optional in-app purchases.",2027-01-04,2027-02-04,"USA,GBR,CAN,AUS,NZL,IRL",No,No,,"iOS (iPhone),iOS (iPad)",en-US,"https://testflight.apple.com/join/Zy8x9raz,https://twitter.com/MMs_Gaming_Co/status/2131954683958755416",No,"Ricomet is made by one person: Morgan Houston, the solo designer and developer at MM's Gaming Co, in Unity 6. Every trailer and App Preview is real gameplay. It's built to respect players: ads are mostly optional rewards, a between-run ad shows at most once every 10 runs and any purchase removes it, EEA and UK players choose ad personalization up front, and Delete my data is in Settings. Settings also reduce screen shake and flashing."
 ,,,,,,,,,,,,,,,
 ,,,,,,,,,,,,,,,
-,6839930359,Ricomet: Ricochet Roguelite launch,App Launch,"Ricomet is the debut iPhone and iPad game from MM's Gaming Co, a one-person indie studio. It's a one-finger neon arcade roguelite: drag anywhere to aim while time slows, let go, and ricochet through swarms of enemies. Every kill refunds your dash, so a clean chain keeps you flying and a miss strands you in the middle of the fight. Each 3 to 8 minute run crosses three sectors and three bosses (the Prism, the Serpent and the Core), with an upgrade after every wave and legendary evolutions for the right pairs. A Daily Run gives everyone the same seed and one shot at a Game Center leaderboard. Built for touch first, with haptics, landscape play on iPhone and iPad, offline play, cloud saves across devices, and settings to reduce screen shake and flashing. Free to play, with optional in-app purchases.",2027-01-04,2027-02-04,"USA,GBR,CAN,AUS,NZL,IRL",No,No,"iOS (iPhone),iOS (iPad)",,en-US,"https://testflight.apple.com/join/Zy8x9raz,https://twitter.com/MMs_Gaming_Co/status/2131954683958755416",No,"Solo developer, made in Unity 6. Ads are mostly optional rewards the player chooses; an occasional between-run ad (at most one every 10 runs, none in the first day) is removed by any purchase. Players in the EEA and UK choose ad personalization before ads start, and Settings has Delete my data. TestFlight beta is open for review builds. Trailer and App Previews are captured from real gameplay."
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
