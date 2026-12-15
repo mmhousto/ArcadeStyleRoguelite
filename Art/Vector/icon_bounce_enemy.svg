@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg id="Layer_1" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 182 152">
+<svg id="Layer_1" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 256 256">
   <!-- Generator: Adobe Illustrator 31.0.1, SVG Export Plug-In . SVG Version: 2.1.5 Build 8)  -->
   <defs>
     <style>
@@ -19,7 +19,7 @@
       }
     </style>
   </defs>
-  <path class="st1" d="M8,145Q17.33,24.75,120,34.77"/>
-  <circle class="st1" cx="148" cy="42" r="28"/>
-  <circle class="st0" cx="148" cy="42" r="8"/>
+  <path class="st1" d="M45,197q9.33-120.25,112-110.23"/>
+  <circle class="st1" cx="185" cy="94" r="28"/>
+  <circle class="st0" cx="185" cy="94" r="8"/>
 </svg>
