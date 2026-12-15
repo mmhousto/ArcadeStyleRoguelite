@@ -45,8 +45,9 @@ Launch is Monday, January 4, 2027. Post at about 7 PM US Central, to TikTok and 
 | 10 | Mon Jan 4 | `Ricomet_Trailer_Vertical_Launch.mp4` | Ricomet is out now on iPhone and iPad 🌠 |
 | 11+ | Every other day | `Shorts/*_Launch.mp4` | Re-run the clips with "OUT NOW ON iOS" |
 
-Captions before launch end with "Launching January 4 on iPhone and iPad." (add "Free beta on
-TestFlight, link in bio" once the build is approved). From launch day, end with "Free on iPhone and
+Captions before launch end with "Launching January 4 on iPhone and iPad. Free beta on TestFlight,
+link in bio." On YouTube, put the link itself in the description:
+https://testflight.apple.com/join/Zy8x9raz (beta approved Dec 15). From launch day, end with "Free on iPhone and
 iPad, link in bio."
 
 ### 10. Launch
