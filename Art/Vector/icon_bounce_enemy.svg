@@ -1,1 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><g fill="none" stroke="#ffffff" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"><path d="M50 200 Q60 80 170 90"/><circle cx="192.0" cy="88.0" r="28.0" /><g fill="#ffffff"><circle cx="192.0" cy="88.0" r="8.0" /></g></g></svg>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 182 152">
+  <!-- Generator: Adobe Illustrator 31.0.1, SVG Export Plug-In . SVG Version: 2.1.5 Build 8)  -->
+  <defs>
+    <style>
+      .st0 {
+        fill: #fff;
+      }
+
+      .st0, .st1 {
+        stroke: #fff;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 12px;
+      }
+
+      .st1 {
+        fill: none;
+      }
+    </style>
+  </defs>
+  <path class="st1" d="M8,145Q17.33,24.75,120,34.77"/>
+  <circle class="st1" cx="148" cy="42" r="28"/>
+  <circle class="st0" cx="148" cy="42" r="8"/>
+</svg>

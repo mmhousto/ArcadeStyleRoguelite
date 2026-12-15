@@ -1,1 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><g fill="none" stroke="#ffffff" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"><path d="M70 110 A64 64 0 0 1 186 104"/><path d="M186 146 A64 64 0 0 1 70 152"/><polyline points="172.0,78.0 190.0,108.0 156.0,112.0" /><polyline points="84.0,178.0 66.0,148.0 100.0,144.0" /></g></svg>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 256 256">
+  <!-- Generator: Adobe Illustrator 31.0.1, SVG Export Plug-In . SVG Version: 2.1.5 Build 8)  -->
+  <defs>
+    <style>
+      .st0 {
+        fill: none;
+        stroke: #fff;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 12px;
+      }
+    </style>
+  </defs>
+  <path class="st0" d="M70,110c13.17-32.8,50.44-48.71,83.24-35.54,14.08,5.66,25.69,16.12,32.76,29.54"/>
+  <path class="st0" d="M186,146c-13.17,32.8-50.44,48.71-83.24,35.54-14.08-5.66-25.69-16.12-32.76-29.54"/>
+  <polyline class="st0" points="197.47 84.06 193.96 118.86 164.31 101.73"/>
+  <polyline class="st0" points="63.3 175.23 60.33 140.38 92.62 151.74"/>
+</svg>
