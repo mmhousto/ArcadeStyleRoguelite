@@ -17,7 +17,8 @@ Unity 6 (6000.3) URP project, iOS first, landscape, Steam port later. Arcade-sty
   assembly each, compiled only when the package is installed. Game code talks to `StoreService`,
   `AdsService` and `ProfileService`, never to an SDK.
 - `Art/Vector/`: SVG source art. `Tools/generate_art.py` exports glowing PNGs to
-  `Assets/Resources/Art/` (white, tinted in game). Edit the generator, then re-run it.
+  `Assets/Resources/Art/` (white, tinted in game). Edit the generator, then re-run it. SVGs edited
+  by hand are listed in its `HAND_MADE` and exported as they are, never overwritten.
 - `Tools/generate_audio.py`: placeholder sound effects and music, written to
   `Assets/Resources/Audio/`. Replace a WAV with a real sound of the same name.
 - `Tools/make_trailer.py`: cuts `Marketing/Movie_*.mp4` clips into the trailers in `Marketing/`
