@@ -19,7 +19,7 @@ Numbers are a guide. What matters is the trend: each month should be bigger than
 ## 2. Positioning
 
 - **One line:** *Drag. Release. Ricochet through everything.*
-- **Short pitch:** You're a neon comet. Every kill refunds your dash, so a good chain keeps you
+- **Short pitch:** You're a neon comet. Every kill gives some dash back, so a good chain keeps you
   flying and a miss leaves you stranded. Pick upgrades between waves until the screen is chaos
   you caused. Runs take 3-8 minutes.
 - **Hooks to show in the first 2 seconds of every clip:** the slow-motion aim line, one dash

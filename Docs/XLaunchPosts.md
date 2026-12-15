@@ -97,7 +97,7 @@ https://testflight.apple.com/join/Zy8x9raz
 ```
 Tomorrow. 🌠
 
-Ricomet hits the App Store January 4. Every kill refunds your dash, so don't stop moving.
+Ricomet hits the App Store January 4. Every kill gives some dash back, so don't stop moving.
 
 #indiedev #iOSgaming
 ```
@@ -117,7 +117,7 @@ https://apps.apple.com/app/id6839930359
 ```
 Meet Ricomet 🌠
 
-Drag. Release. Ricochet. A one-finger neon roguelite where every kill refunds your dash, so a good chain keeps you flying.
+Drag. Release. Ricochet. A one-finger neon roguelite where every kill gives some dash back, so a good chain keeps you flying.
 
 Coming soon to iPhone and iPad.
 
@@ -129,7 +129,7 @@ Coming soon to iPhone and iPad.
 ```
 One dash. A whole wave. 💥
 
-In Ricomet every kill refunds your dash. Chain them right and you never have to stop.
+In Ricomet every kill gives some dash back. Chain them right and you keep flying.
 
 #indiegame #gamedev #mobilegame
 ```

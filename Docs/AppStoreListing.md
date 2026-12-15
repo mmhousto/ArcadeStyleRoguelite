@@ -30,7 +30,7 @@ screenshot fills the result) or the App Preview.
 Can be changed any time without a new build. Use it for launch news, then events and updates.
 
 ```
-Drag, release, ricochet! Every kill refunds your dash, so a good chain keeps you flying. Build a wild run, beat 3 bosses and play a new Daily Run every day.
+Drag, release, ricochet! Every kill gives some dash back, so a good chain keeps you flying. Build a wild run, beat 3 bosses and play a new Daily Run every day.
 ```
 
 ## Description (4000)
@@ -38,7 +38,7 @@ Drag, release, ricochet! Every kill refunds your dash, so a good chain keeps you
 ```
 Drag. Release. Ricochet.
 
-You are a comet of neon light. Drag anywhere to aim, let go, and smash through everything in your path. Every kill refunds your dash, so a good chain keeps you flying and a miss leaves you stranded in the middle of the swarm.
+You are a comet of neon light. Drag anywhere to aim, let go, and smash through everything in your path. Every kill gives some dash back, so a good chain keeps you flying and a miss leaves you stranded in the middle of the swarm.
 
 ONE FINGER, TOTAL CHAOS
 • Drag anywhere to aim. Time slows while you line up the shot.

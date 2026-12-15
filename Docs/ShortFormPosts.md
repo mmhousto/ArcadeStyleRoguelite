@@ -6,7 +6,8 @@ logo on top and a hook under the footage, and keeps text clear of the bottom and
 the apps put their buttons.
 
 TikTok and the YouTube channel are connected in Buffer, so these go out from there (YouTube type
-`short`, category Gaming, not made for kids; TikTok marked as promoting your own business). Post the
+`short`, category Gaming, not made for kids; TikTok marked as promoting your own business). Buffer limits each YouTube channel's posts per
+day, so keep Shorts to one a day. Post the
 same video to both; on YouTube it becomes a Short because it's vertical and under 3 minutes.
 
 ## How to post
@@ -33,7 +34,7 @@ Launch is Monday, January 4, 2027. Post at about 7 PM US Central, to TikTok and 
 | # | When | Video | YouTube title |
 |---|---|---|---|
 | 1 | Mon Dec 14 | `Ricomet_Trailer_Vertical.mp4` | Ricomet: a one-finger neon roguelite 🌠 (posted) |
-| 2 | Tue Dec 15 | `Shorts/01_mega_kill.mp4` | One dash. Whole wave. 💥 |
+| 2 | Tue Dec 15 | `Shorts/01_mega_kill.mp4` | One dash. Whole wave. 💥 (TikTok posted; Short at 7:13 PM) |
 | 3 | Wed Dec 16 | `Shorts/03_aim_and_dash.mp4` | The whole game is one finger |
 | 4 | Fri Dec 18 | `Shorts/02_bounce_chain.mp4` | Walls turn one dash into a pinball run |
 | 5 | Sun Dec 20 | `Shorts/04_prism_boss.mp4` | Boss 1: The Prism |
@@ -59,7 +60,7 @@ Ricomet is out now! 🌠 Drag, release, ricochet. Free on iPhone and iPad, link 
 ### 1. Trailer
 
 ```
-Drag. Release. Ricochet. 🌠 Every kill refunds your dash, so a good chain keeps you flying. Ricomet, coming to iPhone and iPad. Beta coming soon on TestFlight.
+Drag. Release. Ricochet. 🌠 Every kill gives some dash back, so a good chain keeps you flying. Ricomet, coming to iPhone and iPad. Beta coming soon on TestFlight.
 
 #indiegame #roguelite #mobilegame #iosgames #gamedev
 ```
@@ -67,7 +68,7 @@ Drag. Release. Ricochet. 🌠 Every kill refunds your dash, so a good chain keep
 ### 2. Mega kill
 
 ```
-One dash. Whole wave. 💥 Every kill gives your dash back, so you never have to stop.
+One dash. Whole wave. 💥 Every kill gives some dash back, so a good chain keeps you flying.
 
 #indiegame #roguelite #mobilegame #satisfying #gamedev
 ```
