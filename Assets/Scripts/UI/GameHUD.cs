@@ -143,7 +143,16 @@ namespace Com.MMsGamingCo.Ricomet
 
             // Wave info, top right (left of the pause button).
             waveText = UIFactory.CreateText(safe, "", 36, UITheme.White, TextAnchor.UpperRight);
-            UIFactory.Place(waveText.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-140f, -16f), new Vector2(460f, 44f));
+            // Spans from just right of the score to the right edge, on one line, so "ENDLESS" never
+            // wraps into the enemy count. Shrinks on narrow screens (iPad) instead of wrapping.
+            RectTransform waveRect = waveText.rectTransform;
+            waveRect.anchorMin = new Vector2(0.5f, 1f);
+            waveRect.anchorMax = new Vector2(1f, 1f);
+            waveRect.pivot = new Vector2(1f, 1f);
+            waveRect.offsetMin = new Vector2(200f, -60f);
+            waveRect.offsetMax = new Vector2(-140f, -16f);
+            waveText.textWrappingMode = TextWrappingModes.NoWrap;
+            UIFactory.FitText(waveText, 24f);
             enemiesText = UIFactory.CreateText(safe, "", 26, UITheme.Magenta, TextAnchor.UpperRight, false);
             UIFactory.Place(enemiesText.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-140f, -62f), new Vector2(460f, 34f));
             timeText = UIFactory.CreateText(safe, "", 24, UITheme.Dim, TextAnchor.UpperRight, false, false);

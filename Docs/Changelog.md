@@ -14,6 +14,9 @@ Versions are 0.x during development; 1.0 is launch. Each version has its own `v<
 - **HUD upgrade row**: bigger frames with smaller icons, so icons no longer spill over the frame.
   Tiles stop before the boss health bar and overlap (newest on top) when they run out of room;
   past that, the oldest collapse into a "+N" count.
+- **Wave label**: "S3  WAVE 12  ENDLESS" stays on one line instead of wrapping into the enemy
+  count. The label now stretches from beside the score to the right edge and shrinks on narrow
+  screens.
 - **Upgrade list**: tapping the upgrade row pauses the run and lists every owned upgrade with its
   rarity, level and description. The X button, Escape or gamepad B closes it and resumes.
 
