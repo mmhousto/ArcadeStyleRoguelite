@@ -21,6 +21,13 @@ namespace Com.MMsGamingCo.Ricomet
         private const float PopupTime = 1.2f;
         private const float EndButtonDelay = 0.8f;
 
+        // Upgrade tiles. The frame art has a transparent margin, so a 96 tile shows a 60 px frame.
+        private const float TileSize = 96f;
+        private const float TileMargin = 18f;
+        private const float TileStep = 68f;
+        private const float MinTileStep = 30f;
+        private const float BossBarGap = 40f;
+
         /// <summary>Hides the debug key line, for recording. Set before the HUD is built; [H] toggles it in play.</summary>
         public static bool hideDebugLine = false;
 
@@ -34,7 +41,12 @@ namespace Com.MMsGamingCo.Ricomet
         private TextMeshProUGUI bossLabel;
         private readonly List<Image> bossTicks = new List<Image>();
         private RectTransform upgradeRow;
+        private readonly Dictionary<string, RectTransform> upgradeTiles = new Dictionary<string, RectTransform>();
         private readonly Dictionary<string, TextMeshProUGUI> upgradeStacks = new Dictionary<string, TextMeshProUGUI>();
+        private readonly List<string> upgradeOrder = new List<string>();
+        private TextMeshProUGUI upgradeMoreText;
+        private float upgradeLayoutWidth = -1f;
+        private bool upgradeLayoutBoss;
         private TextMeshProUGUI bannerText, bannerSubText;
         private float bannerTimer;
         private TextMeshProUGUI[] popupTexts;
@@ -89,6 +101,7 @@ namespace Com.MMsGamingCo.Ricomet
             UpdateScore(run);
             UpdateWaveInfo(run);
             UpdateBossBar();
+            UpdateUpgradeLayout(false);
             UpdateBanner();
             UpdatePopups();
             UpdateEndScreen(run);
@@ -164,10 +177,21 @@ namespace Com.MMsGamingCo.Ricomet
             UIFactory.Place(bossLabel.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 0f), new Vector2(0f, 6f), new Vector2(760f, 40f));
             bossBar.gameObject.SetActive(false);
 
-            // Owned upgrades, bottom right.
+            // Owned upgrades, bottom left. Tap to see the full list.
             upgradeRow = UIFactory.CreateRect("Upgrades", safe);
-            UIFactory.Place(upgradeRow, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(40f, 18f), new Vector2(1000f, 76f));
-            UIFactory.AddHorizontalLayout(upgradeRow, 8f, TextAnchor.LowerLeft);
+            UIFactory.Place(upgradeRow, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(40f - TileMargin, 0f), new Vector2(TileSize, TileSize));
+            Image upgradeTouch = UIFactory.CreateImage(upgradeRow, null, Color.clear, true);
+            upgradeTouch.name = "Touch Area";
+            UIFactory.Stretch(upgradeTouch.rectTransform);
+            Button upgradeButton = upgradeTouch.gameObject.AddComponent<Button>();
+            upgradeButton.transition = Selectable.Transition.None;
+            Navigation noNavigation = upgradeButton.navigation;
+            noNavigation.mode = Navigation.Mode.None;
+            upgradeButton.navigation = noNavigation;
+            upgradeButton.onClick.AddListener(OnUpgradesTapped);
+            upgradeTouch.gameObject.SetActive(false);
+            upgradeMoreText = UIFactory.CreateText(upgradeRow, "", 30, UITheme.White, TextAnchor.MiddleCenter);
+            UIFactory.Place(upgradeMoreText.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(TileMargin - 4f, 0f), new Vector2(80f, 50f));
 
             // Banner and popups.
             bannerText = UIFactory.CreateText(safe, "", 120, UITheme.Cyan, TextAnchor.MiddleCenter);
@@ -316,25 +340,104 @@ namespace Com.MMsGamingCo.Ricomet
             RunManager run = RunManager.Instance;
             if (run == null) return;
 
+            upgradeOrder.Clear();
             foreach (string id in run.Inventory.OwnedIds)
             {
                 UpgradeDefinition upgrade = UpgradeCatalog.Get(id);
                 if (upgrade == null) continue;
+                upgradeOrder.Add(id);
 
-                if (!upgradeStacks.TryGetValue(id, out TextMeshProUGUI stackText))
+                if (!upgradeTiles.ContainsKey(id))
                 {
-                    Image frame = UIFactory.CreatePanel(upgradeRow, UITheme.RarityColor(upgrade.rarity), UITheme.PanelFill);
-                    frame.rectTransform.sizeDelta = new Vector2(72f, 72f);
-                    Image icon = UIFactory.CreateImage(frame.transform, SpriteLibrary.UpgradeIcon(id), UITheme.RarityColor(upgrade.rarity));
-                    UIFactory.Place(icon.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(64f, 64f));
-                    stackText = UIFactory.CreateText(frame.transform, "", 24, UITheme.White, TextAnchor.LowerRight);
-                    UIFactory.Place(stackText.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-4f, 2f), new Vector2(60f, 30f));
+                    Color rarityColor = UITheme.RarityColor(upgrade.rarity);
+                    Image frame = UIFactory.CreatePanel(upgradeRow, rarityColor, UITheme.PanelFill);
+                    UIFactory.Place(frame.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0f), Vector2.zero, new Vector2(TileSize, TileSize));
+                    Image icon = UIFactory.CreateImage(frame.transform, SpriteLibrary.UpgradeIcon(id), rarityColor);
+                    // Smaller than the frame's inside, so the icon's glow doesn't cross the frame.
+                    UIFactory.Place(icon.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(50f, 50f));
+                    icon.enabled = icon.sprite != null;
+                    TextMeshProUGUI stackText = UIFactory.CreateText(frame.transform, "", 22, UITheme.White, TextAnchor.LowerRight);
+                    UIFactory.Place(stackText.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-TileMargin - 4f, TileMargin + 1f), new Vector2(40f, 26f));
+                    upgradeTiles[id] = frame.rectTransform;
                     upgradeStacks[id] = stackText;
                 }
 
                 int stacks = run.Inventory.GetStacks(id);
-                stackText.text = stacks > 1 ? stacks.ToString() : "";
+                upgradeStacks[id].text = stacks > 1 ? stacks.ToString() : "";
             }
+
+            // Tiles for upgrades no longer owned (a fresh run).
+            var stale = new List<string>();
+            foreach (string id in upgradeTiles.Keys)
+                if (!upgradeOrder.Contains(id)) stale.Add(id);
+            foreach (string id in stale)
+            {
+                Destroy(upgradeTiles[id].gameObject);
+                upgradeTiles.Remove(id);
+                upgradeStacks.Remove(id);
+            }
+
+            UpdateUpgradeLayout(true);
+        }
+
+        /// <summary>
+        /// Lays the upgrade tiles out left to right, up to the boss bar. When they don't fit they overlap
+        /// (newest on top), and past that the oldest hide behind a "+N" count.
+        /// </summary>
+        private void UpdateUpgradeLayout(bool force)
+        {
+            float width = safe.rect.width;
+            bool boss = bossBar.gameObject.activeSelf;
+            if (!force && Mathf.Approximately(width, upgradeLayoutWidth) && boss == upgradeLayoutBoss) return;
+            upgradeLayoutWidth = width;
+            upgradeLayoutBoss = boss;
+
+            int count = upgradeOrder.Count;
+            Transform touchArea = upgradeRow.Find("Touch Area");
+            touchArea.gameObject.SetActive(count > 0);
+            upgradeMoreText.gameObject.SetActive(false);
+            if (count == 0) return;
+
+            // Room for the visible frames, from the left edge to the boss bar (or the right edge).
+            float right = boss ? -bossBar.anchoredPosition.x + bossBar.sizeDelta.x + BossBarGap : 40f;
+            float room = Mathf.Max(TileSize, width - 40f - right);
+            float frameWidth = TileSize - TileMargin * 2f;
+
+            int shown = count;
+            float step = TileStep;
+            float lead = 0f;
+            if (count > 1 && frameWidth + (count - 1) * TileStep > room)
+            {
+                step = (room - frameWidth) / (count - 1);
+                if (step < MinTileStep)
+                {
+                    // Too many even overlapped: keep the newest, count the rest.
+                    step = MinTileStep;
+                    lead = 70f;
+                    shown = Mathf.Max(1, Mathf.FloorToInt((room - lead - frameWidth) / step) + 1);
+                }
+            }
+
+            int hidden = count - shown;
+            if (hidden > 0)
+            {
+                upgradeMoreText.gameObject.SetActive(true);
+                upgradeMoreText.text = "+" + hidden;
+            }
+
+            for (int i = 0; i < count; i++)
+            {
+                RectTransform tile = upgradeTiles[upgradeOrder[i]];
+                bool visible = i >= hidden;
+                tile.gameObject.SetActive(visible);
+                if (!visible) continue;
+                tile.anchoredPosition = new Vector2(lead + (i - hidden) * step, 0f);
+                tile.SetAsLastSibling();
+            }
+
+            // The row (and its touch area) covers just the tiles.
+            upgradeRow.sizeDelta = new Vector2(lead + (shown - 1) * step + TileSize, TileSize);
+            touchArea.SetAsFirstSibling();
         }
 
         private void UpdateBanner()
@@ -522,6 +625,11 @@ namespace Com.MMsGamingCo.Ricomet
                 run.DoubleShards();
                 endShards.text = ShardsText(run);
             });
+        }
+
+        private void OnUpgradesTapped()
+        {
+            if (UpgradeListPanel.Instance != null) UpgradeListPanel.Instance.Open();
         }
 
         private void OnWaveStarted(int waveNumber)

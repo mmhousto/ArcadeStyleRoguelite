@@ -11,6 +11,11 @@ Versions are 0.x during development; 1.0 is launch. Each version has its own `v<
 - **Delete my data** (Settings): deletes the cloud save and cloud account, then the saves on the
   device, and restarts at the main menu. Settings are kept.
 - **Fewer interstitials**: at most one every 10 runs (was every 3).
+- **HUD upgrade row**: bigger frames with smaller icons, so icons no longer spill over the frame.
+  Tiles stop before the boss health bar and overlap (newest on top) when they run out of room;
+  past that, the oldest collapse into a "+N" count.
+- **Upgrade list**: tapping the upgrade row pauses the run and lists every owned upgrade with its
+  rarity, level and description. The X button, Escape or gamepad B closes it and resumes.
 
 ## 0.9: Modes, retention, unlocks and cosmetics
 

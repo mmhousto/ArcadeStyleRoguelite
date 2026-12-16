@@ -38,6 +38,8 @@ namespace Com.MMsGamingCo.Ricomet
         private void Update()
         {
             if (settings.IsShowingAnything || SettingsPanel.ClosedFrame == Time.frameCount) return;
+            // The upgrade list pauses on its own and handles Escape itself.
+            if (UpgradeListPanel.IsShowing || UpgradeListPanel.ClosedFrame == Time.frameCount) return;
 
             if (GameInput.PausePressed())
             {
@@ -52,8 +54,8 @@ namespace Com.MMsGamingCo.Ricomet
 
         private void OnApplicationPause(bool paused)
         {
-            // iOS: going to the background pauses the run.
-            if (paused) Open();
+            // iOS: going to the background pauses the run. The upgrade list already has it paused.
+            if (paused && !UpgradeListPanel.IsShowing) Open();
         }
 
         /// <summary>Pauses the run and shows the menu, if pausing is allowed right now.</summary>
@@ -67,6 +69,7 @@ namespace Com.MMsGamingCo.Ricomet
             UIFactory.Select(resumeButton);
         }
 
+        /// <summary>Hides the menu and resumes the run.</summary>
         public void Close()
         {
             if (!IsOpen) return;
@@ -78,7 +81,8 @@ namespace Com.MMsGamingCo.Ricomet
             SetGamePaused(false);
         }
 
-        private bool CanPause()
+        /// <summary>True while a run is in play and not on an upgrade pick, the shop, or bot control.</summary>
+        public static bool CanPause()
         {
             RunManager run = RunManager.Instance;
             WaveDirector director = WaveDirector.Instance;
@@ -89,7 +93,8 @@ namespace Com.MMsGamingCo.Ricomet
             return true;
         }
 
-        private static void SetGamePaused(bool paused)
+        /// <summary>Freezes or resumes time, the comet's input and the music.</summary>
+        public static void SetGamePaused(bool paused)
         {
             if (TimeController.Instance != null) TimeController.Instance.SetPaused(paused);
             if (CometController.Instance != null) CometController.Instance.InputLocked = paused;

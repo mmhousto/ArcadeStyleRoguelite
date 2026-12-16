@@ -72,6 +72,7 @@ namespace Com.MMsGamingCo.Ricomet
             CreateChild<UpgradePickerUI>("Upgrade Picker");
             CreateChild<ShopUI>("Shop");
             CreateChild<PauseMenu>("Pause Menu");
+            CreateChild<UpgradeListPanel>("Upgrade List");
             CreateChild<GameAudioDirector>("Audio Director");
             CreateChild<TutorialManager>("Tutorial");
             BotDirector botDirector = CreateChild<BotDirector>("Playtest Bot");
