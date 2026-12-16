@@ -14,6 +14,9 @@ Versions are 0.x during development; 1.0 is launch. Each version has its own `v<
 - **HUD upgrade row**: bigger frames with smaller icons, so icons no longer spill over the frame.
   Tiles stop before the boss health bar and overlap (newest on top) when they run out of room;
   past that, the oldest collapse into a "+N" count.
+- **Endless bosses**: a boss after every 4 endless waves, cycling Prism, Serpent, Core. Each one
+  has 25% more health (Serpent: more body segments and head hits) and 25% more minions than the
+  last, starting at 125%. Endless bosses don't count as clearing a sector.
 - **Wave label**: "S3  WAVE 12  ENDLESS" stays on one line instead of wrapping into the enemy
   count. The label now stretches from beside the score to the right edge and shrinks on narrow
   screens.

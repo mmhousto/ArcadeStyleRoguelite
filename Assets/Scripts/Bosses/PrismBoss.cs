@@ -20,6 +20,8 @@ namespace Com.MMsGamingCo.Ricomet
 
         [Header("Prism")]
         public float bossHealth = 24f;
+        [Tooltip("Endless mode: more minions per wave and a higher cap. Set before Begin.")]
+        public float minionScale = 1f;
         public float coreRadius = 1.3f;
         public float shieldRadius = 3.6f;
         [Tooltip("Seconds the boss is untouchable while it appears.")]
@@ -380,9 +382,9 @@ namespace Com.MMsGamingCo.Ricomet
 
             minionTimer = settings.minionInterval;
             // Don't let minions pile up if the player is ignoring them.
-            if (Enemy.Active.Count > 12) return;
+            if (Enemy.Active.Count > EndlessBossRules.ScaleCap(12, minionScale, PrototypeTuning.Instance.maxAliveEnemies)) return;
 
-            foreach (string minion in settings.minions)
+            foreach (string minion in EndlessBossRules.ScaleMinions(settings.minions, minionScale))
                 WaveDirector.Instance.SpawnWithWarning(minion);
         }
 

@@ -377,10 +377,14 @@ namespace Com.MMsGamingCo.Ricomet
         private void OnBossDefeated()
         {
             Save.bossesDefeated++;
-            SectorsCleared++;
             Stats.bossesDefeated++;
-            Save.bestSector = Mathf.Max(Save.bestSector, SectorsCleared);
-            string boss = WaveDirector.Instance != null ? BossIds.DisplayName(WaveDirector.Instance.Sector.bossId) : "BOSS";
+            // Endless bosses don't clear a sector.
+            if (WaveDirector.Instance == null || !WaveDirector.Instance.IsEndless)
+            {
+                SectorsCleared++;
+                Save.bestSector = Mathf.Max(Save.bestSector, SectorsCleared);
+            }
+            string boss = WaveDirector.Instance != null ? BossIds.DisplayName(WaveDirector.Instance.CurrentBossId) : "BOSS";
             trickPerformed?.Invoke(boss + " DESTROYED");
         }
 

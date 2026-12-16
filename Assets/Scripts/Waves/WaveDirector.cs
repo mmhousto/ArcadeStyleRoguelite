@@ -101,6 +101,12 @@ namespace Com.MMsGamingCo.Ricomet
         public bool IsBossFight { get { return CurrentPhase == Phase.BossIntro || CurrentPhase == Phase.Boss; } }
         public bool BossDefeated { get; private set; }
 
+        /// <summary>The boss for the current or next boss fight: the sector's, or in endless the one in rotation.</summary>
+        public string CurrentBossId { get { return endlessBossId ?? (Sector != null ? Sector.bossId : null); } }
+
+        /// <summary>Endless bosses started this run (1 for the first).</summary>
+        public int EndlessBossCount { get; private set; }
+
         private PrototypeTuning tuning;
         private SeededRandom spawnRandom;
         private SeededRandom upgradeRandom;
@@ -112,6 +118,9 @@ namespace Com.MMsGamingCo.Ricomet
         private int spawnedThisWave;
         private int[] spawnedPerGroup;
         private bool bossNext = false;
+        private string endlessBossId;
+        // Wave index the last endless boss followed, so clearing that boss doesn't call it again.
+        private int endlessBossWave = -1;
         private List<SectorDefinition> sectors = new List<SectorDefinition>();
         private const float BossWarningTime = 2.2f;
         private readonly List<PendingSpawn> pending = new List<PendingSpawn>();
@@ -293,6 +302,9 @@ namespace Com.MMsGamingCo.Ricomet
             if (CurrentPhase != Phase.SectorClear) return;
 
             IsEndless = true;
+            EndlessBossCount = 0;
+            endlessBossId = null;
+            endlessBossWave = -1;
             if (RunManager.Instance != null)
                 RunManager.Instance.ContinueRun();
             OfferUpgrades();
@@ -334,6 +346,8 @@ namespace Com.MMsGamingCo.Ricomet
             PickerRerollPrice = FirstPaidReroll;
             BossDefeated = false;
             IsEndless = false;
+            endlessBossId = null;
+            endlessBossWave = -1;
             Arena.SetTheme(Sector.theme);
             sectorStarted?.Invoke(SectorNumber);
             StartWave(0);
@@ -365,29 +379,45 @@ namespace Com.MMsGamingCo.Ricomet
             Vector2 comet = CometController.Instance != null ? CometController.Instance.Position : Vector2.zero;
             float x = comet.x > 0f ? -Arena.Bounds.width * 0.22f : Arena.Bounds.width * 0.22f;
 
-            if (Sector.bossId == BossIds.Core)
+            // Endless bosses take more hits and call in more minions each time around.
+            bool endless = endlessBossId != null;
+            float healthScale = endless ? EndlessBossRules.HealthScale(EndlessBossCount) : 1f;
+            float minionScale = endless ? EndlessBossRules.MinionScale(EndlessBossCount) : 1f;
+            string bossId = CurrentBossId;
+
+            if (bossId == BossIds.Core)
             {
                 GameObject coreObject = new GameObject("Core Boss");
                 coreObject.transform.SetParent(transform, false);
                 coreObject.transform.position = Vector2.zero;
-                coreObject.AddComponent<CoreBoss>().Begin();
+                CoreBoss core = coreObject.AddComponent<CoreBoss>();
+                core.maxHealth = core.bossHealth * healthScale;
+                core.minionScale = minionScale;
+                core.Begin();
                 return;
             }
 
-            if (Sector.bossId == BossIds.Serpent)
+            if (bossId == BossIds.Serpent)
             {
-                // The Serpent slithers in from the far edge.
+                // The Serpent slithers in from the far edge. Its health is its body and head.
                 GameObject serpentObject = new GameObject("Serpent Boss");
                 serpentObject.transform.SetParent(transform, false);
                 float edge = Arena.Bounds.width * 0.5f - 2f;
-                serpentObject.AddComponent<SerpentBoss>().Begin(new Vector2(comet.x > 0f ? -edge : edge, 0f));
+                SerpentBoss serpent = serpentObject.AddComponent<SerpentBoss>();
+                serpent.bodySegments = Mathf.RoundToInt(serpent.bodySegments * healthScale);
+                serpent.headHits = Mathf.RoundToInt(serpent.headHits * healthScale);
+                serpent.minionScale = minionScale;
+                serpent.Begin(new Vector2(comet.x > 0f ? -edge : edge, 0f));
                 return;
             }
 
             GameObject bossObject = new GameObject("Prism Boss");
             bossObject.transform.SetParent(transform, false);
             bossObject.transform.position = new Vector2(x, 0f);
-            bossObject.AddComponent<PrismBoss>().Begin();
+            PrismBoss prism = bossObject.AddComponent<PrismBoss>();
+            prism.maxHealth = prism.bossHealth * healthScale;
+            prism.minionScale = minionScale;
+            prism.Begin();
         }
 
         private void OnBossDefeated()
@@ -490,6 +520,18 @@ namespace Com.MMsGamingCo.Ricomet
             {
                 // Between sectors: the shop, then the next sector.
                 OpenShop();
+                return;
+            }
+
+            int endlessWave = waveIndex - WaveCount + 1;
+            if (IsEndless && waveIndex != endlessBossWave && EndlessBossRules.IsBossAfter(endlessWave))
+            {
+                // Every few endless waves: pick an upgrade, then the next boss in rotation.
+                endlessBossWave = waveIndex;
+                EndlessBossCount++;
+                endlessBossId = EndlessBossRules.BossFor(EndlessBossCount);
+                bossNext = true;
+                OfferUpgrades();
                 return;
             }
 

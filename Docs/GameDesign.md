@@ -110,7 +110,9 @@ Victory > Endless mode (optional) or cash out
 - **Upgrade pick:** choose 1 of 3 upgrade cards. One free reroll per sector.
 - **Shop** (after each boss): spend run currency (**Sparks**, dropped by enemies) on upgrades,
   shield repair or rerolls. Sparks reset each run.
-- **Endless mode:** after winning, keep going with harder looping sectors for score.
+- **Endless mode:** after winning, keep going with harder looping sectors for score. After every
+  4 endless waves comes a boss (upgrade pick first), cycling Prism, Serpent, Core. Each endless
+  boss has +25% health and +25% minions over the last, starting at 125% (`EndlessBossRules`).
 - **Arenas:** one per sector, each with its own color theme and a layout twist (pillars to
   bounce off, moving walls, bumpers, hazard zones).
 

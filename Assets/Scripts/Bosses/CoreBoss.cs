@@ -32,6 +32,8 @@ namespace Com.MMsGamingCo.Ricomet
         [Header("Minions")]
         public float minionInterval = 7f;
         public int maxMinions = 12;
+        [Tooltip("Endless mode: more minions per wave and a higher cap. Set before Begin.")]
+        public float minionScale = 1f;
 
         public static readonly float[] Thresholds = { 0.66f, 0.33f };
 
@@ -383,9 +385,10 @@ namespace Com.MMsGamingCo.Ricomet
             foreach (Enemy enemy in Enemy.Active)
                 if (enemy.IsAlive && !enemy.IsBossPart) minions++;
 
-            foreach (string enemyId in MinionWaves[Mathf.Clamp(Phase, 0, MinionWaves.Length - 1)])
+            int cap = EndlessBossRules.ScaleCap(maxMinions, minionScale, PrototypeTuning.Instance.maxAliveEnemies);
+            foreach (string enemyId in EndlessBossRules.ScaleMinions(MinionWaves[Mathf.Clamp(Phase, 0, MinionWaves.Length - 1)], minionScale))
             {
-                if (minions >= maxMinions) break;
+                if (minions >= cap) break;
                 WaveDirector.Instance.SpawnWithWarning(enemyId);
                 minions++;
             }

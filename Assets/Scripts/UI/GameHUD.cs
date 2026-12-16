@@ -657,7 +657,7 @@ namespace Com.MMsGamingCo.Ricomet
 
         private void OnBossIncoming()
         {
-            string boss = WaveDirector.Instance != null ? BossIds.DisplayName(WaveDirector.Instance.Sector.bossId) : "BOSS";
+            string boss = WaveDirector.Instance != null ? BossIds.DisplayName(WaveDirector.Instance.CurrentBossId) : "BOSS";
             ShowBanner("WARNING", boss + " APPROACHING", UITheme.Orange);
         }
 

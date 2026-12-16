@@ -44,6 +44,8 @@ namespace Com.MMsGamingCo.Ricomet
         [Tooltip("Most minions (not counting the Serpent) alive at once.")]
         public int maxMinions = 14;
         public int maxTurrets = 2;
+        [Tooltip("Endless mode: more minions per wave and a higher cap. Set before Begin.")]
+        public float minionScale = 1f;
         public float orbSpeed = 5.5f;
 
         // Health bar ticks where the phase changes: half the body gone (16/24), then the body gone (8/24).
@@ -332,6 +334,7 @@ namespace Com.MMsGamingCo.Ricomet
 
         private void SpawnMinions(string[] wave)
         {
+            int cap = EndlessBossRules.ScaleCap(maxMinions, minionScale, PrototypeTuning.Instance.maxAliveEnemies);
             int minions = 0, turrets = 0;
             foreach (Enemy enemy in Enemy.Active)
             {
@@ -340,9 +343,9 @@ namespace Com.MMsGamingCo.Ricomet
                 if (enemy.enemyId == EnemyIds.Turret) turrets++;
             }
 
-            foreach (string enemyId in wave)
+            foreach (string enemyId in EndlessBossRules.ScaleMinions(wave, minionScale))
             {
-                if (minions >= maxMinions) return;
+                if (minions >= cap) return;
                 if (enemyId == EnemyIds.Turret)
                 {
                     // Turrets don't move, so too many of them would wall off the arena.

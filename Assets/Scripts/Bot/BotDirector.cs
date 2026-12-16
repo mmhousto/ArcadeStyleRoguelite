@@ -190,7 +190,7 @@ namespace Com.MMsGamingCo.Ricomet
         private void OnBossIncoming()
         {
             ReachedBoss = true;
-            BossName = WaveDirector.Instance != null ? BossIds.DisplayName(WaveDirector.Instance.Sector.bossId) : "BOSS";
+            BossName = WaveDirector.Instance != null ? BossIds.DisplayName(WaveDirector.Instance.CurrentBossId) : "BOSS";
             TimeToBoss = RunManager.Instance != null ? RunManager.Instance.RunTime : 0f;
             BossPhaseReached = 1;
             ShieldsAtBoss = CometController.Instance != null ? CometController.Instance.Health.Shields : 0;
