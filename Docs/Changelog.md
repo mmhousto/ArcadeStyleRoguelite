@@ -17,6 +17,7 @@ Versions are 0.x during development; 1.0 is launch. Each version has its own `v<
 - **Endless bosses**: a boss after every 4 endless waves, cycling Prism, Serpent, Core. Each one
   has 25% more health (Serpent: more body segments and head hits) and 25% more minions than the
   last, starting at 125%. Endless bosses don't count as clearing a sector.
+- **Feats**: an earned feat now reads "UNLOCKED <upgrade>" instead of "UNLOCKS <upgrade>".
 - **Wave label**: "S3  WAVE 12  ENDLESS" stays on one line instead of wrapping into the enemy
   count. The label now stretches from beside the score to the right edge and shrinks on narrow
   screens.

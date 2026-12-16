@@ -42,6 +42,7 @@ namespace Com.MMsGamingCo.Ricomet
             public Image frame;
             public TextMeshProUGUI nameTxt;
             public TextMeshProUGUI rewardTxt;
+            public string unlocks;
         }
 
         #endregion
@@ -172,13 +173,13 @@ namespace Com.MMsGamingCo.Ricomet
 
             float textWidth = size.x - UIFactory.CardPadding * 2f;
             UpgradeDefinition upgrade = UpgradeCatalog.Get(feat.unlocksUpgrade);
-            string unlocks = upgrade != null ? upgrade.displayName.ToUpperInvariant() : feat.unlocksUpgrade;
+            row.unlocks = upgrade != null ? upgrade.displayName.ToUpperInvariant() : feat.unlocksUpgrade;
 
             row.nameTxt = UIFactory.CreateText(row.frame.transform, feat.displayName.ToUpperInvariant() + ":  " + feat.description, 26, UITheme.White, TextAnchor.MiddleLeft, true, false);
             UIFactory.Place(row.nameTxt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -RowInset), new Vector2(textWidth, 36f));
             UIFactory.FitText(row.nameTxt, 18f);
 
-            row.rewardTxt = UIFactory.CreateText(row.frame.transform, "UNLOCKS " + unlocks + "   +" + feat.prisms + " PRISMS", 24, UITheme.Violet, TextAnchor.MiddleLeft, false, false);
+            row.rewardTxt = UIFactory.CreateText(row.frame.transform, "", 24, UITheme.Violet, TextAnchor.MiddleLeft, false, false);
             UIFactory.Place(row.rewardTxt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -RowInset - 40f), new Vector2(textWidth, 32f));
             UIFactory.FitText(row.rewardTxt, 18f);
             return row;
@@ -211,6 +212,7 @@ namespace Com.MMsGamingCo.Ricomet
                 bool earned = profile.HasFeat(row.feat.id);
                 row.frame.transform.GetChild(0).GetComponent<Image>().color = earned ? UITheme.Cyan : UITheme.Dim;
                 UIFactory.SetTextColor(row.nameTxt, earned ? UITheme.Cyan : UITheme.White);
+                row.rewardTxt.text = (earned ? "UNLOCKED " : "UNLOCKS ") + row.unlocks + "   +" + row.feat.prisms + " PRISMS";
                 row.rewardTxt.alpha = earned ? 0.55f : 1f;
             }
 
