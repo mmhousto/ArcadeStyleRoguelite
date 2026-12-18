@@ -37,7 +37,7 @@ Launch is Monday, January 4, 2027. Post at about 7 PM US Central, to TikTok and 
 | 2 | Tue Dec 15 | `Shorts/01_mega_kill.mp4` | One dash. Whole wave. 💥 (posted) |
 | 3 | Wed Dec 16 | `Shorts/03_aim_and_dash.mp4` | The whole game is one finger (posted) |
 | 4 | Fri Dec 18 | `Shorts/02_bounce_chain.mp4` | Walls turn one dash into a pinball run |
-| 5 | Sun Dec 20 | `Shorts/04_prism_boss.mp4` | Boss 1: The Prism |
+| 5 | Fri Dec 18 | `Shorts/04_prism_boss.mp4` | Boss 1: The Prism (TikTok posted; YouTube uploaded by hand) |
 | 6 | Tue Dec 22 | `Shorts/05_serpent_boss.mp4` | Boss 2: The Serpent 🐍 |
 | 7 | Sat Dec 26 | `Shorts/06_the_core.mp4` | Boss 3: The Core |
 | 8 | Tue Dec 29 | `Shorts/08_style.mp4` | 20 skins, 19 trails, 6 comets 🌈 |

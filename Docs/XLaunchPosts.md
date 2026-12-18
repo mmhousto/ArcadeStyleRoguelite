@@ -31,7 +31,7 @@ launch) and Dec 24-27, when hardly anyone is scrolling X.
 | 3 | Tue Dec 15, 5:23 PM | `X/03_aim_and_dash.mp4` | Scheduled |
 | 4 | Wed Dec 16, 5:37 PM | `X/02_bounce_chain.mp4` | Scheduled |
 | B1 | Tue Dec 15, 2:23 PM | `Ricomet_Trailer_30s.mp4` | Posted (beta call); pin until launch |
-| 5 | Fri Dec 18, 11:08 AM | `X/04_prism_boss.mp4` | |
+| 5 | Fri Dec 18, 4:18 PM | `X/04_prism_boss.mp4` | Posted |
 | 6 | Sat Dec 19, 10:47 AM | `X/05_serpent_boss.mp4` | #screenshotsaturday |
 | B2 | Fri Dec 18, 5:31 PM | `X/07_run_clear.mp4` | Beta reminder |
 | 7 | Mon Dec 21, 5:33 PM | `X/06_the_core.mp4` | |
