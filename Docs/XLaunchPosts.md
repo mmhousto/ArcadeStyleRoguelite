@@ -34,7 +34,7 @@ launch) and Dec 24-27, when hardly anyone is scrolling X.
 | 5 | Fri Dec 18, 4:18 PM | `X/04_prism_boss.mp4` | Posted |
 | 6 | Sun Dec 20, 12:20 AM | `X/05_serpent_boss.mp4` | Posted (#ShowcaseSunday) |
 | B2 | Fri Dec 18, 5:31 PM | `X/07_run_clear.mp4` | Beta reminder |
-| 7 | Mon Dec 21, 5:33 PM | `X/06_the_core.mp4` | |
+| 7 | Sun Dec 20, 6:41 PM | `X/06_the_core.mp4` | Posted |
 | D1 | Tue Dec 22, 11:26 AM | `Ricomet_Trailer_30s.mp4` | Launch date |
 | 8 | Wed Dec 23, 11:19 AM | `X/08_style.mp4` | |
 | D2 | Wed Dec 30, 5:38 PM | `AppStore/KeyArt` header image | 5 days to go |
