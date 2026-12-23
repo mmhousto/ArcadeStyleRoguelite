@@ -40,7 +40,7 @@ Launch is Monday, January 4, 2027. Post at about 7 PM US Central, to TikTok and 
 | 5 | Fri Dec 18 | `Shorts/04_prism_boss.mp4` | Boss 1: The Prism (TikTok posted; YouTube uploaded by hand) |
 | 6 | Sun Dec 20 | `Shorts/05_serpent_boss.mp4` | Boss 2: The Serpent 🐍 (TikTok posted; YouTube uploaded by hand) |
 | 7 | Sun Dec 20 | `Shorts/06_the_core.mp4` | Boss 3: The Core (TikTok posted; YouTube uploaded by hand) |
-| 8 | Tue Dec 29 | `Shorts/08_style.mp4` | 20 skins, 19 trails, 6 comets 🌈 |
+| 8 | Wed Dec 23 | `Shorts/08_style.mp4` | 20 skins, 19 trails, 6 comets 🌈 (posted) |
 | 9 | Sat Jan 2 | `Shorts/07_run_clear.mp4` | Can you clear all 3 sectors? 🏆 |
 | 10 | Mon Jan 4 | `Ricomet_Trailer_Vertical_Launch.mp4` | Ricomet is out now on iPhone and iPad 🌠 |
 | 11+ | Every other day | `Shorts/*_Launch.mp4` | Re-run the clips with "OUT NOW ON iOS" |

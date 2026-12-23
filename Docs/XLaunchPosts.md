@@ -36,7 +36,7 @@ launch) and Dec 24-27, when hardly anyone is scrolling X.
 | B2 | Fri Dec 18, 5:31 PM | `X/07_run_clear.mp4` | Beta reminder |
 | 7 | Sun Dec 20, 6:41 PM | `X/06_the_core.mp4` | Posted |
 | D1 | Tue Dec 22, 2:16 PM | `Ricomet_Trailer_30s.mp4` | Launch date. Posted; also on TikTok (vertical trailer), YouTube by hand |
-| 8 | Wed Dec 23, 11:19 AM | `X/08_style.mp4` | |
+| 8 | Wed Dec 23, 5:16 PM | `X/08_style.mp4` | Posted |
 | D2 | Wed Dec 30, 5:38 PM | `AppStore/KeyArt` header image | 5 days to go |
 | D3 | Sun Jan 3, 5:44 PM | `X/01_mega_kill.mp4` | Tomorrow |
 | 9 | Mon Jan 4, 10:12 AM | `Ricomet_Trailer_30s_Launch.mp4` | Launch; pin |
