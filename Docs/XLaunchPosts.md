@@ -38,7 +38,7 @@ launch) and Dec 24-27, when hardly anyone is scrolling X.
 | D1 | Tue Dec 22, 2:16 PM | `Ricomet_Trailer_30s.mp4` | Launch date. Posted; also on TikTok (vertical trailer), YouTube by hand |
 | 8 | Wed Dec 23, 5:16 PM | `X/08_style.mp4` | Posted |
 | T1 | Mon Dec 28, 12:16 PM | none | Name and pitch, beta link. Scheduled |
-| T2 | Tue Dec 29, 12:07 PM | none | Replay question. Buffer draft |
+| T2 | Sat Dec 26, 9:51 AM | none | Replay question. Posted |
 | D2 | Wed Dec 30, 5:38 PM | `AppStore/KeyArt` header image | 5 days to go |
 | T3 | Thu Dec 31, 12:22 PM | none | Last post of 2026. Buffer draft |
 | T4 | Fri Jan 1, 1:13 PM | none | Daily Run. Buffer draft |
