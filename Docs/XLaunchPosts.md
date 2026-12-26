@@ -37,11 +37,98 @@ launch) and Dec 24-27, when hardly anyone is scrolling X.
 | 7 | Sun Dec 20, 6:41 PM | `X/06_the_core.mp4` | Posted |
 | D1 | Tue Dec 22, 2:16 PM | `Ricomet_Trailer_30s.mp4` | Launch date. Posted; also on TikTok (vertical trailer), YouTube by hand |
 | 8 | Wed Dec 23, 5:16 PM | `X/08_style.mp4` | Posted |
+| T1 | Mon Dec 28, 12:16 PM | none | Name and pitch, beta link. Scheduled |
+| T2 | Tue Dec 29, 12:07 PM | none | Replay question. Buffer draft |
 | D2 | Wed Dec 30, 5:38 PM | `AppStore/KeyArt` header image | 5 days to go |
+| T3 | Thu Dec 31, 12:22 PM | none | Last post of 2026. Buffer draft |
+| T4 | Fri Jan 1, 1:13 PM | none | Daily Run. Buffer draft |
+| T5 | Sat Jan 2, 12:34 PM | none | How to play. Buffer draft |
 | D3 | Sun Jan 3, 5:44 PM | `X/01_mega_kill.mp4` | Tomorrow |
 | 9 | Mon Jan 4, 10:12 AM | `Ricomet_Trailer_30s_Launch.mp4` | Launch; pin |
 | 10 | Tue Jan 5, 5:46 PM | `X/07_run_clear.mp4` | |
+| T6 | Wed Jan 6, 12:18 PM | none | Two days out, ask for screenshots. Buffer draft; only once the app is live |
 | 11 | Thu Jan 7, 11:17 AM | none | Thank-you and first-week ask for ratings |
+
+Text posts (T1-T6) fill the days between media posts, around midday so they don't sit next to
+the community hashtag posts (about 9-10 AM and 2:47 PM) or the evening media posts. All six are in
+Buffer: T1 is scheduled, the rest are drafts. Schedule each as a slot frees up.
+
+## T1. Name and pitch
+
+```
+Ricomet = ricochet + comet. ☄️
+
+You're a comet. Drag back, time slows, let go, and everything in your path explodes.
+
+One week until launch on iPhone and iPad. Try the beta now:
+https://testflight.apple.com/join/Zy8x9raz
+
+#indiedev #gamedev
+```
+
+## T2. Replay question
+
+```
+Solo dev question: what makes you replay a roguelite?
+
+1️⃣ One more run for the perfect build
+2️⃣ Chasing a high score
+3️⃣ Beating the boss that wrecked you
+
+Ricomet has all three. Launching January 4 on iPhone and iPad.
+
+#roguelite #indiedev
+```
+
+## T3. Last post of 2026
+
+```
+Last post of 2026 🎆
+
+This year I built Ricomet: 3 sectors, 3 bosses, one finger. Thank you to everyone who joined the TestFlight beta.
+
+See you January 4 on iPhone and iPad. Happy New Year!
+
+#indiedev #gamedev
+```
+
+## T4. Daily Run
+
+```
+New year, new high score. ☄️
+
+Ricomet has a Daily Run: one seed a day, the same for everyone, one scored attempt. Your score goes on the Game Center leaderboard.
+
+3 days to launch.
+
+#iOSgaming #roguelite
+```
+
+## T5. How to play
+
+```
+How to play Ricomet:
+
+1. Drag back. Time slows.
+2. Let go. You dash through everything in your path.
+3. Every kill gives some dash back. Keep the chain alive.
+
+That's it. 2 days. ☄️
+
+#mobilegame #indiegame
+```
+
+## T6. Two days out
+
+```
+Ricomet has been out for 2 days 🌠 Thank you for playing!
+
+What's the furthest you've made it? Reply with a screenshot of your best run.
+
+https://apps.apple.com/app/id6839930359
+
+#indiegame #iOSgaming
+```
 
 ## B1. Beta is open (posted Dec 15)
 
